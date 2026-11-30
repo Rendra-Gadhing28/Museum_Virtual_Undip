@@ -378,7 +378,7 @@ export function Zone1({
 
 
       <Canvas
-        dpr={[1, isMobile ? 1.0 : 1.5]}
+        dpr={[1, isMobile ? 1.0 : 1.25]}
         gl={{
           antialias: !isMobile,
           powerPreference: 'high-performance',

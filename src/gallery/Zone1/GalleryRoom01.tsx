@@ -62,12 +62,26 @@ function ArchivalVitrine({
 }) {
   const materials = useMemo(() => {
     return {
-      walnut: assetCache.getMaterial('vit-walnut', () => new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.72 })),
-      ivoryPedestal: assetCache.getMaterial('vit-ivory', () => new THREE.MeshStandardMaterial({ color: '#f5efe4', roughness: 0.85 })),
+      walnut: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', { color: C.walnut, repeat: [2, 1], roughness: 0.5 }),
+      ivoryPedestal: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', { color: '#f5efe4', repeat: [2, 1], roughness: 0.85 }),
       goldTrim: assetCache.getMaterial('vit-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.35, metalness: 0.8 })),
       glass: assetCache.getMaterial('vit-glass', () => new THREE.MeshStandardMaterial({ color: C.glass, transparent: true, opacity: 0.28, roughness: 0.08, metalness: 0.1 })),
       parchment: assetCache.getMaterial('vit-parchment', () => new THREE.MeshStandardMaterial({ color: '#f7f1de', roughness: 0.9 })),
       spotGlow: assetCache.getMaterial('vit-spot-glow', () => new THREE.MeshStandardMaterial({ color: '#fffdf5', emissive: '#ffecbe', emissiveIntensity: 2.2 })),
+    }
+  }, [])
+
+  const geoms = useMemo(() => {
+    return {
+      base: assetCache.getGeometry('r1-vit-base', () => new THREE.BoxGeometry(2.5, 0.16, 1.4)),
+      cabinet: assetCache.getGeometry('r1-vit-cabinet', () => new THREE.BoxGeometry(2.36, 0.72, 1.26)),
+      trim: assetCache.getGeometry('r1-vit-trim', () => new THREE.BoxGeometry(2.42, 0.02, 1.32)),
+      glass: assetCache.getGeometry('r1-vit-glass-geom', () => new THREE.BoxGeometry(2.36, 0.56, 1.26)),
+      wedge: assetCache.getGeometry('r1-vit-wedge', () => new THREE.BoxGeometry(0.82, 0.05, 0.65)),
+      parchment: assetCache.getGeometry('r1-vit-parchment-geom', () => new THREE.BoxGeometry(0.76, 0.02, 0.58)),
+      textPlane: assetCache.getGeometry('r1-vit-text-plane', () => new THREE.PlaneGeometry(0.7, 0.5)),
+      plaque: assetCache.getGeometry('r1-vit-plaque', () => new THREE.BoxGeometry(1.2, 0.24, 0.02)),
+      ring: assetCache.getGeometry('r1-vit-ring', () => new THREE.RingGeometry(1.5, 1.62, 32)),
     }
   }, [])
 
@@ -86,39 +100,26 @@ function ArchivalVitrine({
       onPointerOut={() => onHover?.(null)}
     >
       {/* 1. Base Plinth Walnut */}
-      <mesh position={[0, 0.08, 0]} castShadow receiveShadow material={materials.walnut}>
-        <boxGeometry args={[2.5, 0.16, 1.4]} />
-      </mesh>
+      <mesh position={[0, 0.08, 0]} castShadow receiveShadow material={materials.walnut} geometry={geoms.base} />
 
       {/* 2. Badan Kabinet Putih Gading (Ivory Plinth) */}
-      <mesh position={[0, 0.52, 0]} castShadow receiveShadow material={materials.ivoryPedestal}>
-        <boxGeometry args={[2.36, 0.72, 1.26]} />
-      </mesh>
+      <mesh position={[0, 0.52, 0]} castShadow receiveShadow material={materials.ivoryPedestal} geometry={geoms.cabinet} />
 
       {/* 3. Trim Emas Pemisah Kaca */}
-      <mesh position={[0, 0.89, 0]} material={materials.goldTrim}>
-        <boxGeometry args={[2.42, 0.02, 1.32]} />
-      </mesh>
+      <mesh position={[0, 0.89, 0]} material={materials.goldTrim} geometry={geoms.trim} />
 
       {/* 4. Tudung Kaca Bening (Glass Vitrine Case) */}
-      <mesh position={[0, 1.18, 0]} material={materials.glass}>
-        <boxGeometry args={[2.36, 0.56, 1.26]} />
-      </mesh>
+      <mesh position={[0, 1.18, 0]} material={materials.glass} geometry={geoms.glass} />
 
       {/* 5. Dudukan Miring Naskah Kuno di Dalam Vitrine */}
       {[-0.55, 0.55].map((dx, di) => (
         <group key={di} position={[dx, 0.92, 0]}>
           {/* Dudukan V-wedge akrilik/kayu */}
-          <mesh position={[0, 0.08, 0]} rotation={[0.2, 0, 0]} material={materials.walnut}>
-            <boxGeometry args={[0.82, 0.05, 0.65]} />
-          </mesh>
+          <mesh position={[0, 0.08, 0]} rotation={[0.2, 0, 0]} material={materials.walnut} geometry={geoms.wedge} />
           {/* Lembaran Manuskrip / Naskah Akta Notaris Terbuka */}
-          <mesh position={[0, 0.12, 0]} rotation={[0.2, 0, 0]} material={materials.parchment}>
-            <boxGeometry args={[0.76, 0.02, 0.58]} />
-          </mesh>
+          <mesh position={[0, 0.12, 0]} rotation={[0.2, 0, 0]} material={materials.parchment} geometry={geoms.parchment} />
           {/* Teks Mini Dokumen */}
-          <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2 + 0.2, 0, 0]}>
-            <planeGeometry args={[0.7, 0.5]} />
+          <mesh position={[0, 0.14, 0]} rotation={[-Math.PI / 2 + 0.2, 0, 0]} geometry={geoms.textPlane}>
             <meshBasicMaterial color="#3d2c1d" wireframe transparent opacity={0.35} />
           </mesh>
         </group>
@@ -126,9 +127,7 @@ function ArchivalVitrine({
 
       {/* 6. Plakat Informasi Kuningan di Bagian Depan Kabinet */}
       <group position={[0, 0.58, 0.64]}>
-        <mesh material={materials.goldTrim}>
-          <boxGeometry args={[1.2, 0.24, 0.02]} />
-        </mesh>
+        <mesh material={materials.goldTrim} geometry={geoms.plaque} />
         <Text position={[0, 0.04, 0.015]} fontSize={0.065} color="#23364F" anchorX="center" anchorY="middle">
           {title.toUpperCase()}
         </Text>
@@ -137,13 +136,9 @@ function ArchivalVitrine({
         </Text>
       </group>
 
-      {/* 7. Sorotan Lembut Pencahayaan Vitrine (Internal Soft Lighting) */}
-      <pointLight position={[0, 1.4, 0]} color="#fff3db" intensity={2.2} distance={4} decay={2} />
-
       {/* Indikator Hover / Seleksi */}
       {(isHovered || isSelected) && (
-        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[1.5, 1.62, 32]} />
+        <mesh position={[0, 0.01, 0]} rotation={[-Math.PI / 2, 0, 0]} geometry={geoms.ring}>
           <meshBasicMaterial color={C.gold} transparent opacity={0.7} />
         </mesh>
       )}
@@ -176,14 +171,27 @@ function HistoricalTimelineWall({
 }) {
   const wallX = -halfWidth + 0.12
 
+  const lampGeoms = useMemo(() => {
+    return {
+      housing: assetCache.getGeometry('r1-lamp-housing', () => new THREE.BoxGeometry(0.5, 0.04, 0.12)),
+      emitter: assetCache.getGeometry('r1-lamp-emitter', () => new THREE.PlaneGeometry(0.42, 0.08)),
+      headerBox: assetCache.getGeometry('r1-timeline-header-box', () => new THREE.BoxGeometry(length - 3, 0.6, 0.06)),
+    }
+  }, [length])
+
+  const lampMats = useMemo(() => {
+    return {
+      gold: assetCache.getMaterial('r1-lamp-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, metalness: 0.7, roughness: 0.3 })),
+      glow: assetCache.getMaterial('r1-lamp-glow', () => new THREE.MeshStandardMaterial({ color: '#fffbe8', emissive: '#ffdd8f', emissiveIntensity: 3.5 })),
+      navy: assetCache.getMaterial('r1-timeline-header-navy', () => new THREE.MeshStandardMaterial({ color: C.navy })),
+    }
+  }, [])
+
   return (
     <group>
       {/* Header Linimasa */}
       <group position={[wallX, 4.3, 0]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh>
-          <boxGeometry args={[length - 3, 0.6, 0.06]} />
-          <meshStandardMaterial color={C.navy} />
-        </mesh>
+        <mesh geometry={lampGeoms.headerBox} material={lampMats.navy} />
         <Text position={[0, 0, 0.04]} fontSize={0.28} color={C.gold} anchorX="center" anchorY="middle">
           LINIMASA SEJARAH PENDIRIAN YAYASAN UNIVERSITAS SEMARANG (1956–1957)
         </Text>
@@ -194,25 +202,10 @@ function HistoricalTimelineWall({
         const itemZ = -length / 2 + 3.2 + idx * 3.8
         return (
           <group key={item.id}>
-            {/* Lampu Sorot Aksen di Atas Bingkai */}
+            {/* Lampu Sorot Aksen di Atas Bingkai (Emissive Glow Teroptimasi) */}
             <group position={[wallX + 0.2, 3.8, itemZ]} rotation={[0, Math.PI / 2, 0]}>
-              <mesh position={[0, 0, 0]}>
-                <boxGeometry args={[0.5, 0.04, 0.12]} />
-                <meshStandardMaterial color={C.gold} metalness={0.7} roughness={0.3} />
-              </mesh>
-              <mesh position={[0, -0.03, 0]}>
-                <planeGeometry args={[0.42, 0.08]} />
-                <meshStandardMaterial color="#fffbe8" emissive="#ffdd8f" emissiveIntensity={4} />
-              </mesh>
-              {!isMobile && (
-                <pointLight
-                  position={[0, -0.2, 0.2]}
-                  color="#ffe9be"
-                  intensity={2.6}
-                  distance={3.8}
-                  decay={1.8}
-                />
-              )}
+              <mesh position={[0, 0, 0]} geometry={lampGeoms.housing} material={lampMats.gold} />
+              <mesh position={[0, -0.03, 0]} geometry={lampGeoms.emitter} material={lampMats.glow} />
             </group>
 
             <SalonItem
@@ -336,16 +329,31 @@ export function GalleryRoom01({
 
   const mats = useMemo(() => {
     return {
-      wallIvory: assetCache.getMaterial('r1-ivory', () => new THREE.MeshStandardMaterial({ color: C.ivory, roughness: 0.92 })),
-      wainscotWalnut: assetCache.getMaterial('r1-wainscot', () => new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.75 })),
+      wallIvory: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', { color: C.ivory, repeat: [4, 4], roughness: 0.85 }),
+      wainscotWalnut: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', { color: C.walnut, repeat: [4, 1], roughness: 0.5 }),
       goldTrim: assetCache.getMaterial('r1-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.35, metalness: 0.8 })),
-      floorTravertine: assetCache.getMaterial('r1-floor', () => new THREE.MeshStandardMaterial({ color: C.floor, roughness: 0.78, metalness: 0.04 })),
-      woodParquet: assetCache.getMaterial('r1-parquet', () => new THREE.MeshStandardMaterial({ color: C.darkWalnutFloor, roughness: 0.65 })),
+      floorTravertine: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
+        color: '#f5f0e6',
+        repeat: [10, 10],
+        roughness: 0.18,
+        metalness: 0.08,
+        normalScale: 0.35,
+      }),
+      woodParquet: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', { color: C.darkWalnutFloor, repeat: [6, 6], roughness: 0.55 }),
       ceilingBeams: assetCache.getMaterial('r1-beams', () => new THREE.MeshStandardMaterial({ color: '#f0ece1', roughness: 0.9 })),
       downlightBulb: assetCache.getMaterial('r1-bulb', () => new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#fff6e4', emissiveIntensity: 2.8 })),
       benchGrey: assetCache.getMaterial('r1-bench', () => new THREE.MeshStandardMaterial({ color: '#736d67', roughness: 0.95 })),
     }
   }, [])
+
+  const ceilGeoms = useMemo(() => {
+    return {
+      topPanel: assetCache.getGeometry('r1-ceil-top', () => new THREE.BoxGeometry(roomW, 0.2, roomL)),
+      beamX: assetCache.getGeometry('r1-ceil-beam-x', () => new THREE.BoxGeometry(0.3, 0.22, roomL)),
+      beamZ: assetCache.getGeometry('r1-ceil-beam-z', () => new THREE.BoxGeometry(roomW, 0.22, 0.3)),
+      downlight: assetCache.getGeometry('r1-ceil-downlight', () => new THREE.CylinderGeometry(0.12, 0.12, 0.04, 16)),
+    }
+  }, [roomW, roomL])
 
   return (
     <group>
@@ -440,28 +448,21 @@ export function GalleryRoom01({
       {/* 3. Plafon Coffered Restrained dengan Recessed Downlights (Sesuai Spesifikasi) */}
       <group position={[0, roomH, 0]}>
         {/* Panel Plafon Atas */}
-        <mesh position={[0, 0.1, 0]}>
-          <boxGeometry args={[roomW, 0.2, roomL]} />
+        <mesh position={[0, 0.1, 0]} geometry={ceilGeoms.topPanel}>
           <meshStandardMaterial color="#f7f3eb" roughness={0.9} />
         </mesh>
         {/* Balok Grid Coffered Sederhana */}
         {[-3.5, 0, 3.5].map((bx, bi) => (
-          <mesh key={`grid-x-${bi}`} position={[bx, -0.1, 0]} material={mats.ceilingBeams}>
-            <boxGeometry args={[0.3, 0.22, roomL]} />
-          </mesh>
+          <mesh key={`grid-x-${bi}`} position={[bx, -0.1, 0]} material={mats.ceilingBeams} geometry={ceilGeoms.beamX} />
         ))}
         {[-6, -2, 2, 6].map((bz, bzi) => (
-          <mesh key={`grid-z-${bzi}`} position={[0, -0.1, bz]} material={mats.ceilingBeams}>
-            <boxGeometry args={[roomW, 0.22, 0.3]} />
-          </mesh>
+          <mesh key={`grid-z-${bzi}`} position={[0, -0.1, bz]} material={mats.ceilingBeams} geometry={ceilGeoms.beamZ} />
         ))}
 
         {/* Titik Lampu Recessed LED Downlights (Soft Warm Museum Lighting) */}
         {[-3.5, 3.5].flatMap((lx) =>
           [-5, -1, 3].map((lz, li) => (
-            <mesh key={`down-${lx}-${li}`} position={[lx, -0.02, lz]} material={mats.downlightBulb}>
-              <cylinderGeometry args={[0.12, 0.12, 0.04, 16]} />
-            </mesh>
+            <mesh key={`down-${lx}-${li}`} position={[lx, -0.02, lz]} material={mats.downlightBulb} geometry={ceilGeoms.downlight} />
           )),
         )}
       </group>

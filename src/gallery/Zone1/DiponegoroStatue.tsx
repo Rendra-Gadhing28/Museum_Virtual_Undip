@@ -28,52 +28,55 @@ function HorseStatueGLB({ scale = 2.4 }: { scale?: number }) {
 
         const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
         if (mat) {
-          const customMat = mat.clone()
-          customMat.onBeforeCompile = (shader) => {
-            shader.vertexShader = shader.vertexShader.replace(
-              '#include <common>',
-              `#include <common>
-              varying vec3 vModelPosition;`
-            ).replace(
-              '#include <begin_vertex>',
-              `#include <begin_vertex>
-              vModelPosition = position;`
-            )
+          const customMat = assetCache.getMaterial('horse-diponegoro-custom-shader', () => {
+            const m = mat.clone()
+            m.onBeforeCompile = (shader) => {
+              shader.vertexShader = shader.vertexShader.replace(
+                '#include <common>',
+                `#include <common>
+                varying vec3 vModelPosition;`
+              ).replace(
+                '#include <begin_vertex>',
+                `#include <begin_vertex>
+                vModelPosition = position;`
+              )
 
-            shader.fragmentShader = shader.fragmentShader.replace(
-              '#include <common>',
-              `#include <common>
-              varying vec3 vModelPosition;
-              
-              bool isRider(vec3 p) {
-                // Diponegoro upper body, head, turban, keris, arms
-                if (p.y > 0.08 && p.z < 0.02 && p.z > -0.28 && abs(p.x) < 0.18) return true;
-                if (p.y > 0.20 && p.z < 0.05 && p.z > -0.22) return true;
-                // Diponegoro legs along the flanks
-                if (p.y >= -0.22 && p.y <= 0.08 && p.z >= -0.15 && p.z <= 0.04 && abs(p.x) > 0.085) return true;
-                return false;
-              }`
-            ).replace(
-              '#include <map_fragment>',
-              `#include <map_fragment>
-              if (!isRider(vModelPosition)) {
-                diffuseColor = vec4(0.96, 0.96, 0.98, 1.0);
-              }`
-            ).replace(
-              '#include <roughnessmap_fragment>',
-              `#include <roughnessmap_fragment>
-              if (!isRider(vModelPosition)) {
-                roughnessFactor = 0.36;
-              }`
-            ).replace(
-              '#include <metalnessmap_fragment>',
-              `#include <metalnessmap_fragment>
-              if (!isRider(vModelPosition)) {
-                metalnessFactor = 0.02;
-              }`
-            )
-          }
-          customMat.needsUpdate = true
+              shader.fragmentShader = shader.fragmentShader.replace(
+                '#include <common>',
+                `#include <common>
+                varying vec3 vModelPosition;
+                
+                bool isRider(vec3 p) {
+                  // Diponegoro upper body, head, turban, keris, arms
+                  if (p.y > 0.08 && p.z < 0.02 && p.z > -0.28 && abs(p.x) < 0.18) return true;
+                  if (p.y > 0.20 && p.z < 0.05 && p.z > -0.22) return true;
+                  // Diponegoro legs along the flanks
+                  if (p.y >= -0.22 && p.y <= 0.08 && p.z >= -0.15 && p.z <= 0.04 && abs(p.x) > 0.085) return true;
+                  return false;
+                }`
+              ).replace(
+                '#include <map_fragment>',
+                `#include <map_fragment>
+                if (!isRider(vModelPosition)) {
+                  diffuseColor = vec4(0.96, 0.96, 0.98, 1.0);
+                }`
+              ).replace(
+                '#include <roughnessmap_fragment>',
+                `#include <roughnessmap_fragment>
+                if (!isRider(vModelPosition)) {
+                  roughnessFactor = 0.36;
+                }`
+              ).replace(
+                '#include <metalnessmap_fragment>',
+                `#include <metalnessmap_fragment>
+                if (!isRider(vModelPosition)) {
+                  metalnessFactor = 0.02;
+                }`
+              )
+            }
+            m.needsUpdate = true
+            return m
+          })
           ;(child as THREE.Mesh).material = customMat
         }
       }

@@ -63,11 +63,11 @@ function ArchitecturalMaquettePedestal({
 }) {
   const mats = useMemo(() => {
     return {
-      blackPlinth: assetCache.getMaterial('r4-plinth-black', () => new THREE.MeshStandardMaterial({
-        color: C.pedestalBlack,
+      blackPlinth: assetCache.getPBRMaterial('shared-granite-pedestal', 'granite-dark', {
+        color: '#1c1c1c',
+        repeat: [2, 2],
         roughness: 0.85,
-        metalness: 0.1,
-      })),
+      }),
       goldTrim: assetCache.getMaterial('r4-plinth-gold', () => new THREE.MeshStandardMaterial({
         color: C.gold,
         roughness: 0.35,
@@ -80,18 +80,51 @@ function ArchitecturalMaquettePedestal({
         roughness: 0.05,
         metalness: 0.1,
       })),
-      modelBase: assetCache.getMaterial('r4-model-base', () => new THREE.MeshStandardMaterial({
+      modelBase: assetCache.getPBRMaterial('shared-stone-accent', 'marble-accent', {
         color: '#f0ede6',
-        roughness: 0.9,
-      })),
-      modelWhite: assetCache.getMaterial('r4-model-white', () => new THREE.MeshStandardMaterial({
+        repeat: [1, 1],
+        roughness: 0.85,
+      }),
+      modelWhite: assetCache.getPBRMaterial('shared-plaster-white', 'plaster-white', {
         color: C.modelWhite,
+        repeat: [2, 2],
         roughness: 0.8,
-      })),
+      }),
       modelRoof: assetCache.getMaterial('r4-model-roof', () => new THREE.MeshStandardMaterial({
         color: C.modelRoof,
         roughness: 0.75,
       })),
+      lakeMat: assetCache.getMaterial('r4-model-lake', () => new THREE.MeshStandardMaterial({
+        color: '#306b7a',
+        roughness: 0.2,
+        metalness: 0.6,
+      })),
+    }
+  }, [])
+
+  const geos = useMemo(() => {
+    return {
+      plinth: assetCache.getGeometry('r4-ped-plinth', () => new THREE.BoxGeometry(1.7, 0.84, 1.5)),
+      goldTrim: assetCache.getGeometry('r4-ped-gold-trim', () => new THREE.BoxGeometry(1.72, 0.015, 1.52)),
+      modelBase: assetCache.getGeometry('r4-ped-model-base', () => new THREE.BoxGeometry(1.6, 0.025, 1.4)),
+      glassHood: assetCache.getGeometry('r4-ped-glass-hood', () => new THREE.BoxGeometry(1.64, 0.62, 1.44)),
+      plaqueBox: assetCache.getGeometry('r4-ped-plaque-box', () => new THREE.BoxGeometry(1.3, 0.2, 0.02)),
+      // Pleburan
+      plebMain: assetCache.getGeometry('r4-pleb-main', () => new THREE.BoxGeometry(0.55, 0.2, 0.75)),
+      plebMainRoof: assetCache.getGeometry('r4-pleb-main-roof', () => new THREE.ConeGeometry(0.38, 0.14, 4)),
+      plebWing: assetCache.getGeometry('r4-pleb-wing', () => new THREE.BoxGeometry(0.55, 0.2, 0.65)),
+      plebWingRoof: assetCache.getGeometry('r4-pleb-wing-roof', () => new THREE.ConeGeometry(0.36, 0.14, 4)),
+      plebCorridor: assetCache.getGeometry('r4-pleb-corridor', () => new THREE.BoxGeometry(0.25, 0.12, 0.2)),
+      // Widya Puraya
+      wpPodium1: assetCache.getGeometry('r4-wp-podium1', () => new THREE.BoxGeometry(1.1, 0.16, 0.9)),
+      wpPodium2: assetCache.getGeometry('r4-wp-podium2', () => new THREE.BoxGeometry(0.85, 0.1, 0.7)),
+      wpTower: assetCache.getGeometry('r4-wp-tower', () => new THREE.BoxGeometry(0.26, 0.32, 0.26)),
+      wpRoof: assetCache.getGeometry('r4-wp-roof', () => new THREE.ConeGeometry(0.24, 0.18, 4)),
+      // RSND
+      rsndBlock: assetCache.getGeometry('r4-rsnd-block', () => new THREE.BoxGeometry(0.5, 0.28, 0.8)),
+      rsndRoof: assetCache.getGeometry('r4-rsnd-roof', () => new THREE.BoxGeometry(0.42, 0.04, 0.72)),
+      lakeWater: assetCache.getGeometry('r4-lake-water', () => new THREE.CylinderGeometry(0.38, 0.38, 0.03, 16)),
+      lakeBridge: assetCache.getGeometry('r4-lake-bridge', () => new THREE.BoxGeometry(0.1, 0.02, 0.78)),
     }
   }, [])
 
@@ -110,104 +143,63 @@ function ArchitecturalMaquettePedestal({
       onPointerOut={() => onHover?.(null)}
     >
       {/* 1. Pedestal Hitam Minimalis */}
-      <mesh position={[0, 0.42, 0]} material={mats.blackPlinth}>
-        <boxGeometry args={[1.7, 0.84, 1.5]} />
-      </mesh>
+      <mesh position={[0, 0.42, 0]} material={mats.blackPlinth} geometry={geos.plinth} />
       {/* Garis Aksen Emas Bawah */}
-      <mesh position={[0, 0.845, 0]} material={mats.goldTrim}>
-        <boxGeometry args={[1.72, 0.015, 1.52]} />
-      </mesh>
+      <mesh position={[0, 0.845, 0]} material={mats.goldTrim} geometry={geos.goldTrim} />
 
       {/* 2. Pelat Dasar Maket Arsitektur */}
-      <mesh position={[0, 0.865, 0]} material={mats.modelBase}>
-        <boxGeometry args={[1.6, 0.025, 1.4]} />
-      </mesh>
+      <mesh position={[0, 0.865, 0]} material={mats.modelBase} geometry={geos.modelBase} />
 
       {/* 3. Maket Arsitektur 3D Berdasarkan Jenis Bangunan */}
       <group position={[0, 0.88, 0]}>
         {modelType === 'pleburan' && (
-          /* Maket Kampus Pleburan: Bangunan Beratap Pelana Tropis & Koridor */
           <group>
             {/* Bangunan Utama Kiri */}
-            <mesh position={[-0.32, 0.1, -0.1]} material={mats.modelWhite}>
-              <boxGeometry args={[0.55, 0.2, 0.75]} />
-            </mesh>
-            <mesh position={[-0.32, 0.25, -0.1]} rotation={[0, 0, 0]} material={mats.modelRoof}>
-              <coneGeometry args={[0.38, 0.14, 4]} />
-            </mesh>
+            <mesh position={[-0.32, 0.1, -0.1]} material={mats.modelWhite} geometry={geos.plebMain} />
+            <mesh position={[-0.32, 0.25, -0.1]} rotation={[0, 0, 0]} material={mats.modelRoof} geometry={geos.plebMainRoof} />
 
             {/* Bangunan Sayap Kanan */}
-            <mesh position={[0.32, 0.1, 0.1]} material={mats.modelWhite}>
-              <boxGeometry args={[0.55, 0.2, 0.65]} />
-            </mesh>
-            <mesh position={[0.32, 0.25, 0.1]} material={mats.modelRoof}>
-              <coneGeometry args={[0.36, 0.14, 4]} />
-            </mesh>
+            <mesh position={[0.32, 0.1, 0.1]} material={mats.modelWhite} geometry={geos.plebWing} />
+            <mesh position={[0.32, 0.25, 0.1]} material={mats.modelRoof} geometry={geos.plebWingRoof} />
 
             {/* Koridor Penghubung */}
-            <mesh position={[0, 0.06, 0]} material={mats.modelWhite}>
-              <boxGeometry args={[0.25, 0.12, 0.2]} />
-            </mesh>
+            <mesh position={[0, 0.06, 0]} material={mats.modelWhite} geometry={geos.plebCorridor} />
           </group>
         )}
 
         {modelType === 'widya-puraya' && (
-          /* Maket Menara Rektorat Widya Puraya Tembalang */
           <group>
             {/* Podium Gedung Rektorat Bertingkat */}
-            <mesh position={[0, 0.08, 0]} material={mats.modelWhite}>
-              <boxGeometry args={[1.1, 0.16, 0.9]} />
-            </mesh>
-            <mesh position={[0, 0.2, 0]} material={mats.modelWhite}>
-              <boxGeometry args={[0.85, 0.1, 0.7]} />
-            </mesh>
+            <mesh position={[0, 0.08, 0]} material={mats.modelWhite} geometry={geos.wpPodium1} />
+            <mesh position={[0, 0.2, 0]} material={mats.modelWhite} geometry={geos.wpPodium2} />
 
             {/* Menara Jam Pusat Ikonik Widya Puraya */}
-            <mesh position={[0, 0.38, 0]} material={mats.modelWhite}>
-              <boxGeometry args={[0.26, 0.32, 0.26]} />
-            </mesh>
+            <mesh position={[0, 0.38, 0]} material={mats.modelWhite} geometry={geos.wpTower} />
             {/* Atap Limas Emas Khas Widya Puraya */}
-            <mesh position={[0, 0.58, 0]} rotation={[0, Math.PI / 4, 0]} material={mats.goldTrim}>
-              <coneGeometry args={[0.24, 0.18, 4]} />
-            </mesh>
+            <mesh position={[0, 0.58, 0]} rotation={[0, Math.PI / 4, 0]} material={mats.goldTrim} geometry={geos.wpRoof} />
           </group>
         )}
 
         {modelType === 'rsnd-waduk' && (
-          /* Maket Kompleks RSND & Waduk Pendidikan */
           <group>
             {/* Blok Rumah Sakit Modern */}
-            <mesh position={[-0.35, 0.14, -0.1]} material={mats.modelWhite}>
-              <boxGeometry args={[0.5, 0.28, 0.8]} />
-            </mesh>
-            <mesh position={[-0.35, 0.3, -0.1]} material={mats.modelRoof}>
-              <boxGeometry args={[0.42, 0.04, 0.72]} />
-            </mesh>
+            <mesh position={[-0.35, 0.14, -0.1]} material={mats.modelWhite} geometry={geos.rsndBlock} />
+            <mesh position={[-0.35, 0.3, -0.1]} material={mats.modelRoof} geometry={geos.rsndRoof} />
 
             {/* Danau / Waduk Retensi Undip (Biru Kehijauan Konservasi) */}
-            <mesh position={[0.35, 0.02, 0.1]}>
-              <cylinderGeometry args={[0.38, 0.38, 0.03, 24]} />
-              <meshStandardMaterial color="#306b7a" roughness={0.2} metalness={0.6} />
-            </mesh>
+            <mesh position={[0.35, 0.02, 0.1]} geometry={geos.lakeWater} material={mats.lakeMat} />
             {/* Jembatan Ikonik Waduk */}
-            <mesh position={[0.35, 0.045, 0.1]}>
-              <boxGeometry args={[0.1, 0.02, 0.78]} />
-              <meshStandardMaterial color={C.modelWhite} />
-            </mesh>
+            <mesh position={[0.35, 0.045, 0.1]} geometry={geos.lakeBridge} material={mats.modelWhite} />
           </group>
         )}
       </group>
 
       {/* 4. Tudung Kaca Kubus Minimalis */}
-      <mesh position={[0, 1.18, 0]} material={mats.glass}>
-        <boxGeometry args={[1.64, 0.62, 1.44]} />
-      </mesh>
+      <mesh position={[0, 1.18, 0]} material={mats.glass} geometry={geos.glassHood} />
 
       {/* 5. Plakat Label Tipografi di Kaki Pedestal */}
       <group position={[0, 0.85, 0.76]}>
-        <mesh material={mats.blackPlinth}>
-          <boxGeometry args={[1.3, 0.2, 0.02]} />
-        </mesh>
+        <mesh material={mats.blackPlinth} geometry={geos.plaqueBox} />
         <Text position={[0, 0.04, 0.015]} fontSize={0.045} color={isSelected || isHovered ? C.brightGold : C.gold} anchorX="center" anchorY="middle">
           {title}
         </Text>
@@ -216,8 +208,10 @@ function ArchitecturalMaquettePedestal({
         </Text>
       </group>
 
-      {/* Pendar Lampu LED Dalam Maket */}
-      <pointLight position={[0, 1.25, 0]} color="#fff7e4" intensity={1.8} distance={3.2} decay={2.0} />
+      {/* Pendar Lampu LED Dalam Maket (hanya aktif saat di-hover atau di-select) */}
+      {(isSelected || isHovered) && (
+        <pointLight position={[0, 1.25, 0]} color="#fff7e4" intensity={2.0} distance={3.2} decay={2.0} />
+      )}
     </group>
   )
 }
@@ -261,9 +255,15 @@ export function GalleryRoom04({
 
   const mats = useMemo(() => {
     return {
-      lightWall: assetCache.getMaterial('r4-light-wall', () => new THREE.MeshStandardMaterial({ color: C.lightWall, roughness: 0.88 })),
+      lightWall: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', { color: C.lightWall, repeat: [4, 4], roughness: 0.88 }),
       greigePanel: assetCache.getMaterial('r4-greige-panel', () => new THREE.MeshStandardMaterial({ color: C.greige, roughness: 0.85 })),
-      floorOak: assetCache.getMaterial('r4-floor-oak', () => new THREE.MeshStandardMaterial({ color: C.floorLightOak, roughness: 0.65 })),
+      floorOak: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
+        color: '#f5f0e6',
+        repeat: [10, 10],
+        roughness: 0.18,
+        metalness: 0.08,
+        normalScale: 0.35,
+      }),
       gridCeiling: assetCache.getMaterial('r4-grid-ceiling', () => new THREE.MeshStandardMaterial({ color: C.gridBlack, roughness: 0.95, wireframe: true })),
       ceilingBack: assetCache.getMaterial('r4-ceiling-back', () => new THREE.MeshStandardMaterial({ color: '#16181c', roughness: 0.9 })),
       blueprintRibbon: assetCache.getMaterial('r4-blueprint-ribbon', () => new THREE.MeshStandardMaterial({ color: '#f7f4ed', roughness: 0.7 })),
@@ -272,43 +272,42 @@ export function GalleryRoom04({
     }
   }, [])
 
+  const geos = useMemo(() => {
+    return {
+      floor: assetCache.getGeometry('r4-floor', () => new THREE.PlaneGeometry(roomW, roomL)),
+      sideWall: assetCache.getGeometry('r4-side-wall', () => new THREE.PlaneGeometry(roomL, roomH)),
+      frontWall: assetCache.getGeometry('r4-front-wall', () => new THREE.PlaneGeometry(roomW, roomH)),
+      masterplanPanel: assetCache.getGeometry('r4-mp-panel', () => new THREE.BoxGeometry(roomW - 3.2, 2.8, 0.04)),
+      masterplanTrim: assetCache.getGeometry('r4-mp-trim', () => new THREE.BoxGeometry(roomW - 3.2, 0.04, 0.02)),
+      blueprintRibbon: assetCache.getGeometry('r4-bp-ribbon', () => new THREE.BoxGeometry(roomL - 3.6, 2.2, 0.04)),
+      blueprintTrim: assetCache.getGeometry('r4-bp-trim', () => new THREE.BoxGeometry(roomL - 3.6, 0.04, 0.02)),
+      navyRibbon: assetCache.getGeometry('r4-navy-ribbon-geo', () => new THREE.BoxGeometry(roomL - 4.0, 0.52, 0.06)),
+      ceiling: assetCache.getGeometry('r4-ceiling-geo', () => new THREE.PlaneGeometry(roomW, roomL)),
+      gridCeiling: assetCache.getGeometry('r4-grid-ceiling-geo', () => new THREE.PlaneGeometry(roomW, roomL, 20, 20)),
+    }
+  }, [roomW, roomL, roomH])
+
   return (
     <group>
       {/* 1. Lantai Kayu Ek Terang Bersih (*Light Blond Oak*) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} material={mats.floorOak}>
-        <planeGeometry args={[roomW, roomL]} />
-      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} material={mats.floorOak} geometry={geos.floor} />
 
       {/* 2. Dinding Galeri Kontemporer Warm Greige & Ivory */}
       {/* Dinding Kiri */}
-      <mesh position={[-halfW, roomH / 2, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.lightWall}>
-        <planeGeometry args={[roomL, roomH]} />
-      </mesh>
+      <mesh position={[-halfW, roomH / 2, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.lightWall} geometry={geos.sideWall} />
       {/* Dinding Kanan */}
-      <mesh position={[halfW, roomH / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.lightWall}>
-        <planeGeometry args={[roomL, roomH]} />
-      </mesh>
+      <mesh position={[halfW, roomH / 2, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.lightWall} geometry={geos.sideWall} />
       {/* Dinding Depan (Arah Pintu Keluar) */}
-      <mesh position={[0, roomH / 2, zFront]} rotation={[0, Math.PI, 0]} material={mats.lightWall}>
-        <planeGeometry args={[roomW, roomH]} />
-      </mesh>
+      <mesh position={[0, roomH / 2, zFront]} rotation={[0, Math.PI, 0]} material={mats.lightWall} geometry={geos.frontWall} />
 
       {/* 3. DINDING BELAKANG: Masterplan Kawasan Kampus Tembalang (212 Hektar) */}
       <group position={[0, 0, zBack]}>
-        <mesh position={[0, roomH / 2, 0]} material={mats.greigePanel}>
-          <planeGeometry args={[roomW, roomH]} />
-        </mesh>
+        <mesh position={[0, roomH / 2, 0]} material={mats.greigePanel} geometry={geos.frontWall} />
 
         {/* Panel Peta Masterplan Raksasa di Dinding Belakang */}
-        <mesh position={[0, 3.2, 0.08]} material={mats.blueprintRibbon}>
-          <boxGeometry args={[roomW - 3.2, 2.8, 0.04]} />
-        </mesh>
-        <mesh position={[0, 4.62, 0.11]} material={mats.goldTrim}>
-          <boxGeometry args={[roomW - 3.2, 0.04, 0.02]} />
-        </mesh>
-        <mesh position={[0, 1.78, 0.11]} material={mats.goldTrim}>
-          <boxGeometry args={[roomW - 3.2, 0.04, 0.02]} />
-        </mesh>
+        <mesh position={[0, 3.2, 0.08]} material={mats.blueprintRibbon} geometry={geos.masterplanPanel} />
+        <mesh position={[0, 4.62, 0.11]} material={mats.goldTrim} geometry={geos.masterplanTrim} />
+        <mesh position={[0, 1.78, 0.11]} material={mats.goldTrim} geometry={geos.masterplanTrim} />
 
         {/* Header Teks Masterplan */}
         <group position={[0, 4.15, 0.14]}>
@@ -331,33 +330,19 @@ export function GalleryRoom04({
 
       {/* 4. Pita Panel Arsitektur Horizontal (Panoramic Blueprint Ribbon) di Dinding Kiri & Kanan */}
       {/* Sisi Kiri: Pita Cetak Biru Pleburan & Peletakan Batu Pertama */}
-      <mesh position={[-halfW + 0.08, 2.5, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.blueprintRibbon}>
-        <boxGeometry args={[roomL - 3.6, 2.2, 0.04]} />
-      </mesh>
-      <mesh position={[-halfW + 0.11, 3.62, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim}>
-        <boxGeometry args={[roomL - 3.6, 0.04, 0.02]} />
-      </mesh>
-      <mesh position={[-halfW + 0.11, 1.38, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim}>
-        <boxGeometry args={[roomL - 3.6, 0.04, 0.02]} />
-      </mesh>
+      <mesh position={[-halfW + 0.08, 2.5, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.blueprintRibbon} geometry={geos.blueprintRibbon} />
+      <mesh position={[-halfW + 0.11, 3.62, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
+      <mesh position={[-halfW + 0.11, 1.38, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
 
       {/* Sisi Kanan: Pita Cetak Biru Widya Puraya, RSND, & Waduk */}
-      <mesh position={[halfW - 0.08, 2.5, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.blueprintRibbon}>
-        <boxGeometry args={[roomL - 3.6, 2.2, 0.04]} />
-      </mesh>
-      <mesh position={[halfW - 0.11, 3.62, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim}>
-        <boxGeometry args={[roomL - 3.6, 0.04, 0.02]} />
-      </mesh>
-      <mesh position={[halfW - 0.11, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim}>
-        <boxGeometry args={[roomL - 3.6, 0.04, 0.02]} />
-      </mesh>
+      <mesh position={[halfW - 0.08, 2.5, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.blueprintRibbon} geometry={geos.blueprintRibbon} />
+      <mesh position={[halfW - 0.11, 3.62, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
+      <mesh position={[halfW - 0.11, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
 
       {/* 5. Koleksi Pameran Dinding Kiri (Pleburan s.d. Masterplan) */}
       <group>
         <group position={[-halfW + 0.15, 4.4, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <mesh material={mats.navyRibbon}>
-            <boxGeometry args={[roomL - 4.0, 0.52, 0.06]} />
-          </mesh>
+          <mesh material={mats.navyRibbon} geometry={geos.navyRibbon} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
             DOKUMENTASI KAMPUS PLEBURAN &amp; PERINTISAN TEMBALANG (1969–1990)
           </Text>
@@ -393,9 +378,7 @@ export function GalleryRoom04({
       {/* 6. Koleksi Pameran Dinding Kanan (Widya Puraya s.d. Waduk) */}
       <group>
         <group position={[halfW - 0.15, 4.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <mesh material={mats.navyRibbon}>
-            <boxGeometry args={[roomL - 4.0, 0.52, 0.06]} />
-          </mesh>
+          <mesh material={mats.navyRibbon} geometry={geos.navyRibbon} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
             TRANSFORMASI FISIK MODERN &amp; FASILITAS TERPADU TEMBALANG
           </Text>
@@ -478,13 +461,9 @@ export function GalleryRoom04({
       />
 
       {/* 8. Plafon Kisi-Kisi Industri Hitam Modern (*Industrial Wire Mesh Grid Ceiling*) */}
-      <mesh position={[0, roomH, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceilingBack}>
-        <planeGeometry args={[roomW, roomL]} />
-      </mesh>
+      <mesh position={[0, roomH, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceilingBack} geometry={geos.ceiling} />
       {/* Kisi-kisi Mesh Hitam */}
-      <mesh position={[0, roomH - 0.05, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.gridCeiling}>
-        <planeGeometry args={[roomW, roomL, 34, 38]} />
-      </mesh>
+      <mesh position={[0, roomH - 0.05, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.gridCeiling} geometry={geos.gridCeiling} />
 
       {/* 9. Pintu Keluar ke Base Zone (Dinding Depan) */}
       <PortalDoor
@@ -505,9 +484,8 @@ export function GalleryRoom04({
       <directionalLight position={[2, roomH - 0.5, 2]} color="#fffaf0" intensity={0.65} />
       {!isMobile && (
         <>
-          <pointLight position={[0, roomH - 1.2, -4.5]} color="#fffcf5" intensity={4.5} distance={14} decay={1.6} />
-          <pointLight position={[0, roomH - 1.2, 0.2]} color="#fffcf5" intensity={5.0} distance={14} decay={1.6} />
-          <pointLight position={[0, roomH - 1.2, 4.6]} color="#fffcf5" intensity={4.5} distance={14} decay={1.6} />
+          <pointLight position={[0, roomH - 1.2, -3.2]} color="#fffcf5" intensity={7.0} distance={16} decay={1.8} />
+          <pointLight position={[0, roomH - 1.2, 3.2]} color="#fffcf5" intensity={7.0} distance={16} decay={1.8} />
         </>
       )}
     </group>

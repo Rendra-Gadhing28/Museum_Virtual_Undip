@@ -3,8 +3,24 @@ import * as THREE from 'three'
 /**
  * Museum Virtual Undip - Master Memory Cache
  * Prevents redundant object/texture/geometry re-renders and GPU re-allocations.
- * Caches all canvas textures, shared geometries, and materials in memory.
+ * Caches all canvas textures, external PBR maps, shared geometries, and materials in memory.
  */
+
+export type PBRTextureType =
+  | 'marble-light'
+  | 'marble-accent'
+  | 'wood-dark'
+  | 'plaster-white'
+  | 'granite-dark'
+  | 'fabric-velvet'
+
+export interface PBRMaterialOptions {
+  color?: string | number
+  repeat?: [number, number]
+  roughness?: number
+  metalness?: number
+  normalScale?: number
+}
 
 class AssetCache {
   private textures = new Map<string, THREE.CanvasTexture>()
@@ -13,7 +29,12 @@ class AssetCache {
   private materials = new Map<string, THREE.Material>()
 
   // Antrean loader bertahap (maks 3 unduhan paralel) agar tidak terjadi N+1 load sekaligus
-  private loadQueue: Array<{ url: string; onLoaded?: (tex: THREE.Texture) => void }> = []
+  private loadQueue: Array<{
+    url: string
+    isColor: boolean
+    repeat?: [number, number]
+    onLoaded?: (tex: THREE.Texture) => void
+  }> = []
   private activeLoads = 0
   private readonly maxConcurrentLoads = 3
   private loader = new THREE.TextureLoader()
@@ -34,7 +55,8 @@ class AssetCache {
   private pumpQueue() {
     while (this.activeLoads < this.maxConcurrentLoads && this.loadQueue.length > 0) {
       const item = this.loadQueue.shift()!
-      const cached = this.externalTextures.get(item.url)
+      const cacheKey = item.repeat ? `${item.url}_rep_${item.repeat[0]}_${item.repeat[1]}` : item.url
+      const cached = this.externalTextures.get(cacheKey)
       if (cached) {
         item.onLoaded?.(cached)
         continue
@@ -44,9 +66,18 @@ class AssetCache {
       this.loader.load(
         item.url,
         (tex) => {
-          tex.colorSpace = THREE.SRGBColorSpace
-          tex.anisotropy = 8
-          this.externalTextures.set(item.url, tex)
+          tex.colorSpace = item.isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace
+          tex.anisotropy = Math.min(8, this.loader.manager ? 8 : 4)
+          if (item.repeat) {
+            tex.wrapS = THREE.RepeatWrapping
+            tex.wrapT = THREE.RepeatWrapping
+            tex.repeat.set(item.repeat[0], item.repeat[1])
+          }
+          tex.generateMipmaps = true
+          tex.minFilter = THREE.LinearMipmapLinearFilter
+          tex.needsUpdate = true
+
+          this.externalTextures.set(cacheKey, tex)
           item.onLoaded?.(tex)
           this.activeLoads--
           this.pumpQueue()
@@ -64,16 +95,80 @@ class AssetCache {
    * Asynchronously load and cache external image textures with bounded concurrency.
    * Prevents loading dozens of high-res textures simultaneously on mount.
    */
-  loadExternalTexture(url: string, onLoaded?: (tex: THREE.Texture) => void): THREE.Texture | null {
-    const cached = this.externalTextures.get(url)
+  loadExternalTexture(
+    url: string,
+    onLoaded?: (tex: THREE.Texture) => void,
+    isColor = true,
+    repeat?: [number, number],
+  ): THREE.Texture | null {
+    const cacheKey = repeat ? `${url}_rep_${repeat[0]}_${repeat[1]}` : url
+    const cached = this.externalTextures.get(cacheKey)
     if (cached) {
       if (onLoaded) onLoaded(cached)
       return cached
     }
 
-    this.loadQueue.push({ url, onLoaded })
+    this.loadQueue.push({ url, isColor, repeat, onLoaded })
     this.pumpQueue()
     return null
+  }
+
+  /**
+   * Unified PBR Material Factory with Progressive Asset Streaming.
+   * Creates a valid MeshStandardMaterial immediately, then streams color, normal,
+   * and roughness WebP textures from the cached PBR asset repository.
+   */
+  getPBRMaterial(
+    key: string,
+    pbrType: PBRTextureType,
+    options: PBRMaterialOptions = {},
+  ): THREE.MeshStandardMaterial {
+    return this.getMaterial(key, () => {
+      const mat = new THREE.MeshStandardMaterial({
+        color: options.color ?? '#ffffff',
+        roughness: options.roughness ?? 0.5,
+        metalness: options.metalness ?? 0.05,
+      })
+
+      const basePath = `/textures/pbr/${pbrType}`
+
+      // 1. Color / Albedo Map (sRGB Color Space)
+      this.loadExternalTexture(
+        `${basePath}/color.webp`,
+        (tex) => {
+          mat.map = tex
+          mat.needsUpdate = true
+        },
+        true,
+        options.repeat,
+      )
+
+      // 2. Normal Map (NoColorSpace - Linear Data)
+      this.loadExternalTexture(
+        `${basePath}/normal.webp`,
+        (tex) => {
+          mat.normalMap = tex
+          const ns = options.normalScale ?? 0.5
+          mat.normalScale.set(ns, ns)
+          mat.needsUpdate = true
+        },
+        false,
+        options.repeat,
+      )
+
+      // 3. Roughness Map (NoColorSpace - Linear Grayscale)
+      this.loadExternalTexture(
+        `${basePath}/roughness.webp`,
+        (tex) => {
+          mat.roughnessMap = tex
+          mat.needsUpdate = true
+        },
+        false,
+        options.repeat,
+      )
+
+      return mat
+    })
   }
 
   /**

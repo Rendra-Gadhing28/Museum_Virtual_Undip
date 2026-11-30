@@ -108,7 +108,7 @@ class ZoneGraphicsManagerClass {
     gl.outputColorSpace = THREE.SRGBColorSpace
     gl.toneMapping = cfg.toneMapping
     gl.toneMappingExposure = 1.0
-    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
 
     // 2. Nonaktifkan ShadowMap berat agar CPU & GPU tetap ringan
     gl.shadowMap.enabled = false

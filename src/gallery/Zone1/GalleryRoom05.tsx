@@ -78,42 +78,47 @@ function PanoramicPhotoRibbon({
         opacity: 0.25,
         roughness: 0.1,
       })),
+      coveLed: assetCache.getMaterial('r5-cove-led', () => new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        emissive: '#dbeeff',
+        emissiveIntensity: 3.2,
+      })),
     }
   }, [])
+
+  const geos = useMemo(() => {
+    return {
+      backdrop: assetCache.getGeometry('r5-pr-backdrop', () => new THREE.BoxGeometry(length - 2.0, 3.8, 0.06)),
+      photoStrip: assetCache.getGeometry('r5-pr-photo-strip', () => new THREE.BoxGeometry(length - 2.4, 0.95, 0.03)),
+      photoPlane: assetCache.getGeometry('r5-pr-photo-plane', () => new THREE.PlaneGeometry(1.25, 0.82)),
+      photoTrim: assetCache.getGeometry('r5-pr-photo-trim', () => new THREE.BoxGeometry(1.28, 0.02, 0.01)),
+      nicheBox: assetCache.getGeometry('r5-pr-niche-box', () => new THREE.BoxGeometry(length - 2.4, 1.6, 0.14)),
+      nicheTrim: assetCache.getGeometry('r5-pr-niche-trim', () => new THREE.BoxGeometry(length - 2.4, 0.04, 0.02)),
+      docBack: assetCache.getGeometry('r5-pr-doc-back', () => new THREE.BoxGeometry(1.4, 1.1, 0.02)),
+      docPlane: assetCache.getGeometry('r5-pr-doc-plane', () => new THREE.PlaneGeometry(1.3, 1.0)),
+      coveStrip: assetCache.getGeometry('r5-pr-cove-strip', () => new THREE.BoxGeometry(length - 2.0, 0.06, 0.04)),
+    }
+  }, [length])
 
   return (
     <group position={[wallX, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
       {/* 1. Panel Dinding Latar Belakang Putih Gading */}
-      <mesh position={[0, 2.7, 0.04]} material={mats.ribbonBackdrop}>
-        <boxGeometry args={[length - 2.0, 3.8, 0.06]} />
-      </mesh>
+      <mesh position={[0, 2.7, 0.04]} material={mats.ribbonBackdrop} geometry={geos.backdrop} />
 
-      {/* 2. Pita Atas: Deretan Foto Arsip Berkelanjutan (Continuous Illuminated Photo Strip) */}
-      <mesh position={[0, 3.85, 0.08]} material={mats.photoFrame}>
-        <boxGeometry args={[length - 2.4, 0.95, 0.03]} />
-      </mesh>
+      {/* 2. Pita Atas: Deretan Foto Arsip Berkelanjutan */}
+      <mesh position={[0, 3.85, 0.08]} material={mats.photoFrame} geometry={geos.photoStrip} />
       {/* 10 Bingkai Foto Berjajar di Sepanjang Pita */}
       {[-6.2, -4.8, -3.4, -2.0, -0.6, 0.8, 2.2, 3.6, 5.0, 6.4].map((px, i) => (
         <group key={i} position={[px, 3.85, 0.1]}>
-          <mesh material={i % 2 === 0 ? mats.photoSepia : mats.photoColor}>
-            <planeGeometry args={[1.25, 0.82]} />
-          </mesh>
-          <mesh position={[0, 0, 0.005]} material={mats.goldTrim}>
-            <boxGeometry args={[1.28, 0.02, 0.01]} />
-          </mesh>
+          <mesh material={i % 2 === 0 ? mats.photoSepia : mats.photoColor} geometry={geos.photoPlane} />
+          <mesh position={[0, 0, 0.005]} material={mats.goldTrim} geometry={geos.photoTrim} />
         </group>
       ))}
 
       {/* 3. Pita Tengah-Bawah: Niche Etalase Pameran Dokumen Biru Navy Bercahaya */}
-      <mesh position={[0, 2.4, 0.08]} material={mats.showcaseNavy}>
-        <boxGeometry args={[length - 2.4, 1.6, 0.14]} />
-      </mesh>
-      <mesh position={[0, 3.22, 0.16]} material={mats.goldTrim}>
-        <boxGeometry args={[length - 2.4, 0.04, 0.02]} />
-      </mesh>
-      <mesh position={[0, 1.58, 0.16]} material={mats.goldTrim}>
-        <boxGeometry args={[length - 2.4, 0.04, 0.02]} />
-      </mesh>
+      <mesh position={[0, 2.4, 0.08]} material={mats.showcaseNavy} geometry={geos.nicheBox} />
+      <mesh position={[0, 3.22, 0.16]} material={mats.goldTrim} geometry={geos.nicheTrim} />
+      <mesh position={[0, 1.58, 0.16]} material={mats.goldTrim} geometry={geos.nicheTrim} />
 
       {/* Label Header Pameran */}
       <group position={[0, 4.5, 0.1]}>
@@ -125,12 +130,8 @@ function PanoramicPhotoRibbon({
       {/* Dokumen Arsip Fisik & Ijazah Bersejarah di Dalam Etalase */}
       {[-5.0, -2.8, 2.8, 5.0].map((dx, i) => (
         <group key={i} position={[dx, 2.3, 0.16]}>
-          <mesh rotation={[0, 0, 0]} material={mats.photoFrame}>
-            <boxGeometry args={[1.4, 1.1, 0.02]} />
-          </mesh>
-          <mesh position={[0, 0, 0.012]} material={mats.photoSepia}>
-            <planeGeometry args={[1.3, 1.0]} />
-          </mesh>
+          <mesh rotation={[0, 0, 0]} material={mats.photoFrame} geometry={geos.docBack} />
+          <mesh position={[0, 0, 0.012]} material={mats.photoSepia} geometry={geos.docPlane} />
           <Text position={[0, -0.62, 0.02]} fontSize={0.075} color={C.ivory} anchorX="center" anchorY="middle">
             {i === 0 ? 'Statuta Yayasan 1956' : i === 1 ? 'Akta Notaris No. 59' : i === 2 ? 'SK Menteri PTIP 1961' : 'Piagam Dies Natalis'}
           </Text>
@@ -162,19 +163,13 @@ function PanoramicPhotoRibbon({
       )}
 
       {/* 4. Strip Lampu LED Cove Bawah Dinding */}
-      <mesh position={[0, 0.06, 0.1]}>
-        <boxGeometry args={[length - 2.0, 0.06, 0.04]} />
-        <meshStandardMaterial color="#ffffff" emissive="#dbeeff" emissiveIntensity={3.2} />
-      </mesh>
+      <mesh position={[0, 0.06, 0.1]} geometry={geos.coveStrip} material={mats.coveLed} />
     </group>
   )
 }
 
 /**
  * IlluminatedArtifactNiches: Niche Vertikal Teriluminasi Merah/Emas & Layar PTN-BH (Dinding Kanan)
- * Terinspirasi langsung dari foto referensi 3:
- * - Relung vertikal bercahaya warna hangat (red-orange/coral glow) menyimpan artefak seremonial
- * - Layar lebar digital menampilkan transformasi PTN-BH dan reputasi universitas
  */
 function IlluminatedArtifactNiches({
   length,
@@ -226,70 +221,71 @@ function IlluminatedArtifactNiches({
         emissiveIntensity: 0.7,
         roughness: 0.2,
       })),
+      coveLed: assetCache.getMaterial('r5-cove-led', () => new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        emissive: '#dbeeff',
+        emissiveIntensity: 3.2,
+      })),
     }
   }, [])
+
+  const geos = useMemo(() => {
+    return {
+      wallNavy: assetCache.getGeometry('r5-ian-wall-navy', () => new THREE.BoxGeometry(length - 1.0, 5.8, 0.08)),
+      nicheBox: assetCache.getGeometry('r5-ian-niche-box', () => new THREE.BoxGeometry(1.1, 2.6, 0.25)),
+      nicheTrim: assetCache.getGeometry('r5-ian-niche-trim', () => new THREE.BoxGeometry(1.14, 2.64, 0.02)),
+      nicheGlass: assetCache.getGeometry('r5-ian-niche-glass', () => new THREE.PlaneGeometry(1.06, 2.56)),
+      screenBox: assetCache.getGeometry('r5-ian-screen-box', () => new THREE.BoxGeometry(6.8, 2.8, 0.06)),
+      screenTrim: assetCache.getGeometry('r5-ian-screen-trim', () => new THREE.BoxGeometry(6.84, 0.04, 0.02)),
+      coveStrip: assetCache.getGeometry('r5-ian-cove-strip', () => new THREE.BoxGeometry(length - 1.0, 0.06, 0.04)),
+      // Artefak
+      pedelRod: assetCache.getGeometry('r5-ian-pedel-rod', () => new THREE.CylinderGeometry(0.025, 0.03, 1.8, 12)),
+      pedelHead: assetCache.getGeometry('r5-ian-pedel-head', () => new THREE.SphereGeometry(0.09, 12, 12)),
+      cupUpper: assetCache.getGeometry('r5-ian-cup-up', () => new THREE.CylinderGeometry(0.18, 0.06, 0.5, 12)),
+      cupLower: assetCache.getGeometry('r5-ian-cup-low', () => new THREE.CylinderGeometry(0.14, 0.16, 0.2, 12)),
+      garudaBody: assetCache.getGeometry('r5-ian-garuda-body', () => new THREE.BoxGeometry(0.35, 0.45, 0.15)),
+      garudaPlinth: assetCache.getGeometry('r5-ian-garuda-plinth', () => new THREE.BoxGeometry(0.45, 0.35, 0.2)),
+    }
+  }, [length])
 
   return (
     <group position={[wallX, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
       {/* 1. Dinding Utama Royal Navy */}
-      <mesh position={[0, 2.9, 0.04]} material={mats.wallNavy}>
-        <boxGeometry args={[length - 1.0, 5.8, 0.08]} />
-      </mesh>
+      <mesh position={[0, 2.9, 0.04]} material={mats.wallNavy} geometry={geos.wallNavy} />
 
       {/* 2. Tiga Relung Artefak Vertikal Menyala Merah/Coral (Illuminated Niches) */}
       {[-5.4, -3.8, -2.2].map((nx, i) => (
         <group key={i} position={[nx, 2.6, 0.08]}>
           {/* Relung Tembok */}
-          <mesh material={mats.nicheInterior}>
-            <boxGeometry args={[1.1, 2.6, 0.25]} />
-          </mesh>
+          <mesh material={mats.nicheInterior} geometry={geos.nicheBox} />
           {/* Bingkai Emas Sekeliling Relung */}
-          <mesh position={[0, 0, 0.13]} material={mats.goldTrim}>
-            <boxGeometry args={[1.14, 2.64, 0.02]} />
-          </mesh>
+          <mesh position={[0, 0, 0.13]} material={mats.goldTrim} geometry={geos.nicheTrim} />
           {/* Kaca Penutup Relung */}
-          <mesh position={[0, 0, 0.12]} material={mats.displayGlass}>
-            <planeGeometry args={[1.06, 2.56]} />
-          </mesh>
+          <mesh position={[0, 0, 0.12]} material={mats.displayGlass} geometry={geos.nicheGlass} />
 
           {/* Artefak 3D di Dalam Relung */}
           {i === 0 && (
-            /* Tongkat Pedel Rektorat Emas */
             <group position={[0, 0, 0]}>
-              <mesh material={mats.artifactGold}>
-                <cylinderGeometry args={[0.025, 0.03, 1.8, 16]} />
-              </mesh>
-              <mesh position={[0, 0.95, 0]} material={mats.artifactGold}>
-                <sphereGeometry args={[0.09, 16, 16]} />
-              </mesh>
+              <mesh material={mats.artifactGold} geometry={geos.pedelRod} />
+              <mesh position={[0, 0.95, 0]} material={mats.artifactGold} geometry={geos.pedelHead} />
               <Text position={[0, -1.05, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
                 Tongkat Pedel Kehormatan
               </Text>
             </group>
           )}
           {i === 1 && (
-            /* Piala Emas & Medali Prestasi */
             <group position={[0, -0.1, 0]}>
-              <mesh position={[0, 0.35, 0]} material={mats.artifactGold}>
-                <cylinderGeometry args={[0.18, 0.06, 0.5, 16]} />
-              </mesh>
-              <mesh position={[0, 0, 0]} material={mats.artifactGold}>
-                <cylinderGeometry args={[0.14, 0.16, 0.2, 16]} />
-              </mesh>
+              <mesh position={[0, 0.35, 0]} material={mats.artifactGold} geometry={geos.cupUpper} />
+              <mesh position={[0, 0, 0]} material={mats.artifactGold} geometry={geos.cupLower} />
               <Text position={[0, -0.95, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
                 Trofi Keunggulan Riset
               </Text>
             </group>
           )}
           {i === 2 && (
-            /* Patung Garuda / Simbol Integritas Akademik */
             <group position={[0, 0.1, 0]}>
-              <mesh position={[0, 0.2, 0]} material={mats.artifactGold}>
-                <boxGeometry args={[0.35, 0.45, 0.15]} />
-              </mesh>
-              <mesh position={[0, -0.2, 0]} material={mats.goldTrim}>
-                <boxGeometry args={[0.45, 0.35, 0.2]} />
-              </mesh>
+              <mesh position={[0, 0.2, 0]} material={mats.artifactGold} geometry={geos.garudaBody} />
+              <mesh position={[0, -0.2, 0]} material={mats.goldTrim} geometry={geos.garudaPlinth} />
               <Text position={[0, -1.15, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
                 Lencana Mahaguru Undip
               </Text>
@@ -300,15 +296,9 @@ function IlluminatedArtifactNiches({
 
       {/* 3. Layar Digital Lebar: Transformasi PTN-BH & Capaian Kelas Dunia */}
       <group position={[2.5, 2.6, 0.1]}>
-        <mesh material={mats.screenSurface}>
-          <boxGeometry args={[6.8, 2.8, 0.06]} />
-        </mesh>
-        <mesh position={[0, 1.42, 0.04]} material={mats.goldTrim}>
-          <boxGeometry args={[6.84, 0.04, 0.02]} />
-        </mesh>
-        <mesh position={[0, -1.42, 0.04]} material={mats.goldTrim}>
-          <boxGeometry args={[6.84, 0.04, 0.02]} />
-        </mesh>
+        <mesh material={mats.screenSurface} geometry={geos.screenBox} />
+        <mesh position={[0, 1.42, 0.04]} material={mats.goldTrim} geometry={geos.screenTrim} />
+        <mesh position={[0, -1.42, 0.04]} material={mats.goldTrim} geometry={geos.screenTrim} />
 
         {/* Teks Informasi Capaian PTN-BH */}
         <group position={[0, 0.85, 0.05]}>
@@ -346,19 +336,13 @@ function IlluminatedArtifactNiches({
       </group>
 
       {/* 4. Strip Pendar Cove Bawah Dinding Kanan */}
-      <mesh position={[0, 0.06, 0.1]}>
-        <boxGeometry args={[length - 1.0, 0.06, 0.04]} />
-        <meshStandardMaterial color="#ffffff" emissive="#dbeeff" emissiveIntensity={3.2} />
-      </mesh>
+      <mesh position={[0, 0.06, 0.1]} geometry={geos.coveStrip} material={mats.coveLed} />
     </group>
   )
 }
 
 /**
  * RotundaInformationTotem: Pilar Totem Informasi Sirkular di Zona Depan
- * Persis seperti di foto referensi 2:
- * - Pilar arsitektural silinder putih bersih dengan pelat dudukan bundar di bawahnya
- * - Terbungkus panel grafis tipografi infografis nilai luhur & tonggak sejarah Undip
  */
 function RotundaInformationTotem({
   position,
@@ -373,14 +357,16 @@ function RotundaInformationTotem({
 }) {
   const mats = useMemo(() => {
     return {
-      totemColumn: assetCache.getMaterial('r5-totem-col', () => new THREE.MeshStandardMaterial({
+      totemColumn: assetCache.getPBRMaterial('shared-plaster-white', 'plaster-white', {
         color: '#fafafa',
+        repeat: [2, 4],
         roughness: 0.4,
-      })),
-      totemPlinth: assetCache.getMaterial('r5-totem-plinth', () => new THREE.MeshStandardMaterial({
+      }),
+      totemPlinth: assetCache.getPBRMaterial('shared-granite-pedestal', 'granite-dark', {
         color: '#f0ede6',
+        repeat: [2, 2],
         roughness: 0.6,
-      })),
+      }),
       graphicNavy: assetCache.getMaterial('r5-totem-navy', () => new THREE.MeshStandardMaterial({
         color: '#132c4a',
         roughness: 0.5,
@@ -393,6 +379,17 @@ function RotundaInformationTotem({
     }
   }, [])
 
+  const geos = useMemo(() => {
+    const key = `r5-totem-${radius}-${height}`
+    return {
+      plinth: assetCache.getGeometry(`${key}-plinth`, () => new THREE.CylinderGeometry(radius * 2.1, radius * 2.2, 0.4, 24)),
+      goldRing: assetCache.getGeometry(`${key}-ring`, () => new THREE.CylinderGeometry(radius * 2.12, radius * 2.12, 0.02, 24)),
+      column: assetCache.getGeometry(`${key}-column`, () => new THREE.CylinderGeometry(radius, radius, height, 24)),
+      graphicPlane: assetCache.getGeometry('r5-totem-graphic-plane', () => new THREE.PlaneGeometry(1.1, 2.2)),
+      crown: assetCache.getGeometry(`${key}-crown`, () => new THREE.CylinderGeometry(radius * 1.25, radius * 1.25, 0.08, 24)),
+    }
+  }, [radius, height])
+
   return (
     <group
       position={position}
@@ -402,24 +399,15 @@ function RotundaInformationTotem({
       }}
       onPointerOut={() => onHover?.(null)}
     >
-      {/* 1. Undakan Plinth Melingkar di Bawah Pilar (Circular Seating Plinth) */}
-      <mesh position={[0, 0.2, 0]} material={mats.totemPlinth}>
-        <cylinderGeometry args={[radius * 2.1, radius * 2.2, 0.4, 32]} />
-      </mesh>
-      <mesh position={[0, 0.41, 0]} material={mats.goldRing}>
-        <cylinderGeometry args={[radius * 2.12, radius * 2.12, 0.02, 32]} />
-      </mesh>
+      {/* 1. Undakan Plinth Melingkar di Bawah Pilar */}
+      <mesh position={[0, 0.2, 0]} material={mats.totemPlinth} geometry={geos.plinth} />
+      <mesh position={[0, 0.41, 0]} material={mats.goldRing} geometry={geos.goldRing} />
 
       {/* 2. Tiang Kolom Silinder Utama */}
-      <mesh position={[0, height / 2 + 0.4, 0]} material={mats.totemColumn}>
-        <cylinderGeometry args={[radius, radius, height, 32]} />
-      </mesh>
+      <mesh position={[0, height / 2 + 0.4, 0]} material={mats.totemColumn} geometry={geos.column} />
 
       {/* 3. Panel Grafis Biru Membungkus Sisi Depan Pilar */}
-      <mesh position={[0, 2.2, radius + 0.01]}>
-        <planeGeometry args={[1.1, 2.2]} />
-        <primitive object={mats.graphicNavy} attach="material" />
-      </mesh>
+      <mesh position={[0, 2.2, radius + 0.01]} geometry={geos.graphicPlane} material={mats.graphicNavy} />
 
       {/* Tipografi Pada Totem */}
       <group position={[0, 2.5, radius + 0.025]}>
@@ -438,9 +426,7 @@ function RotundaInformationTotem({
       </group>
 
       {/* Ring Mahkota Atas Pilar */}
-      <mesh position={[0, height + 0.35, 0]} material={mats.goldRing}>
-        <cylinderGeometry args={[radius * 1.25, radius * 1.25, 0.08, 32]} />
-      </mesh>
+      <mesh position={[0, height + 0.35, 0]} material={mats.goldRing} geometry={geos.crown} />
     </group>
   )
 }
@@ -467,11 +453,11 @@ function InteractiveDigitalTouchTable({
 }) {
   const mats = useMemo(() => {
     return {
-      tableWhite: assetCache.getMaterial('r5-table-white', () => new THREE.MeshStandardMaterial({
+      tableWhite: assetCache.getPBRMaterial('shared-plaster-white', 'plaster-white', {
         color: C.pureWhite,
+        repeat: [2, 2],
         roughness: 0.35,
-        metalness: 0.1,
-      })),
+      }),
       glass: assetCache.getMaterial('r5-table-glass', () => new THREE.MeshStandardMaterial({
         color: C.glass,
         transparent: true,
@@ -482,7 +468,7 @@ function InteractiveDigitalTouchTable({
       screenSurface: assetCache.getMaterial('r5-screen-surface', () => new THREE.MeshStandardMaterial({
         color: C.screenBlue,
         emissive: C.screenGlow,
-        emissiveIntensity: 0.85,
+        emissiveIntensity: 1.2,
         roughness: 0.2,
       })),
       goldRim: assetCache.getMaterial('r5-gold-rim', () => new THREE.MeshStandardMaterial({
@@ -492,6 +478,16 @@ function InteractiveDigitalTouchTable({
       })),
     }
   }, [])
+
+  const geos = useMemo(() => {
+    const key = `r5-table-${length}-${width}-${height}`
+    return {
+      tableBase: assetCache.getGeometry(`${key}-base`, () => new THREE.BoxGeometry(width, height, length)),
+      goldRim: assetCache.getGeometry(`${key}-rim`, () => new THREE.BoxGeometry(width + 0.02, 0.04, length + 0.02)),
+      screen: assetCache.getGeometry(`${key}-screen`, () => new THREE.BoxGeometry(width - 0.16, 0.02, length - 0.24)),
+      glass: assetCache.getGeometry(`${key}-glass`, () => new THREE.BoxGeometry(width - 0.12, 0.015, length - 0.2)),
+    }
+  }, [length, width, height])
 
   return (
     <group
@@ -508,22 +504,14 @@ function InteractiveDigitalTouchTable({
       onPointerOut={() => onHover?.(null)}
     >
       {/* 1. Kaki Meja Monolitik Putih Solid Minimalis */}
-      <mesh position={[0, height / 2, 0]} material={mats.tableWhite}>
-        <boxGeometry args={[width, height, length]} />
-      </mesh>
+      <mesh position={[0, height / 2, 0]} material={mats.tableWhite} geometry={geos.tableBase} />
       {/* Aksen Lis Bawah Meja */}
-      <mesh position={[0, 0.02, 0]} material={mats.goldRim}>
-        <boxGeometry args={[width + 0.02, 0.04, length + 0.02]} />
-      </mesh>
+      <mesh position={[0, 0.02, 0]} material={mats.goldRim} geometry={geos.goldRim} />
 
       {/* 2. Permukaan Layar Multi-Touch Digital Terintegrasi */}
-      <mesh position={[0, height + 0.005, 0]} material={mats.screenSurface}>
-        <boxGeometry args={[width - 0.16, 0.02, length - 0.24]} />
-      </mesh>
+      <mesh position={[0, height + 0.005, 0]} material={mats.screenSurface} geometry={geos.screen} />
       {/* Lapisan Pelindung Kaca Datar Anti-Glare */}
-      <mesh position={[0, height + 0.018, 0]} material={mats.glass}>
-        <boxGeometry args={[width - 0.12, 0.015, length - 0.2]} />
-      </mesh>
+      <mesh position={[0, height + 0.018, 0]} material={mats.glass} geometry={geos.glass} />
 
       {/* 3. Panel Grafis Teks Interaktif Pada Meja Sentuh */}
       {[-1.8, -0.6, 0.6, 1.8].map((zPos, idx) => (
@@ -555,9 +543,6 @@ function InteractiveDigitalTouchTable({
           </Text>
         </group>
       ))}
-
-      {/* Pendar Cahaya Biru Lembut Meja Sentuh */}
-      <pointLight position={[0, height + 0.45, 0]} color="#b8d8ff" intensity={2.4} distance={4.8} decay={1.8} />
     </group>
   )
 }
@@ -610,57 +595,52 @@ function ModernArchitecturalFinPortal({
     }
   }, [])
 
+  const geos = useMemo(() => {
+    return {
+      backWall: assetCache.getGeometry('r5-mafp-backwall', () => new THREE.PlaneGeometry(halfWidth * 2, 5.8)),
+      finBox: assetCache.getGeometry('r5-mafp-finbox', () => new THREE.BoxGeometry(0.14, 5.4, 0.85)),
+      finLed: assetCache.getGeometry('r5-mafp-finled', () => new THREE.BoxGeometry(0.02, 5.4, 0.03)),
+      portalBeam: assetCache.getGeometry('r5-mafp-beam', () => new THREE.BoxGeometry(7.8, 0.7, 0.4)),
+      portalTrim: assetCache.getGeometry('r5-mafp-trim', () => new THREE.BoxGeometry(7.8, 0.04, 0.02)),
+      portalPost: assetCache.getGeometry('r5-mafp-post', () => new THREE.BoxGeometry(0.55, 4.8, 0.4)),
+      mediaScreen: assetCache.getGeometry('r5-mafp-screen', () => new THREE.BoxGeometry(6.8, 4.0, 0.06)),
+    }
+  }, [halfWidth])
+
   return (
     <group position={[0, 0, zBack]}>
       {/* 1. Dinding Belakang Navy Utama */}
-      <mesh position={[0, 2.9, 0.02]} material={mats.portalNavy}>
-        <planeGeometry args={[halfWidth * 2, 5.8]} />
-      </mesh>
+      <mesh position={[0, 2.9, 0.02]} material={mats.portalNavy} geometry={geos.backWall} />
 
-      {/* 2. Sayap Baffle Fins Vertikal di Sisi Kiri & Kanan Belakang (Foto 1) */}
+      {/* 2. Sayap Baffle Fins Vertikal di Sisi Kiri & Kanan Belakang */}
       {[-6.2, -5.2, -4.2].map((fx, i) => (
         <group key={`l-fin-${i}`} position={[fx, 2.9, 0.45]} rotation={[0, 0.45, 0]}>
-          <mesh material={mats.finDark}>
-            <boxGeometry args={[0.14, 5.4, 0.85]} />
-          </mesh>
-          <mesh position={[0.075, 0, 0.42]} material={mats.ledStrip}>
-            <boxGeometry args={[0.02, 5.4, 0.03]} />
-          </mesh>
+          <mesh material={mats.finDark} geometry={geos.finBox} />
+          <mesh position={[0.075, 0, 0.42]} material={mats.ledStrip} geometry={geos.finLed} />
         </group>
       ))}
       {[4.2, 5.2, 6.2].map((fx, i) => (
         <group key={`r-fin-${i}`} position={[fx, 2.9, 0.45]} rotation={[0, -0.45, 0]}>
-          <mesh material={mats.finDark}>
-            <boxGeometry args={[0.14, 5.4, 0.85]} />
-          </mesh>
-          <mesh position={[-0.075, 0, 0.42]} material={mats.ledStrip}>
-            <boxGeometry args={[0.02, 5.4, 0.03]} />
-          </mesh>
+          <mesh material={mats.finDark} geometry={geos.finBox} />
+          <mesh position={[-0.075, 0, 0.42]} material={mats.ledStrip} geometry={geos.finLed} />
         </group>
       ))}
 
       {/* 3. Portal Bersudut Arsitektural (Angled Arch Portal di Tengah) */}
       <group position={[0, 2.9, 0.25]}>
         {/* Balok Portal Atas */}
-        <mesh position={[0, 2.4, 0]} material={mats.portalNavy}>
-          <boxGeometry args={[7.8, 0.7, 0.4]} />
-        </mesh>
-        <mesh position={[0, 2.02, 0.21]} material={mats.goldTrim}>
-          <boxGeometry args={[7.8, 0.04, 0.02]} />
-        </mesh>
+        <mesh position={[0, 2.4, 0]} material={mats.portalNavy} geometry={geos.portalBeam} />
+        <mesh position={[0, 2.02, 0.21]} material={mats.goldTrim} geometry={geos.portalTrim} />
 
         {/* Tiang Portal Kiri & Kanan */}
-        <mesh position={[-3.7, 0, 0]} material={mats.portalNavy}>
-          <boxGeometry args={[0.55, 4.8, 0.4]} />
-        </mesh>
-        <mesh position={[3.7, 0, 0]} material={mats.portalNavy}>
-          <boxGeometry args={[0.55, 4.8, 0.4]} />
-        </mesh>
+        <mesh position={[-3.7, 0, 0]} material={mats.portalNavy} geometry={geos.portalPost} />
+        <mesh position={[3.7, 0, 0]} material={mats.portalNavy} geometry={geos.portalPost} />
 
         {/* Layar Digital Raksasa Muladi Dome di Tengah Portal */}
         <mesh
           position={[0, 0, 0.05]}
           material={mats.mediaScreen}
+          geometry={geos.mediaScreen}
           onClick={(e) => {
             e.stopPropagation()
             if (muladiDome) onSelectHistory(muladiDome)
@@ -670,9 +650,7 @@ function ModernArchitecturalFinPortal({
             onHover?.('media-wall-muladi-dome')
           }}
           onPointerOut={() => onHover?.(null)}
-        >
-          <boxGeometry args={[6.8, 4.0, 0.06]} />
-        </mesh>
+        />
 
         {/* Header Teks Monumental Layar Media */}
         <group position={[0, 1.25, 0.12]}>
@@ -742,29 +720,48 @@ export function GalleryRoom05({
 
   const mats = useMemo(() => {
     return {
-      floorTile: assetCache.getMaterial('r5-floor-tile', () => new THREE.MeshStandardMaterial({ color: C.floorLight, roughness: 0.55 })),
+      floorTile: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
+        color: '#f5f0e6',
+        repeat: [10, 10],
+        roughness: 0.18,
+        metalness: 0.08,
+        normalScale: 0.35,
+      }),
       ceilingLinear: assetCache.getMaterial('r5-ceiling-linear', () => new THREE.MeshStandardMaterial({ color: C.ceilingDark, roughness: 0.9 })),
       ledLinearStrip: assetCache.getMaterial('r5-led-linear', () => new THREE.MeshStandardMaterial({
         color: '#ffffff',
         emissive: '#e6f1ff',
         emissiveIntensity: 4.8,
       })),
-      greigeWall: assetCache.getMaterial('r5-front-wall', () => new THREE.MeshStandardMaterial({ color: C.greige, roughness: 0.85 })),
-      benchWhite: assetCache.getMaterial('r5-bench-white', () => new THREE.MeshStandardMaterial({ color: '#f8f8fa', roughness: 0.35 })),
+      greigeWall: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', { color: C.greige, repeat: [4, 4], roughness: 0.85 }),
+      benchWhite: assetCache.getPBRMaterial('shared-plaster-white', 'plaster-white', { color: '#f8f8fa', repeat: [2, 2], roughness: 0.35 }),
+      benchGlow: assetCache.getMaterial('r5-bench-glow', () => new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        emissive: '#d4e8ff',
+        emissiveIntensity: 1.8,
+      })),
     }
   }, [])
+
+  const geos = useMemo(() => {
+    return {
+      floor: assetCache.getGeometry('r5-floor', () => new THREE.PlaneGeometry(roomW, roomL)),
+      frontWall: assetCache.getGeometry('r5-front-wall-geo', () => new THREE.PlaneGeometry(roomW, roomH)),
+      benchTop: assetCache.getGeometry('r5-bench-top', () => new THREE.BoxGeometry(0.9, 0.12, 5.2)),
+      benchLeg: assetCache.getGeometry('r5-bench-leg', () => new THREE.BoxGeometry(0.65, 0.4, 0.18)),
+      benchGlow: assetCache.getGeometry('r5-bench-glow-geo', () => new THREE.BoxGeometry(0.7, 0.04, 4.8)),
+      ceiling: assetCache.getGeometry('r5-ceiling-geo', () => new THREE.PlaneGeometry(roomW, roomL)),
+      linearLed: assetCache.getGeometry('r5-linear-led', () => new THREE.BoxGeometry(0.14, 0.04, roomL - 2.5)),
+    }
+  }, [roomW, roomL, roomH])
 
   return (
     <group>
       {/* 1. Lantai Ubin Arsitektur Terang Bersih (*Light Blond Architectural Tile*) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} material={mats.floorTile}>
-        <planeGeometry args={[roomW, roomL]} />
-      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} material={mats.floorTile} geometry={geos.floor} />
 
       {/* 2. Dinding Depan (Arah Pintu Keluar) */}
-      <mesh position={[0, roomH / 2, zFront]} rotation={[0, Math.PI, 0]} material={mats.greigeWall}>
-        <planeGeometry args={[roomW, roomH]} />
-      </mesh>
+      <mesh position={[0, roomH / 2, zFront]} rotation={[0, Math.PI, 0]} material={mats.greigeWall} geometry={geos.frontWall} />
 
       {/* 3. DINDING KIRI: Pita Foto & Etalase Arsip Panoramik Berkelanjutan (Foto 1) */}
       <PanoramicPhotoRibbon
@@ -822,30 +819,19 @@ export function GalleryRoom05({
 
       {/* Bangku Pita Gelombang Modern dengan Pendar Cahaya Bawah (Foto 3) */}
       <group position={[2.8, 0, -1.0]}>
-        <mesh position={[0, 0.46, 0]} material={mats.benchWhite}>
-          <boxGeometry args={[0.9, 0.12, 5.2]} />
-        </mesh>
+        <mesh position={[0, 0.46, 0]} material={mats.benchWhite} geometry={geos.benchTop} />
         {[-1.8, 0, 1.8].map((bz, i) => (
-          <mesh key={i} position={[0, 0.2, bz]} material={mats.benchWhite}>
-            <boxGeometry args={[0.65, 0.4, 0.18]} />
-          </mesh>
+          <mesh key={i} position={[0, 0.2, bz]} material={mats.benchWhite} geometry={geos.benchLeg} />
         ))}
         {/* Underglow Strip */}
-        <mesh position={[0, 0.05, 0]}>
-          <boxGeometry args={[0.7, 0.04, 4.8]} />
-          <meshStandardMaterial color="#ffffff" emissive="#d4e8ff" emissiveIntensity={1.8} />
-        </mesh>
+        <mesh position={[0, 0.05, 0]} geometry={geos.benchGlow} material={mats.benchGlow} />
       </group>
 
       {/* 8. Plafon dengan Jalur Lampu LED Linier Kontemporer Bersudut (Foto 1 & 3) */}
-      <mesh position={[0, roomH, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceilingLinear}>
-        <planeGeometry args={[roomW, roomL]} />
-      </mesh>
+      <mesh position={[0, roomH, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceilingLinear} geometry={geos.ceiling} />
       {/* 4 Strip Lampu LED Linier Memanjang Bersudut di Plafon */}
       {[-4.2, -1.4, 1.4, 4.2].map((lx) => (
-        <mesh key={lx} position={[lx, roomH - 0.02, 0]} material={mats.ledLinearStrip}>
-          <boxGeometry args={[0.14, 0.04, roomL - 2.5]} />
-        </mesh>
+        <mesh key={lx} position={[lx, roomH - 0.02, 0]} material={mats.ledLinearStrip} geometry={geos.linearLed} />
       ))}
 
       {/* 9. Pintu Keluar ke Base Zone (Dinding Depan) */}

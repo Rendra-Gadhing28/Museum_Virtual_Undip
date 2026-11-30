@@ -515,17 +515,9 @@ export function CeremonialPodium({
               </mesh>
             </group>
           ))}
-          {/* Sumber Cahaya Real-time Sorot Papan Undip */}
+          {/* Sumber Cahaya Real-time Terfokus Sorot Papan Undip (Teroptimasi 1 Light) */}
           {!isMobile && (
-            <>
-              <pointLight position={[-2.2, 2.6, 1.6]} color="#ffefc8" intensity={6.5} distance={10} decay={1.6} />
-              <pointLight position={[2.2, 2.6, 1.6]} color="#ffefc8" intensity={6.5} distance={10} decay={1.6} />
-            </>
-          )}
-
-          {/* Pendar Soft Light Warm di Tengah Papan & Cahaya Oren Fajar Emas */}
-          {!isMobile && (
-            <pointLight position={[0, 0.35, 1.8]} color="#ffdfa8" intensity={7.5} distance={8} decay={2} />
+            <pointLight position={[0, 1.8, 1.8]} color="#ffefc8" intensity={8.0} distance={12} decay={1.8} />
           )}
 
           {/* ============================================================

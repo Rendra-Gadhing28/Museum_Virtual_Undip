@@ -60,6 +60,25 @@ export function FounderCard({
 
   const frameWidth = isMainFounder ? 1.38 : 1.25
   const frameHeight = isMainFounder ? 1.76 : 1.62
+  const prefix = isMainFounder ? 'fc-main' : 'fc-sub'
+
+  const geos = useMemo(() => {
+    return {
+      backing: assetCache.getGeometry(`${prefix}-backing`, () => new THREE.BoxGeometry(frameWidth + 0.08, frameHeight + 0.08, 0.04)),
+      outerFrame: assetCache.getGeometry(`${prefix}-outer-frame`, () => new THREE.BoxGeometry(frameWidth, frameHeight, 0.09)),
+      navyMat: assetCache.getGeometry(`${prefix}-navy-mat`, () => new THREE.BoxGeometry(frameWidth - 0.12, frameHeight - 0.12, 0.03)),
+      passePartout: assetCache.getGeometry(`${prefix}-passe-partout`, () => new THREE.BoxGeometry(frameWidth - 0.2, frameHeight - 0.2, 0.012)),
+      canvas: assetCache.getGeometry(`${prefix}-canvas`, () => new THREE.PlaneGeometry(frameWidth - 0.26, frameHeight - 0.26)),
+      plaqueBox: assetCache.getGeometry(`${prefix}-plaque-box`, () => new THREE.BoxGeometry(frameWidth * 0.85, 0.12, 0.015)),
+      sconceBase: assetCache.getGeometry('fc-sconce-base', () => new THREE.BoxGeometry(0.1, 0.06, 0.02)),
+      sconceArm: assetCache.getGeometry('fc-sconce-arm', () => new THREE.CylinderGeometry(0.008, 0.008, 0.22, 12)),
+      sconceBody: assetCache.getGeometry(`${prefix}-sconce-body`, () => new THREE.CylinderGeometry(0.038, 0.038, frameWidth * 0.58, 16)),
+      sconceCap: assetCache.getGeometry('fc-sconce-cap', () => new THREE.CylinderGeometry(0.042, 0.042, 0.02, 16)),
+      sconceEmitter: assetCache.getGeometry(`${prefix}-sconce-emitter`, () => new THREE.PlaneGeometry(frameWidth * 0.52, 0.04)),
+      sconceSheen: assetCache.getGeometry(`${prefix}-sconce-sheen`, () => new THREE.PlaneGeometry(frameWidth * 0.65, 0.2)),
+      hoverHighlight: assetCache.getGeometry(`${prefix}-hover-hi`, () => new THREE.BoxGeometry(frameWidth * 0.95, 0.04, 0.02)),
+    }
+  }, [prefix, frameWidth, frameHeight])
 
   return (
     <group
@@ -80,15 +99,13 @@ export function FounderCard({
     >
       {/* 1. Dark Walnut Backing Board (Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, -0.04]} castShadow>
-          <boxGeometry args={[frameWidth + 0.08, frameHeight + 0.08, 0.04]} />
+        <mesh position={[0, 0, -0.04]} geometry={geos.backing} castShadow>
           <meshStandardMaterial color="#22150d" roughness={0.7} />
         </mesh>
       )}
 
       {/* 2. Outer Sculpted Frame (Gilded Gold for 5 Main Founders, Teak & Gold for Leadership) */}
-      <mesh position={[0, 0, 0]} castShadow={!isMobile} receiveShadow={!isMobile}>
-        <boxGeometry args={[frameWidth, frameHeight, 0.09]} />
+      <mesh position={[0, 0, 0]} geometry={geos.outerFrame} castShadow={!isMobile} receiveShadow={!isMobile}>
         <meshStandardMaterial
           color={
             isSelected
@@ -116,30 +133,26 @@ export function FounderCard({
 
       {/* 3. Deep Navy Matboard Inset (Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, 0.035]} receiveShadow>
-          <boxGeometry args={[frameWidth - 0.12, frameHeight - 0.12, 0.03]} />
+        <mesh position={[0, 0, 0.035]} geometry={geos.navyMat} receiveShadow>
           <meshStandardMaterial color="#0e2343" roughness={0.6} metalness={0.25} />
         </mesh>
       )}
 
       {/* 4. Fine Ivory Passe-Partout Inlay (Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, 0.046]}>
-          <boxGeometry args={[frameWidth - 0.2, frameHeight - 0.2, 0.012]} />
+        <mesh position={[0, 0, 0.046]} geometry={geos.passePartout}>
           <meshStandardMaterial color="#f7f4eb" roughness={0.85} />
         </mesh>
       )}
 
       {/* 5. Portrait Canvas Texture */}
-      <mesh position={[0, 0, 0.056]}>
-        <planeGeometry args={[frameWidth - 0.26, frameHeight - 0.26]} />
+      <mesh position={[0, 0, 0.056]} geometry={geos.canvas}>
         <meshStandardMaterial map={texture} roughness={0.6} />
       </mesh>
 
       {/* 6. Gold Plaque Label Beneath */}
       <group position={[0, -frameHeight / 2 - 0.08, 0.02]}>
-        <mesh>
-          <boxGeometry args={[frameWidth * 0.85, 0.12, 0.015]} />
+        <mesh geometry={geos.plaqueBox}>
           <meshStandardMaterial
             map={plaqueTexture}
             roughness={0.4}
@@ -151,32 +164,27 @@ export function FounderCard({
       {/* 7. Gallery Sconce Downlight above the Portrait (Lampu Sconce Menyala Terang) */}
       <group position={[0, frameHeight / 2 + 0.18, 0.1]}>
         {/* Brass Mounting Base Plate onto Wall */}
-        <mesh position={[0, -0.04, -0.1]} rotation={[0, 0, 0]}>
-          <boxGeometry args={[0.1, 0.06, 0.02]} />
+        <mesh position={[0, -0.04, -0.1]} rotation={[0, 0, 0]} geometry={geos.sconceBase}>
           <meshStandardMaterial color="#c5a059" metalness={0.9} roughness={0.25} />
         </mesh>
         {/* Curved / Angled Brass Support Arms (Dual Rods) */}
         {[-0.08, 0.08].map((armX, armIdx) => (
-          <mesh key={armIdx} position={[armX, 0.02, -0.04]} rotation={[0.45, 0, 0]}>
-            <cylinderGeometry args={[0.008, 0.008, 0.22, 12]} />
+          <mesh key={armIdx} position={[armX, 0.02, -0.04]} rotation={[0.45, 0, 0]} geometry={geos.sconceArm}>
             <meshStandardMaterial color="#d4af37" metalness={0.92} roughness={0.2} />
           </mesh>
         ))}
         {/* Horizontal Brass Tubular / Hood Lamp Body */}
-        <mesh position={[0, 0.07, 0.05]} rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.038, 0.038, frameWidth * 0.58, 24]} />
+        <mesh position={[0, 0.07, 0.05]} rotation={[0, 0, Math.PI / 2]} geometry={geos.sconceBody}>
           <meshStandardMaterial color="#d4af37" metalness={0.92} roughness={0.2} />
         </mesh>
         {/* End Caps Kuningan Berkilau */}
         {[-frameWidth * 0.29, frameWidth * 0.29].map((capX, capIdx) => (
-          <mesh key={capIdx} position={[capX, 0.07, 0.05]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.042, 0.042, 0.02, 24]} />
+          <mesh key={capIdx} position={[capX, 0.07, 0.05]} rotation={[0, 0, Math.PI / 2]} geometry={geos.sconceCap}>
             <meshStandardMaterial color="#f0d57e" metalness={0.95} roughness={0.15} />
           </mesh>
         ))}
         {/* VISIBLY ON: Luminous Soft Warm Gold / Ivory LED Emitter Facing Downward onto Painting */}
-        <mesh position={[0, 0.045, 0.05]} rotation={[-0.5, 0, 0]}>
-          <planeGeometry args={[frameWidth * 0.52, 0.04]} />
+        <mesh position={[0, 0.045, 0.05]} rotation={[-0.5, 0, 0]} geometry={geos.sconceEmitter}>
           <meshStandardMaterial
             color="#ffffff"
             emissive="#fff7db"
@@ -185,8 +193,7 @@ export function FounderCard({
           />
         </mesh>
         {/* Soft Warm Wall-Grazing Downlight Sheen */}
-        <mesh position={[0, -0.05, 0.02]} rotation={[-0.8, 0, 0]}>
-          <planeGeometry args={[frameWidth * 0.65, 0.2]} />
+        <mesh position={[0, -0.05, 0.02]} rotation={[-0.8, 0, 0]} geometry={geos.sconceSheen}>
           <meshBasicMaterial
             color="#ffecba"
             transparent
@@ -195,12 +202,12 @@ export function FounderCard({
             depthWrite={false}
           />
         </mesh>
-        {/* Realtime Pointlight Spotlight Down onto Canvas */}
-        {!isMobile && (
+        {/* Interactive Spotlight down onto Canvas (only when hovered or selected to avoid GPU light overhead) */}
+        {!isMobile && (isSelected || isHovered) && (
           <pointLight
             position={[0, 0.02, 0.18]}
             color="#ffecba"
-            intensity={isSelected ? 4.5 : isHovered ? 3.8 : 2.6}
+            intensity={isSelected ? 4.5 : 3.8}
             distance={4.2}
             decay={1.8}
           />
@@ -209,8 +216,7 @@ export function FounderCard({
 
       {/* 8. Hover Highlight Underneath */}
       {(isHovered || isSelected) && (
-        <mesh position={[0, -frameHeight / 2 - 0.16, 0.05]}>
-          <boxGeometry args={[frameWidth * 0.95, 0.04, 0.02]} />
+        <mesh position={[0, -frameHeight / 2 - 0.16, 0.05]} geometry={geos.hoverHighlight}>
           <meshBasicMaterial color="#d4af37" />
         </mesh>
       )}

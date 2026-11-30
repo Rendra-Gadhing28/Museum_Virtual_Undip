@@ -61,19 +61,38 @@ export function BaseZoneHall({
   // Centralized cached materials (shared instances)
   const mats = useMemo(() => {
     return {
-      floor: assetCache.getMaterial('bzh-floor-reflective', () => new THREE.MeshStandardMaterial({
-        color: '#ebe5d8',
-        roughness: 0.14, // High-gloss polished marble reflection
-        metalness: 0.12,
-      })),
+      floor: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
+        color: '#f5f0e6',
+        repeat: [12, 12],
+        roughness: 0.18,
+        metalness: 0.08,
+        normalScale: 0.35,
+      }),
       taupeWall: assetCache.getMaterial('bzh-taupe-wall', () => new THREE.MeshStandardMaterial({ color: C.taupe, roughness: 0.88 })),
-      ivoryWall: assetCache.getMaterial('bzh-ivory-wall', () => new THREE.MeshStandardMaterial({ color: C.ivory, roughness: 0.92 })),
-      stone: assetCache.getMaterial('bzh-stone', () => new THREE.MeshStandardMaterial({ color: C.stone, roughness: 0.22, metalness: 0.1 })),
+      ivoryWall: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', {
+        color: C.ivory,
+        repeat: [4, 4],
+        roughness: 0.85,
+      }),
+      stone: assetCache.getPBRMaterial('shared-stone-accent', 'marble-accent', {
+        color: C.stone,
+        repeat: [4, 4],
+        roughness: 0.25,
+      }),
       goldTrim: assetCache.getMaterial('bzh-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.25, metalness: 0.88 })),
-      walnut: assetCache.getMaterial('bzh-walnut', () => new THREE.MeshStandardMaterial({ color: C.walnut, roughness: 0.65, metalness: 0.08 })),
+      walnut: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', {
+        color: C.walnut,
+        repeat: [2, 2],
+        roughness: 0.45,
+        metalness: 0.05,
+      }),
       navy: assetCache.getMaterial('bzh-navy', () => new THREE.MeshStandardMaterial({ color: C.navy, roughness: 0.35, metalness: 0.15 })),
       greige: assetCache.getMaterial('bzh-greige', () => new THREE.MeshStandardMaterial({ color: C.greige, roughness: 0.85 })),
-      greyBench: assetCache.getMaterial('bzh-grey-bench', () => new THREE.MeshStandardMaterial({ color: C.grey, roughness: 0.95 })),
+      greyBench: assetCache.getPBRMaterial('shared-granite-bench', 'granite-dark', {
+        color: C.grey,
+        repeat: [2, 2],
+        roughness: 0.7,
+      }),
       brassMetal: assetCache.getMaterial('bzh-brass', () => new THREE.MeshStandardMaterial({ color: C.brass, roughness: 0.35, metalness: 0.8 })),
       greenFoliage: assetCache.getMaterial('bzh-green', () => new THREE.MeshStandardMaterial({ color: C.green, roughness: 0.9 })),
       clerestory: assetCache.getMaterial('bzh-clerestory', () => new THREE.MeshStandardMaterial({ color: '#eaf3ff', emissive: C.clerestoryGlow, emissiveIntensity: 1.0 })),

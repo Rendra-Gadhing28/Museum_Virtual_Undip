@@ -103,6 +103,19 @@ export function SalonItem({
   const { width: fw, height: fh, frameColor = '#d4af37' } = config
 
   const resolvedPos: [number, number, number] = position ?? [HISTORY_WALL_X, config.y, config.z]
+  const key = `salon-${fw.toFixed(2)}-${fh.toFixed(2)}`
+
+  const geos = useMemo(() => {
+    return {
+      backboard: assetCache.getGeometry(`${key}-backboard`, () => new THREE.BoxGeometry(fw + 0.08, fh + 0.08, 0.04)),
+      outerFrame: assetCache.getGeometry(`${key}-outer-frame`, () => new THREE.BoxGeometry(fw, fh, 0.09)),
+      passePartout: assetCache.getGeometry(`${key}-passe-partout`, () => new THREE.BoxGeometry(fw - 0.12, fh - 0.12, 0.04)),
+      goldTrim: assetCache.getGeometry(`${key}-gold-trim`, () => new THREE.BoxGeometry(fw - 0.2, fh - 0.2, 0.015)),
+      canvas: assetCache.getGeometry(`${key}-canvas`, () => new THREE.PlaneGeometry(fw - 0.26, fh - 0.26)),
+      plaque: assetCache.getGeometry(`${key}-plaque`, () => new THREE.BoxGeometry(Math.min(fw * 0.75, 1.2), 0.08, 0.015)),
+      hoverLine: assetCache.getGeometry(`${key}-hover-line`, () => new THREE.BoxGeometry(fw * 0.9, 0.03, 0.01)),
+    }
+  }, [key, fw, fh])
 
   return (
     <group
@@ -123,15 +136,13 @@ export function SalonItem({
     >
       {/* 1. Dark Wood Backboard (Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, -0.04]} castShadow>
-          <boxGeometry args={[fw + 0.08, fh + 0.08, 0.04]} />
+        <mesh position={[0, 0, -0.04]} geometry={geos.backboard} castShadow>
           <meshStandardMaterial color="#1a110a" roughness={0.7} />
         </mesh>
       )}
 
       {/* 2. Outer Moulded Frame (Gold or Heritage Teak) */}
-      <mesh position={[0, 0, 0]} castShadow={!isMobile} receiveShadow={!isMobile}>
-        <boxGeometry args={[fw, fh, 0.09]} />
+      <mesh position={[0, 0, 0]} geometry={geos.outerFrame} castShadow={!isMobile} receiveShadow={!isMobile}>
         <meshStandardMaterial
           color={isSelected ? '#ffd966' : isHovered ? '#f5cf65' : frameColor}
           emissive={isSelected ? 0xd4af37 : isHovered ? 0xb58a22 : 0x000000}
@@ -143,38 +154,33 @@ export function SalonItem({
 
       {/* 3. Passe-Partout Matboard (Ivory/White museum matboard - Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, 0.035]} receiveShadow>
-          <boxGeometry args={[fw - 0.12, fh - 0.12, 0.04]} />
+        <mesh position={[0, 0, 0.035]} geometry={geos.passePartout} receiveShadow>
           <meshStandardMaterial color="#f8f5ee" roughness={0.9} />
         </mesh>
       )}
 
       {/* 4. Fine Inset Gold Foil Trim (Desktop only) */}
       {!isMobile && (
-        <mesh position={[0, 0, 0.048]}>
-          <boxGeometry args={[fw - 0.2, fh - 0.2, 0.015]} />
+        <mesh position={[0, 0, 0.048]} geometry={geos.goldTrim}>
           <meshStandardMaterial color="#d4af37" roughness={0.25} metalness={0.85} />
         </mesh>
       )}
 
       {/* 5. Exhibition Canvas */}
-      <mesh position={[0, 0, 0.06]}>
-        <planeGeometry args={[fw - 0.26, fh - 0.26]} />
+      <mesh position={[0, 0, 0.06]} geometry={geos.canvas}>
         <meshStandardMaterial map={texture} roughness={0.65} />
       </mesh>
 
       {/* 6. Subtle Plaque Label Below Frame */}
       <group position={[0, -fh / 2 - 0.08, 0.02]}>
-        <mesh>
-          <boxGeometry args={[Math.min(fw * 0.75, 1.2), 0.08, 0.015]} />
+        <mesh geometry={geos.plaque}>
           <meshStandardMaterial color="#f7f4eb" roughness={0.8} />
         </mesh>
       </group>
 
       {/* 7. Hover Line */}
       {(isHovered || isSelected) && (
-        <mesh position={[0, -fh / 2 - 0.15, 0.02]}>
-          <boxGeometry args={[fw * 0.9, 0.03, 0.01]} />
+        <mesh position={[0, -fh / 2 - 0.15, 0.02]} geometry={geos.hoverLine}>
           <meshBasicMaterial color="#d4af37" />
         </mesh>
       )}
@@ -200,42 +206,46 @@ interface ActiveTrackSpotlightProps {
 }
 
 function ActiveTrackSpotlight({ z, isMobile: _isMobile = false }: ActiveTrackSpotlightProps) {
+  const mats = useMemo(() => {
+    return {
+      brassStem: assetCache.getMaterial('ats-brass-stem', () => new THREE.MeshStandardMaterial({ color: '#c5a059', metalness: 0.9, roughness: 0.2 })),
+      body: assetCache.getMaterial('ats-body', () => new THREE.MeshStandardMaterial({ color: '#1f1d19', roughness: 0.35, metalness: 0.8 })),
+      lens: assetCache.getMaterial('ats-lens', () => new THREE.MeshStandardMaterial({
+        color: '#ffffff',
+        emissive: '#fff8ed',
+        emissiveIntensity: 5.5,
+        roughness: 0.1,
+      })),
+      bezel: assetCache.getMaterial('ats-bezel', () => new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.9, roughness: 0.2 })),
+    }
+  }, [])
+
+  const geos = useMemo(() => {
+    return {
+      stem: assetCache.getGeometry('ats-stem', () => new THREE.CylinderGeometry(0.012, 0.012, 0.08, 8)),
+      elbow: assetCache.getGeometry('ats-elbow', () => new THREE.SphereGeometry(0.022, 10, 10)),
+      canister: assetCache.getGeometry('ats-canister', () => new THREE.CylinderGeometry(0.05, 0.07, 0.16, 12)),
+      lens: assetCache.getGeometry('ats-lens-geo', () => new THREE.CylinderGeometry(0.052, 0.052, 0.025, 12)),
+      bezel: assetCache.getGeometry('ats-bezel-geo', () => new THREE.CylinderGeometry(0.055, 0.055, 0.01, 12)),
+    }
+  }, [])
+
   return (
     <group position={[HISTORY_WALL_X - 0.8, 5.15, z]}>
       {/* Track Stem Connector attaching canister to horizontal pole */}
-      <mesh position={[0, 0.045, 0]}>
-        <cylinderGeometry args={[0.012, 0.012, 0.08, 8]} />
-        <meshStandardMaterial color="#c5a059" metalness={0.9} roughness={0.2} />
-      </mesh>
+      <mesh position={[0, 0.045, 0]} geometry={geos.stem} material={mats.brassStem} />
 
       {/* Swivel Elbow */}
-      <mesh position={[0, 0.01, 0]}>
-        <sphereGeometry args={[0.022, 12, 12]} />
-        <meshStandardMaterial color="#c5a059" metalness={0.9} roughness={0.2} />
-      </mesh>
+      <mesh position={[0, 0.01, 0]} geometry={geos.elbow} material={mats.brassStem} />
 
       {/* Spotlight Fixture Canister (Angled towards the wall) */}
-      <mesh position={[0.03, -0.04, 0]} rotation={[0, 0, -0.45]}>
-        <cylinderGeometry args={[0.05, 0.07, 0.16, 16]} />
-        <meshStandardMaterial color="#1f1d19" roughness={0.35} metalness={0.8} />
-      </mesh>
+      <mesh position={[0.03, -0.04, 0]} rotation={[0, 0, -0.45]} geometry={geos.canister} material={mats.body} />
 
       {/* Luminous Glowing Warm Ivory LED Lens / Bulb (VISIBLY ON & SHINING) */}
-      <mesh position={[0.08, -0.095, 0]} rotation={[0, 0, -0.45]}>
-        <cylinderGeometry args={[0.052, 0.052, 0.025, 16]} />
-        <meshStandardMaterial
-          color="#ffffff"
-          emissive="#fff8ed"
-          emissiveIntensity={5.5}
-          roughness={0.1}
-        />
-      </mesh>
+      <mesh position={[0.08, -0.095, 0]} rotation={[0, 0, -0.45]} geometry={geos.lens} material={mats.lens} />
 
       {/* Inner Gold Reflector Bezel */}
-      <mesh position={[0.065, -0.08, 0]} rotation={[0, 0, -0.45]}>
-        <cylinderGeometry args={[0.055, 0.055, 0.01, 16]} />
-        <meshStandardMaterial color="#d4af37" metalness={0.9} roughness={0.2} />
-      </mesh>
+      <mesh position={[0.065, -0.08, 0]} rotation={[0, 0, -0.45]} geometry={geos.bezel} material={mats.bezel} />
     </group>
   )
 }
@@ -253,26 +263,33 @@ export function HistoryArchivesWing({
     return map
   }, [])
 
+  const trackGeos = useMemo(() => {
+    return {
+      rail: assetCache.getGeometry('haw-rail', () => new THREE.BoxGeometry(0.07, 0.07, 23.0)),
+      accent: assetCache.getGeometry('haw-accent', () => new THREE.BoxGeometry(0.03, 0.008, 22.9)),
+      bracket: assetCache.getGeometry('haw-bracket', () => new THREE.CylinderGeometry(0.012, 0.012, 0.8, 10)),
+    }
+  }, [])
+
+  const trackMats = useMemo(() => {
+    return {
+      rail: assetCache.getMaterial('haw-rail-mat', () => new THREE.MeshStandardMaterial({ color: '#1a1a1a', roughness: 0.3, metalness: 0.8 })),
+      accent: assetCache.getMaterial('haw-accent-mat', () => new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.88, roughness: 0.25 })),
+      bracket: assetCache.getMaterial('haw-bracket-mat', () => new THREE.MeshStandardMaterial({ color: '#2a2a2a', metalness: 0.8, roughness: 0.3 })),
+    }
+  }, [])
+
   return (
     <group>
       {/* Horizontal Museum Track-Lighting Beam running above the history gallery wall */}
       <group position={[HISTORY_WALL_X - 0.8, 5.2, -4.5]}>
         {/* Main Track Rail */}
-        <mesh>
-          <boxGeometry args={[0.07, 0.07, 23.0]} />
-          <meshStandardMaterial color="#1a1a1a" roughness={0.3} metalness={0.8} />
-        </mesh>
+        <mesh geometry={trackGeos.rail} material={trackMats.rail} />
         {/* Brass Accent Trim along bottom of rail */}
-        <mesh position={[0, -0.036, 0]}>
-          <boxGeometry args={[0.03, 0.008, 22.9]} />
-          <meshStandardMaterial color="#d4af37" metalness={0.88} roughness={0.25} />
-        </mesh>
+        <mesh position={[0, -0.036, 0]} geometry={trackGeos.accent} material={trackMats.accent} />
         {/* Wall Mounting Strut Brackets connecting beam to the right wall */}
         {[9.5, 4.5, -0.5, -5.5, -9.5].map((bz, bi) => (
-          <mesh key={`bracket-${bi}`} position={[0.4, 0, bz]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.012, 0.012, 0.8, 12]} />
-            <meshStandardMaterial color="#2a2a2a" metalness={0.8} roughness={0.3} />
-          </mesh>
+          <mesh key={`bracket-${bi}`} position={[0.4, 0, bz]} rotation={[0, 0, Math.PI / 2]} geometry={trackGeos.bracket} material={trackMats.bracket} />
         ))}
       </group>
 
