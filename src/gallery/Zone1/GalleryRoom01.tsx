@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { Founder, HistoryExhibit } from './data/exhibits'
 import { FounderCard } from './FoundersWing'
@@ -14,8 +15,8 @@ interface GalleryRoom01Props {
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectFounder: (founder: Founder) => void
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectFounder: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }
@@ -166,7 +167,7 @@ function HistoricalTimelineWall({
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const wallX = -halfWidth + 0.12
@@ -199,7 +200,8 @@ function HistoricalTimelineWall({
 
       {/* Bingkai-bingkai Arsip Terkurasi Berjejer dengan Rapi */}
       {histories.map((item, idx) => {
-        const itemZ = -length / 2 + 3.2 + idx * 3.8
+        const spacing = (length - 4.4) / Math.max(1, histories.length - 1)
+        const itemZ = -length / 2 + 2.2 + idx * spacing
         return (
           <group key={item.id}>
             {/* Lampu Sorot Aksen di Atas Bingkai (Emissive Glow Teroptimasi) */}
@@ -253,7 +255,7 @@ function FoundersGalleryWall({
   selectedFounderId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectFounder: (founder: Founder) => void
+  onSelectFounder: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const wallX = halfWidth - 0.12
@@ -272,8 +274,9 @@ function FoundersGalleryWall({
       </group>
 
       {/* Potret Tokoh Pendiri Berbingkai Kayu Walnut & Emas */}
-      {founders.slice(0, 5).map((founder, idx) => {
-        const itemZ = -length / 2 + 2.8 + idx * 3.4
+      {founders.map((founder, idx) => {
+        const spacing = (length - 4.4) / Math.max(1, founders.length - 1)
+        const itemZ = -length / 2 + 2.2 + idx * spacing
         return (
           <group key={founder.id}>
             <FounderCard

@@ -23,7 +23,11 @@ export function Bookshelf({ position, rotationY = 0 }: FurnitureProps) {
             roughness: 0.6,
           }),
       ),
-      goldTrim: MaterialLibrary.antiqueBrass(false),
+      goldTrim: assetCache.getPBRMaterial('furn-gold-metal', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.25,
+        metalness: 0.9,
+      }),
       bookSpines: [
         assetCache.getMaterial('furn-book-0', () => new THREE.MeshStandardMaterial({ color: '#59161a', roughness: 0.6 })),
         assetCache.getMaterial('furn-book-1', () => new THREE.MeshStandardMaterial({ color: '#0d2744', roughness: 0.6 })),
@@ -31,15 +35,11 @@ export function Bookshelf({ position, rotationY = 0 }: FurnitureProps) {
         assetCache.getMaterial('furn-book-3', () => new THREE.MeshStandardMaterial({ color: '#4a3319', roughness: 0.6 })),
         assetCache.getMaterial('furn-book-4', () => new THREE.MeshStandardMaterial({ color: '#2a1e36', roughness: 0.6 })),
       ],
-      goldGilt: assetCache.getMaterial(
-        'furn-gold-gilt',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#d4af37',
-            roughness: 0.25,
-            metalness: 0.8,
-          }),
-      ),
+      goldGilt: assetCache.getPBRMaterial('furn-gold-gilt-metal', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.22,
+        metalness: 0.92,
+      }),
     }
   }, [])
 
@@ -137,7 +137,11 @@ export function GlassTable({ position, rotationY = 0 }: FurnitureProps) {
   const materials = useMemo(() => {
     return {
       glass: MaterialLibrary.museumVitrineGlass(),
-      goldLegs: MaterialLibrary.antiqueBrass(false),
+      goldLegs: assetCache.getPBRMaterial('furn-table-gold-legs-pbr', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.25,
+        metalness: 0.9,
+      }),
       woodUnderShelf: MaterialLibrary.polishedTeakwood(),
       bookCover: assetCache.getMaterial(
         'furn-table-book-cover',
@@ -226,7 +230,11 @@ export function Armchair({ position, rotationY = 0 }: FurnitureProps) {
     return {
       navyVelvet: MaterialLibrary.royalVelvet('#0e2a47'),
       woodFrame: MaterialLibrary.polishedTeakwood(),
-      goldStuds: MaterialLibrary.antiqueBrass(true),
+      goldStuds: assetCache.getPBRMaterial('furn-armchair-gold-pbr', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.22,
+        metalness: 0.92,
+      }),
     }
   }, [])
 

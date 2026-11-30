@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
 import { SalonItem } from './HistoryArchivesWing'
@@ -12,7 +13,7 @@ interface GalleryRoom02Props {
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }
@@ -282,7 +283,7 @@ function MonumentalRecessedPortal({
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const zBack = -length / 2 + 0.15
@@ -342,7 +343,7 @@ function MonumentalRecessedPortal({
 
       {/* 3. Inskripsi Monumental Emas di Atas Portal */}
       <group position={[0, 5.2, 0.22]}>
-        <Text fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
+        <Text fontSize={0.16} maxWidth={7.2} textAlign="center" color={C.gold} anchorX="center" anchorY="middle">
           AMANAT PRESIDEN SOEKARNO &amp; PENEGERIAN UNIVERSITAS DIPONEGORO (1960)
         </Text>
       </group>
@@ -368,13 +369,13 @@ function MonumentalRecessedPortal({
         {/* Plakat Emas Inskripsi Pidato Soekarno */}
         <group position={[0, 0.45, 0.72]}>
           <mesh material={mats.plaqueBrass} geometry={geoms.plaque} />
-          <Text position={[0, 0.16, 0.02]} fontSize={0.062} color={C.deepNavy} anchorX="center" anchorY="middle">
+          <Text position={[0, 0.17, 0.02]} fontSize={0.058} color={C.deepNavy} anchorX="center" anchorY="middle">
             "KOBARKAN API PERJUANGAN DIPONEGORO"
           </Text>
-          <Text position={[0, 0.04, 0.02]} fontSize={0.042} color="#1f180d" maxWidth={1.25} textAlign="center" anchorX="center" anchorY="middle">
+          <Text position={[0, 0.01, 0.02]} fontSize={0.040} color="#1f180d" maxWidth={1.25} textAlign="center" anchorX="center" anchorY="middle">
             "Universitas Diponegoro harus menjadi universitas pejuang kemerdekaan dan benteng ilmu pengetahuan."
           </Text>
-          <Text position={[0, -0.16, 0.02]} fontSize={0.038} color="#2b2011" anchorX="center" anchorY="middle">
+          <Text position={[0, -0.17, 0.02]} fontSize={0.036} color="#2b2011" anchorX="center" anchorY="middle">
             — Ir. Soekarno, Dies Natalis III Undip, 9 Januari 1960
           </Text>
         </group>
@@ -429,11 +430,23 @@ export function GalleryRoom02({
     [histories],
   )
   const leftExhibits = useMemo(
-    () => histories.filter((h) => h.id === 'decree-sk-1961' || h.id === 'decree-lembaran-negara'),
+    () =>
+      histories.filter(
+        (h) =>
+          h.id === 'decree-sk-mendikbud-1960' ||
+          h.id === 'decree-sk-1961' ||
+          h.id === 'decree-lembaran-negara' ||
+          h.id === 'history-dies-natalis-pertempuran5hari',
+      ),
     [histories],
   )
   const rightExhibits = useMemo(
-    () => histories.filter((h) => h.id === 'early-photo-soekarno-visit' || h.id === 'archives-soekarno-1960'),
+    () =>
+      histories.filter(
+        (h) =>
+          h.id === 'archives-soekarno-1960' ||
+          h.id === 'early-photo-soekarno-visit',
+      ),
     [histories],
   )
 
@@ -590,7 +603,8 @@ export function GalleryRoom02({
 
         {/* Koleksi Pameran Kiri */}
         {leftExhibits.map((item, idx) => {
-          const itemZ = -2.5 + idx * 4.6
+          const spacing = (roomL - 5.0) / Math.max(1, leftExhibits.length - 1)
+          const itemZ = -roomL / 2 + 2.5 + idx * spacing
           return (
             <group key={item.id}>
               {/* Lampu Sorot Sconce Aksen di Atas Bingkai (Glow Emissive Teroptimasi) */}
@@ -640,7 +654,8 @@ export function GalleryRoom02({
 
         {/* Koleksi Pameran Kanan */}
         {rightExhibits.map((item, idx) => {
-          const itemZ = -2.5 + idx * 4.6
+          const spacing = (roomL - 6.0) / Math.max(1, rightExhibits.length - 1)
+          const itemZ = -roomL / 2 + 3.0 + idx * spacing
           return (
             <group key={item.id}>
               {/* Lampu Sorot Sconce Aksen di Atas Bingkai (Glow Emissive Teroptimasi) */}

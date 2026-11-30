@@ -6,7 +6,6 @@ import {
   createUndipFlagTexture,
   createUndipWallTypographyTexture,
   createOfficialUndipLogoTexture,
-  createIvoryGraniteTexture,
 } from './textures'
 import { HALL } from './layout'
 import { assetCache } from './cache'
@@ -14,7 +13,7 @@ import { MaterialLibrary } from '../graphics'
 
 /**
  * Modern Architectural LED Ring Pendant Chandelier
- * Securely anchored to the grand ceiling surface (HALL.height = 8.8m)
+ * Securely anchored to the grand ceiling surface (HALL.height = 14.5m)
  * with continuous brass aircraft suspension cables and architectural ceiling canopy,
  * eliminating any mid-air floating appearance.
  */
@@ -25,8 +24,9 @@ function LedRingPendantChandelier({
   position: [number, number, number]
   isMobile?: boolean
 }) {
-  // Height difference from chandelier ring (y=4.8) to ceiling (y=8.8) is exactly 4.0m
-  const ceilingDist = 4.0
+  // Distance from chandelier ring to grand atrium ceiling (HALL.height = 14.5m)
+  // Ensures cables and canopy plate firmly anchor into the ceiling instead of floating in mid-air.
+  const ceilingDist = HALL.height - position[1]
 
   return (
     <group position={position}>
@@ -184,40 +184,44 @@ export function CeremonialPodium({
   const wallTitleTexture = useMemo(() => createUndipWallTypographyTexture(), [])
   const indoFlagTexture = useMemo(() => createIndonesianFlagTexture(), [])
   const undipFlagTexture = useMemo(() => createUndipFlagTexture(), [])
-  const ivoryGraniteTexture = useMemo(() => createIvoryGraniteTexture(), [])
 
   // Load the official Undip shield logo from the user's reference photo (auto-cleaned background)
   const officialLogoTexture = useMemo(() => createOfficialUndipLogoTexture(), [])
 
   const baseMaterials = useMemo(() => {
     return {
-      ivoryGraniteMaterial: assetCache.getMaterial(
-        'pod-pure-ivory-granite-v4',
-        () =>
-          new THREE.MeshStandardMaterial({
-            map: ivoryGraniteTexture,
-            color: '#ffffff',
-            roughness: 0.95, // Pure honed matte natural stone - zero specular reflection
-            metalness: 0.0,
-          }),
+      marbleBoard: assetCache.getPBRMaterial(
+        'pod-marble005-board',
+        'marble-undip',
+        {
+          color: '#ffffff',
+          repeat: [2, 1],
+          roughness: 0.22,
+          metalness: 0.08,
+          normalScale: 0.35,
+        },
       ),
-      futuristicWood: assetCache.getMaterial(
-        'pod-futuristic-wood',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#8c5828',
-            roughness: 0.55,
-            metalness: 0.05,
-          }),
+      futuristicWood: assetCache.getPBRMaterial(
+        'pod-wood-frame-light-v4',
+        'wood-light',
+        {
+          color: '#ffffff', // Kayu cerah Wood026 untuk papan Undip
+          repeat: [4, 2],
+          roughness: 0.38,
+          metalness: 0.05,
+          normalScale: 0.5,
+        },
       ),
-      woodSlat: assetCache.getMaterial(
-        'pod-wood-slat',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#6e401b',
-            roughness: 0.58,
-            metalness: 0.05,
-          }),
+      woodSlat: assetCache.getPBRMaterial(
+        'pod-wood-slat-light-v4',
+        'wood-light',
+        {
+          color: '#ffffff', // Kayu cerah Wood026 untuk papan Undip
+          repeat: [1, 4],
+          roughness: 0.40,
+          metalness: 0.05,
+          normalScale: 0.5,
+        },
       ),
       warmCoveLightGlow: assetCache.getMaterial(
         'pod-warm-cove-glow',
@@ -230,53 +234,63 @@ export function CeremonialPodium({
             metalness: 0.05,
           }),
       ),
-      teakWood: MaterialLibrary.polishedTeakwood(),
-      darkTeakCarved: assetCache.getMaterial(
-        'pod-dark-teak',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#2a180e',
-            roughness: 0.58,
-            metalness: 0.08,
-          }),
+      teakWood: assetCache.getPBRMaterial(
+        'pod-wood-frame-dark-v3',
+        'wood-dark',
+        {
+          color: '#ffffff',
+          repeat: [4, 2],
+          roughness: 0.42,
+        },
       ),
-      navyWallPanel: assetCache.getMaterial(
-        'pod-navy-wall-matte-v4',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#122c54',
-            roughness: 0.92, // Matte museum architectural paint - zero specular reflection
-            metalness: 0.0,
-          }),
+      darkTeakCarved: assetCache.getPBRMaterial(
+        'pod-wood-carved-dark-v3',
+        'wood-dark',
+        {
+          color: '#ffffff',
+          repeat: [2, 2],
+          roughness: 0.45,
+        },
       ),
-      navyPanel: assetCache.getMaterial(
-        'pod-navy-panel-matte-v4',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#163666',
-            roughness: 0.92,
-            metalness: 0.0,
-          }),
+      navyWallPanel: assetCache.getPBRMaterial(
+        'pod-navy-velvet-wall-v2',
+        'fabric-velvet',
+        {
+          color: '#3b82f6', // Biru royal navy nyata & luminous, tidak hitam pekat!
+          repeat: [12, 6],
+          roughness: 0.85,
+          metalness: 0.04,
+          normalScale: 0.45,
+        },
       ),
-      goldTrim: assetCache.getMaterial(
-        'pod-gold-trim-satin-v4',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#d4af37',
-            roughness: 0.52, // Satin brushed brass - soft diffuse, no sharp hotspot glare
-            metalness: 0.7,
-          }),
+      navyPanel: assetCache.getPBRMaterial(
+        'pod-navy-velvet-panel-v2',
+        'fabric-velvet',
+        {
+          color: '#4b88e6',
+          repeat: [6, 4],
+          roughness: 0.85,
+          metalness: 0.04,
+          normalScale: 0.35,
+        },
       ),
-      goldBright: assetCache.getMaterial(
-        'pod-gold-bright-satin-v4',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#f9d342',
-            emissive: '#d4af37',
-            emissiveIntensity: 0.05,
-            roughness: 0.52,
-            metalness: 0.65,
-          }),
+      goldTrim: assetCache.getPBRMaterial(
+        'pod-gold-metal-pbr',
+        'metal-gold',
+        {
+          color: '#ffffff',
+          roughness: 0.28,
+          metalness: 0.88,
+        },
+      ),
+      goldBright: assetCache.getPBRMaterial(
+        'pod-gold-bright-metal-pbr',
+        'metal-gold',
+        {
+          color: '#ffffff',
+          roughness: 0.22,
+          metalness: 0.92,
+        },
       ),
       blackGranite: assetCache.getMaterial(
         'pod-black-granite',
@@ -559,10 +573,10 @@ export function CeremonialPodium({
               <primitive object={materials.goldTrim} attach="material" />
             </mesh>
 
-            {/* Main Pure Ivory Granite Slab (Soft Warm Light Wash) */}
+            {/* Main Marble005 Undip Board Slab (Polished Crema Marble PBR) */}
             <mesh position={[0, 0, 0.015]} castShadow receiveShadow>
               <boxGeometry args={[7.8, 4.2, 0.05]} />
-              <primitive object={materials.ivoryGraniteMaterial} attach="material" />
+              <primitive object={materials.marbleBoard} attach="material" />
             </mesh>
             {/* Lapisan Pendar Soft Warm Light Tipis di Permukaan Papan */}
             <mesh position={[0, 0, 0.042]}>
@@ -611,9 +625,10 @@ export function CeremonialPodium({
 
       {/* ============================================================
           MODERN ARCHITECTURAL LED RING PENDANT CHANDELIER
-          Suspended gracefully from the ceiling above the stage dais
+          Suspended gracefully above the podium dais in front of the monument board
+          (Dimundurkan ke belakang agar tidak bertubrukan dengan patung)
           ============================================================ */}
-      <LedRingPendantChandelier position={[0, 4.8, 0.4]} isMobile={isMobile} />
+      <LedRingPendantChandelier position={[0, 5.5, -3.8]} isMobile={isMobile} />
 
       {/* ============================================================
           CEREMONIAL FLAGS (RIGHT FLANK)

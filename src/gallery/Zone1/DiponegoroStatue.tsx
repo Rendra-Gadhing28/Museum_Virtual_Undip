@@ -1,10 +1,10 @@
 import { Suspense, useMemo } from 'react'
 import * as THREE from 'three'
-import { useGLTF } from '@react-three/drei'
+import { useGLTF, Text } from '@react-three/drei'
 import { useThree } from '@react-three/fiber'
 import type { StatueProps } from './types'
 import { assetCache } from './cache'
-import { MaterialLibrary } from '../graphics'
+import { createOfficialUndipLogoTexture } from './textures'
 
 interface ExtendedStatueProps extends StatueProps {
   scale?: number
@@ -20,65 +20,19 @@ function HorseStatueGLB({ scale = 2.4 }: { scale?: number }) {
   ;(window as any).__THREE_CAMERA__ = camera
   const clonedScene = useMemo(() => {
     const clone = scene.clone(true)
+    const plasterMat = assetCache.getPBRMaterial('statue-plaster-white', 'plaster-white', {
+      color: '#faf8f5',
+      repeat: [4, 4],
+      roughness: 0.85,
+      metalness: 0.02,
+      normalScale: 0.45,
+    })
     clone.traverse((child) => {
       if ((child as THREE.Mesh).isMesh) {
         child.castShadow = true
         child.receiveShadow = true
         ;(window as any).__HORSE_MESH__ = child
-
-        const mat = (child as THREE.Mesh).material as THREE.MeshStandardMaterial
-        if (mat) {
-          const customMat = assetCache.getMaterial('horse-diponegoro-custom-shader', () => {
-            const m = mat.clone()
-            m.onBeforeCompile = (shader) => {
-              shader.vertexShader = shader.vertexShader.replace(
-                '#include <common>',
-                `#include <common>
-                varying vec3 vModelPosition;`
-              ).replace(
-                '#include <begin_vertex>',
-                `#include <begin_vertex>
-                vModelPosition = position;`
-              )
-
-              shader.fragmentShader = shader.fragmentShader.replace(
-                '#include <common>',
-                `#include <common>
-                varying vec3 vModelPosition;
-                
-                bool isRider(vec3 p) {
-                  // Diponegoro upper body, head, turban, keris, arms
-                  if (p.y > 0.08 && p.z < 0.02 && p.z > -0.28 && abs(p.x) < 0.18) return true;
-                  if (p.y > 0.20 && p.z < 0.05 && p.z > -0.22) return true;
-                  // Diponegoro legs along the flanks
-                  if (p.y >= -0.22 && p.y <= 0.08 && p.z >= -0.15 && p.z <= 0.04 && abs(p.x) > 0.085) return true;
-                  return false;
-                }`
-              ).replace(
-                '#include <map_fragment>',
-                `#include <map_fragment>
-                if (!isRider(vModelPosition)) {
-                  diffuseColor = vec4(0.96, 0.96, 0.98, 1.0);
-                }`
-              ).replace(
-                '#include <roughnessmap_fragment>',
-                `#include <roughnessmap_fragment>
-                if (!isRider(vModelPosition)) {
-                  roughnessFactor = 0.36;
-                }`
-              ).replace(
-                '#include <metalnessmap_fragment>',
-                `#include <metalnessmap_fragment>
-                if (!isRider(vModelPosition)) {
-                  metalnessFactor = 0.02;
-                }`
-              )
-            }
-            m.needsUpdate = true
-            return m
-          })
-          ;(child as THREE.Mesh).material = customMat
-        }
+        ;(child as THREE.Mesh).material = plasterMat
       }
     })
     return clone
@@ -112,27 +66,27 @@ function ProceduralHorseFallback({ materials }: { materials: any }) {
         <primitive object={materials.goldAccent} attach="material" />
       </mesh>
 
-      {/* The White Horse Torso & Neck */}
+      {/* The White Horse Torso & Neck in Classical Plaster-White PBR */}
       <mesh position={[0, 0.95, -0.1]} rotation={[-0.55, 0, 0]} castShadow>
         <boxGeometry args={[0.56, 0.68, 1.25]} />
-        <primitive object={materials.whiteHorse} attach="material" />
+        <primitive object={materials.plasterWhite} attach="material" />
       </mesh>
       <mesh position={[0, 1.48, 0.38]} rotation={[0.4, 0, 0]} castShadow>
         <boxGeometry args={[0.46, 0.78, 0.52]} />
-        <primitive object={materials.whiteHorse} attach="material" />
+        <primitive object={materials.plasterWhite} attach="material" />
       </mesh>
       <mesh position={[0, 1.62, 0.22]} rotation={[0.4, 0, 0]} castShadow>
         <boxGeometry args={[0.12, 0.75, 0.18]} />
-        <primitive object={materials.whiteMane} attach="material" />
+        <primitive object={materials.plasterWhite} attach="material" />
       </mesh>
       <group position={[0, 1.95, 0.56]} rotation={[0.2, 0, 0]}>
         <mesh castShadow>
           <boxGeometry args={[0.3, 0.34, 0.55]} />
-          <primitive object={materials.whiteHorse} attach="material" />
+          <primitive object={materials.plasterWhite} attach="material" />
         </mesh>
         <mesh position={[0, -0.09, 0.3]} castShadow>
           <boxGeometry args={[0.23, 0.22, 0.26]} />
-          <primitive object={materials.whiteHorse} attach="material" />
+          <primitive object={materials.plasterWhite} attach="material" />
         </mesh>
       </group>
     </group>
@@ -153,38 +107,55 @@ export function DiponegoroStatue({
   onSelect,
   onHover,
 }: ExtendedStatueProps) {
+  const officialLogoTexture = useMemo(() => createOfficialUndipLogoTexture(), [])
+
   const materials = useMemo(() => {
     return {
-      // 1. Pure White Horse Material (Alabaster / White Marble with smooth pearlescent sheen)
-      whiteHorse: MaterialLibrary.statuaryMarble('#f8fafc', 0.24),
-      whiteMane: MaterialLibrary.statuaryMarble('#ffffff', 0.34),
-      // 2. Diponegoro White Royal Robe & White Sorban
-      heroWhiteRobe: MaterialLibrary.statuaryMarble('#f7f6f2', 0.36),
-      heroSorban: MaterialLibrary.statuaryMarble('#ffffff', 0.34),
-      // 3. Gold Trims & Keris Pusaka
-      goldAccent: MaterialLibrary.antiqueBrass(false),
-      goldBright: MaterialLibrary.antiqueBrass(true),
-      // 4. White Marble Plinth & Teakwood Base
-      marblePlinth: MaterialLibrary.cremaMarfilMarble({ roughness: 0.26, clearcoat: 0.35 }),
-      teakBase: MaterialLibrary.polishedTeakwood(),
-      darkTeak: assetCache.getMaterial(
-        'statue-dark-teak',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#24150c',
-            roughness: 0.52,
-          }),
-      ),
-      navyPlate: assetCache.getMaterial(
-        'statue-navy-vibrant',
-        () =>
-          new THREE.MeshStandardMaterial({
-            color: '#142e56',
-            roughness: 0.35,
-            metalness: 0.2,
-          }),
-      ),
-      navyVelvet: MaterialLibrary.royalVelvet('#122a4d'),
+      // 1. Classical Museum Plaster-White PBR for Horse & Rider Sculpture
+      plasterWhite: assetCache.getPBRMaterial('statue-plaster-white', 'plaster-white', {
+        color: '#faf8f5',
+        repeat: [4, 4],
+        roughness: 0.85,
+        metalness: 0.02,
+        normalScale: 0.45,
+      }),
+      // 2. Gold Trims & Keris Pusaka (PBR Metal Gold)
+      goldAccent: assetCache.getPBRMaterial('statue-gold-metal', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.25,
+        metalness: 0.9,
+      }),
+      goldBright: assetCache.getPBRMaterial('statue-gold-bright-metal', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.2,
+        metalness: 0.95,
+      }),
+      // 3. White Marble Plinth & Wood Base
+      marblePlinth: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
+        color: '#f8f5ee',
+        repeat: [4, 4],
+        roughness: 0.2,
+      }),
+      teakBase: assetCache.getPBRMaterial('pod-wood-carved-dark-v3', 'wood-dark', {
+        color: '#ffffff',
+        repeat: [2, 2],
+        roughness: 0.45,
+      }),
+      darkTeak: assetCache.getPBRMaterial('pod-wood-carved-dark-v3', 'wood-dark', {
+        color: '#ffffff',
+        repeat: [2, 2],
+        roughness: 0.48,
+      }),
+      navyPlate: assetCache.getPBRMaterial('pod-navy-velvet-panel-v2', 'fabric-velvet', {
+        color: '#1a3c70',
+        repeat: [2, 2],
+        roughness: 0.85,
+      }),
+      navyVelvet: assetCache.getPBRMaterial('shared-fabric-velvet', 'fabric-velvet', {
+        color: '#102a4e',
+        repeat: [4, 1],
+        roughness: 0.9,
+      }),
     }
   }, [])
 
@@ -297,29 +268,54 @@ export function DiponegoroStatue({
       {/* Royal Navy & Gold Inscription Plaque on Pedestal Front */}
       <group position={[0, 1.15, 1.32]}>
         {/* Navy Blue Inset Board */}
-        <mesh castShadow>
-          <boxGeometry args={[1.65, 0.54, 0.03]} />
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.76, 0.62, 0.03]} />
           <primitive object={materials.navyPlate} attach="material" />
         </mesh>
         {/* Gold Outer Molding Frame */}
         <mesh position={[0, 0, 0.018]}>
-          <boxGeometry args={[1.7, 0.58, 0.01]} />
+          <boxGeometry args={[1.82, 0.68, 0.01]} />
           <primitive object={materials.goldAccent} attach="material" />
         </mesh>
-        {/* Gold Emblem Crest */}
+
+        {/* 1. Official UNDIP Shield Logo */}
         <mesh position={[0, 0.12, 0.025]}>
-          <circleGeometry args={[0.08, 24]} />
-          <primitive object={materials.goldBright} attach="material" />
+          <planeGeometry args={[0.26, 0.31]} />
+          <meshStandardMaterial
+            map={officialLogoTexture}
+            transparent
+            roughness={0.4}
+            metalness={0.1}
+          />
         </mesh>
-        {/* Inscription Accent Bars */}
-        <mesh position={[0, -0.06, 0.025]}>
-          <boxGeometry args={[1.35, 0.03, 0.01]} />
-          <primitive object={materials.goldBright} attach="material" />
-        </mesh>
-        <mesh position={[0, -0.15, 0.025]}>
-          <boxGeometry args={[1.05, 0.02, 0.01]} />
-          <primitive object={materials.goldAccent} attach="material" />
-        </mesh>
+
+        {/* 2. Width-fitted Grand Architectural Typography: "UNIVERSITAS DIPONEGORO" (Gelap agar kontras & terbaca jelas di atas plat emas) */}
+        <Text
+          position={[0, -0.11, 0.025]}
+          fontSize={0.095}
+          letterSpacing={0.08}
+          color="#0f1928"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.68}
+          textAlign="center"
+        >
+          UNIVERSITAS DIPONEGORO
+        </Text>
+
+        {/* 3. Subtitle "SEMARANG" */}
+        <Text
+          position={[0, -0.22, 0.025]}
+          fontSize={0.062}
+          letterSpacing={0.12}
+          color="#1e293b"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.5}
+          textAlign="center"
+        >
+          SEMARANG
+        </Text>
       </group>
 
       {/* Pedestal Top Lip with Gold Cornice */}

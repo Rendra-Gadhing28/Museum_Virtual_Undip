@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import type { HistoryExhibit } from './data/exhibits'
 import { HISTORY_EXHIBITS } from './data/exhibits'
 import { HISTORY_WALL_X } from './layout'
@@ -69,7 +70,7 @@ export interface SalonItemProps {
   isSelected: boolean
   isHovered: boolean
   isMobile?: boolean
-  onSelect: (exhibit: HistoryExhibit) => void
+  onSelect: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }
 
@@ -131,7 +132,7 @@ export function SalonItem({
       }}
       onClick={(e) => {
         e.stopPropagation()
-        onSelect(exhibit)
+        onSelect(exhibit, e)
       }}
     >
       {/* 1. Dark Wood Backboard (Desktop only) */}

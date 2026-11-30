@@ -9,7 +9,7 @@ interface ChandelierDef {
 
 const CHANDELIER_DEFS: ChandelierDef[] = [
   { pos: [0, 11.2, 0], scale: 1.25 },
-  { pos: [0, 11.2, -9.0], scale: 1.1 },
+  { pos: [0, 11.2, -6.0], scale: 1.1 },
   { pos: [0, 11.2, 8.0], scale: 1.1 },
 ]
 

@@ -49,7 +49,10 @@ export const ZONE1_PORTAL_DOORS: Zone1PortalDoor[] = [
     roofStyle: 'coffered-skylight',
     founderIds: UNDIP_FOUNDERS_5.map((f) => f.id),
     historyIds: [
+      'history-sejarah-lahirnya-undip',
       'archives-notary-1956',
+      'history-4-jaksa-perintis',
+      'history-pembukaan-1957',
       'archives-statuta-1957',
       'early-photo-panti-budaya',
       'early-photo-students-1957',
@@ -68,8 +71,10 @@ export const ZONE1_PORTAL_DOORS: Zone1PortalDoor[] = [
     founderIds: [],
     historyIds: [
       'artwork-diponegoro-center',
+      'decree-sk-mendikbud-1960',
       'decree-sk-1961',
       'decree-lembaran-negara',
+      'history-dies-natalis-pertempuran5hari',
       'archives-soekarno-1960',
       'early-photo-soekarno-visit',
     ],
@@ -163,10 +168,10 @@ export function computeSubRoomDimensions(
       zBack,
       spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
       bounds: {
-        minX: -(halfWidth - 1.1),
-        maxX: halfWidth - 1.1,
-        minZ: zBack + 1.6,
-        maxZ: zFront - 1.6,
+        minX: -(halfWidth - 0.9),
+        maxX: halfWidth - 0.9,
+        minZ: zBack + 0.9,
+        maxZ: zFront - 0.9,
       },
     }
   }
@@ -185,10 +190,10 @@ export function computeSubRoomDimensions(
       zBack,
       spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
       bounds: {
-        minX: -(halfWidth - 1.1),
-        maxX: halfWidth - 1.1,
-        minZ: zBack + 1.6,
-        maxZ: zFront - 1.6,
+        minX: -(halfWidth - 0.9),
+        maxX: halfWidth - 0.9,
+        minZ: zBack + 0.9,
+        maxZ: zFront - 0.9,
       },
     }
   }
@@ -207,10 +212,10 @@ export function computeSubRoomDimensions(
       zBack,
       spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
       bounds: {
-        minX: -(halfWidth - 1.1),
-        maxX: halfWidth - 1.1,
-        minZ: zBack + 1.6,
-        maxZ: zFront - 1.6,
+        minX: -(halfWidth - 0.9),
+        maxX: halfWidth - 0.9,
+        minZ: zBack + 0.9,
+        maxZ: zFront - 0.9,
       },
     }
   }
@@ -229,10 +234,10 @@ export function computeSubRoomDimensions(
       zBack,
       spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
       bounds: {
-        minX: -(halfWidth - 1.1),
-        maxX: halfWidth - 1.1,
-        minZ: zBack + 1.6,
-        maxZ: zFront - 1.6,
+        minX: -(halfWidth - 0.9),
+        maxX: halfWidth - 0.9,
+        minZ: zBack + 0.9,
+        maxZ: zFront - 0.9,
       },
     }
   }
@@ -251,10 +256,10 @@ export function computeSubRoomDimensions(
       zBack,
       spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
       bounds: {
-        minX: -(halfWidth - 1.1),
-        maxX: halfWidth - 1.1,
-        minZ: zBack + 1.6,
-        maxZ: zFront - 1.6,
+        minX: -(halfWidth - 0.9),
+        maxX: halfWidth - 0.9,
+        minZ: zBack + 0.9,
+        maxZ: zFront - 0.9,
       },
     }
   }
@@ -275,10 +280,10 @@ export function computeSubRoomDimensions(
     zBack,
     spawnPosition: [0, EYE_HEIGHT, zFront - 2.6],
     bounds: {
-      minX: -(halfWidth - 1.1),
-      maxX: halfWidth - 1.1,
-      minZ: zBack + 1.6,
-      maxZ: zFront - 1.6,
+      minX: -(halfWidth - 0.9),
+      maxX: halfWidth - 0.9,
+      minZ: zBack + 0.9,
+      maxZ: zFront - 0.9,
     },
   }
 }

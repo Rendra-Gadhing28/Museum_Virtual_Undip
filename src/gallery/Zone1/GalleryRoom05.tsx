@@ -1,17 +1,20 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { Text } from '@react-three/drei'
+import type { ThreeEvent } from '@react-three/fiber'
+import { Text, useGLTF } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
 import { SalonItem } from './HistoryArchivesWing'
 import { PortalDoor } from './PortalDoor'
 import { assetCache } from './cache'
+
+useGLTF.preload('/assets/models/muladi_dome_draco.glb', '/draco/')
 
 interface GalleryRoom05Props {
   histories: HistoryExhibit[]
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }
@@ -43,6 +46,7 @@ const C = {
 function PanoramicPhotoRibbon({
   length,
   halfWidth,
+  histories,
   wisudaPerdana,
   selectedHistoryId,
   hoveredId,
@@ -52,14 +56,61 @@ function PanoramicPhotoRibbon({
 }: {
   length: number
   halfWidth: number
+  histories: HistoryExhibit[]
   wisudaPerdana?: HistoryExhibit
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const wallX = -halfWidth
+
+  const ribbonExhibits = useMemo(() => {
+    const ids = [
+      'archives-notary-1956',
+      'archives-statuta-1957',
+      'early-photo-panti-budaya',
+      'early-photo-students-1957',
+      'decree-sk-1961',
+      'decree-lembaran-negara',
+      'early-campus-pleburan',
+      'history-masterplan-tembalang',
+      'history-groundbreaking-tembalang',
+      'history-widya-puraya',
+    ]
+    const xPositions = [-6.2, -4.8, -3.4, -2.0, -0.6, 0.8, 2.2, 3.6, 5.0, 6.4]
+    return ids.map((id, idx) => {
+      const ex = histories.find((h) => h.id === id)
+      return {
+        id,
+        x: xPositions[idx],
+        exhibit: ex,
+        title: ex?.title || 'Arsip Sejarah Undip',
+        period: ex?.period || '',
+      }
+    })
+  }, [histories])
+
+  const nicheExhibits = useMemo(() => {
+    const ids = [
+      'archives-soekarno-1960',
+      'early-photo-soekarno-visit',
+      'history-rsnd',
+      'history-waduk-undip',
+    ]
+    const xPositions = [-5.0, -2.8, 2.8, 5.0]
+    return ids.map((id, idx) => {
+      const ex = histories.find((h) => h.id === id)
+      return {
+        id,
+        x: xPositions[idx],
+        exhibit: ex,
+        title: ex?.title || 'Dokumen Sejarah Undip',
+        shortLabel: ex?.shortLabel || ex?.period || '',
+      }
+    })
+  }, [histories])
 
   const mats = useMemo(() => {
     return {
@@ -72,6 +123,17 @@ function PanoramicPhotoRibbon({
       photoSepia: assetCache.getMaterial('r5-photo-sepia', () => new THREE.MeshStandardMaterial({ color: '#3d3126', roughness: 0.8 })),
       photoColor: assetCache.getMaterial('r5-photo-color', () => new THREE.MeshStandardMaterial({ color: '#2d4b68', roughness: 0.8 })),
       goldTrim: assetCache.getMaterial('r5-ribbon-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.35, metalness: 0.85 })),
+      hoverGold: assetCache.getMaterial('r5-ribbon-hover-gold', () => new THREE.MeshStandardMaterial({
+        color: '#ffd700',
+        emissive: '#d4af37',
+        emissiveIntensity: 0.9,
+        roughness: 0.25,
+        metalness: 0.9,
+      })),
+      tooltipBg: assetCache.getMaterial('r5-tooltip-bg', () => new THREE.MeshStandardMaterial({
+        color: '#0d1d33',
+        roughness: 0.3,
+      })),
       glass: assetCache.getMaterial('r5-ribbon-glass', () => new THREE.MeshStandardMaterial({
         color: C.glass,
         transparent: true,
@@ -92,6 +154,7 @@ function PanoramicPhotoRibbon({
       photoStrip: assetCache.getGeometry('r5-pr-photo-strip', () => new THREE.BoxGeometry(length - 2.4, 0.95, 0.03)),
       photoPlane: assetCache.getGeometry('r5-pr-photo-plane', () => new THREE.PlaneGeometry(1.25, 0.82)),
       photoTrim: assetCache.getGeometry('r5-pr-photo-trim', () => new THREE.BoxGeometry(1.28, 0.02, 0.01)),
+      tooltipPlaque: assetCache.getGeometry('r5-pr-tooltip-plaque', () => new THREE.BoxGeometry(1.3, 0.18, 0.02)),
       nicheBox: assetCache.getGeometry('r5-pr-niche-box', () => new THREE.BoxGeometry(length - 2.4, 1.6, 0.14)),
       nicheTrim: assetCache.getGeometry('r5-pr-niche-trim', () => new THREE.BoxGeometry(length - 2.4, 0.04, 0.02)),
       docBack: assetCache.getGeometry('r5-pr-doc-back', () => new THREE.BoxGeometry(1.4, 1.1, 0.02)),
@@ -105,15 +168,42 @@ function PanoramicPhotoRibbon({
       {/* 1. Panel Dinding Latar Belakang Putih Gading */}
       <mesh position={[0, 2.7, 0.04]} material={mats.ribbonBackdrop} geometry={geos.backdrop} />
 
-      {/* 2. Pita Atas: Deretan Foto Arsip Berkelanjutan */}
+      {/* 2. Pita Atas: Deretan Foto Arsip Berkelanjutan (Semua Interaktif) */}
       <mesh position={[0, 3.85, 0.08]} material={mats.photoFrame} geometry={geos.photoStrip} />
-      {/* 10 Bingkai Foto Berjajar di Sepanjang Pita */}
-      {[-6.2, -4.8, -3.4, -2.0, -0.6, 0.8, 2.2, 3.6, 5.0, 6.4].map((px, i) => (
-        <group key={i} position={[px, 3.85, 0.1]}>
-          <mesh material={i % 2 === 0 ? mats.photoSepia : mats.photoColor} geometry={geos.photoPlane} />
-          <mesh position={[0, 0, 0.005]} material={mats.goldTrim} geometry={geos.photoTrim} />
-        </group>
-      ))}
+      {ribbonExhibits.map((item) => {
+        const isSel = selectedHistoryId === item.id
+        const isHov = hoveredId === item.id
+        return (
+          <group
+            key={item.id}
+            position={[item.x, 3.85, 0.1]}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (item.exhibit) onSelectHistory(item.exhibit, e)
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation()
+              onHover(item.id)
+            }}
+            onPointerOut={() => onHover(null)}
+          >
+            <mesh material={item.id.includes('photo') ? mats.photoColor : mats.photoSepia} geometry={geos.photoPlane} />
+            <mesh
+              position={[0, 0, 0.005]}
+              material={isSel || isHov ? mats.hoverGold : mats.goldTrim}
+              geometry={geos.photoTrim}
+            />
+            {isHov && (
+              <group position={[0, -0.52, 0.04]}>
+                <mesh geometry={geos.tooltipPlaque} material={mats.tooltipBg} />
+                <Text position={[0, 0, 0.015]} fontSize={0.048} color="#ffd700" anchorX="center" anchorY="middle" maxWidth={1.22} textAlign="center">
+                  {item.period ? `${item.period} • ${item.title}` : item.title}
+                </Text>
+              </group>
+            )}
+          </group>
+        )
+      })}
 
       {/* 3. Pita Tengah-Bawah: Niche Etalase Pameran Dokumen Biru Navy Bercahaya */}
       <mesh position={[0, 2.4, 0.08]} material={mats.showcaseNavy} geometry={geos.nicheBox} />
@@ -121,22 +211,56 @@ function PanoramicPhotoRibbon({
       <mesh position={[0, 1.58, 0.16]} material={mats.goldTrim} geometry={geos.nicheTrim} />
 
       {/* Label Header Pameran */}
-      <group position={[0, 4.5, 0.1]}>
-        <Text fontSize={0.24} color={C.deepNavy} anchorX="center" anchorY="middle">
+      <group position={[0, 4.45, 0.14]}>
+        <Text
+          fontSize={isMobile ? 0.14 : 0.18}
+          color={C.deepNavy}
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={isMobile ? 9.0 : 13.5}
+          textAlign="center"
+          outlineWidth={0.004}
+          outlineColor="#ffffff"
+        >
           LINIMASA HISTORIS &amp; REKAM PERJALANAN INSTITUSI UNIVERSITAS DIPONEGORO
         </Text>
       </group>
 
-      {/* Dokumen Arsip Fisik & Ijazah Bersejarah di Dalam Etalase */}
-      {[-5.0, -2.8, 2.8, 5.0].map((dx, i) => (
-        <group key={i} position={[dx, 2.3, 0.16]}>
-          <mesh rotation={[0, 0, 0]} material={mats.photoFrame} geometry={geos.docBack} />
-          <mesh position={[0, 0, 0.012]} material={mats.photoSepia} geometry={geos.docPlane} />
-          <Text position={[0, -0.62, 0.02]} fontSize={0.075} color={C.ivory} anchorX="center" anchorY="middle">
-            {i === 0 ? 'Statuta Yayasan 1956' : i === 1 ? 'Akta Notaris No. 59' : i === 2 ? 'SK Menteri PTIP 1961' : 'Piagam Dies Natalis'}
-          </Text>
-        </group>
-      ))}
+      {/* Dokumen Arsip Fisik & Ijazah Bersejarah di Dalam Etalase (Semua Interaktif) */}
+      {nicheExhibits.map((item) => {
+        const isSel = selectedHistoryId === item.id
+        const isHov = hoveredId === item.id
+        return (
+          <group
+            key={item.id}
+            position={[item.x, 2.3, 0.16]}
+            onClick={(e) => {
+              e.stopPropagation()
+              if (item.exhibit) onSelectHistory(item.exhibit, e)
+            }}
+            onPointerOver={(e) => {
+              e.stopPropagation()
+              onHover(item.id)
+            }}
+            onPointerOut={() => onHover(null)}
+          >
+            <mesh
+              rotation={[0, 0, 0]}
+              material={isSel || isHov ? mats.hoverGold : mats.photoFrame}
+              geometry={geos.docBack}
+            />
+            <mesh position={[0, 0, 0.012]} material={mats.photoSepia} geometry={geos.docPlane} />
+            <Text position={[0, -0.62, 0.025]} fontSize={isMobile ? 0.062 : 0.075} color={isHov ? '#ffd700' : C.ivory} anchorX="center" anchorY="middle" maxWidth={1.25} textAlign="center">
+              {item.shortLabel || item.title}
+            </Text>
+            {isHov && (
+              <Text position={[0, -0.76, 0.02]} fontSize={0.046} color="#38bdf8" anchorX="center" anchorY="middle">
+                ▶ Klik untuk Membuka Arsip
+              </Text>
+            )}
+          </group>
+        )
+      })}
 
       {/* Pusat Pameran Wisuda Perdana 1962 (Interaktif) */}
       {wisudaPerdana && (
@@ -187,7 +311,7 @@ function IlluminatedArtifactNiches({
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const wallX = halfWidth
@@ -268,7 +392,7 @@ function IlluminatedArtifactNiches({
             <group position={[0, 0, 0]}>
               <mesh material={mats.artifactGold} geometry={geos.pedelRod} />
               <mesh position={[0, 0.95, 0]} material={mats.artifactGold} geometry={geos.pedelHead} />
-              <Text position={[0, -1.05, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
+              <Text position={[0, -1.05, 0.06]} fontSize={isMobile ? 0.055 : 0.065} color={C.ivory} anchorX="center" anchorY="middle" maxWidth={1.0} textAlign="center">
                 Tongkat Pedel Kehormatan
               </Text>
             </group>
@@ -277,7 +401,7 @@ function IlluminatedArtifactNiches({
             <group position={[0, -0.1, 0]}>
               <mesh position={[0, 0.35, 0]} material={mats.artifactGold} geometry={geos.cupUpper} />
               <mesh position={[0, 0, 0]} material={mats.artifactGold} geometry={geos.cupLower} />
-              <Text position={[0, -0.95, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
+              <Text position={[0, -0.95, 0.06]} fontSize={isMobile ? 0.055 : 0.065} color={C.ivory} anchorX="center" anchorY="middle" maxWidth={1.0} textAlign="center">
                 Trofi Keunggulan Riset
               </Text>
             </group>
@@ -286,7 +410,7 @@ function IlluminatedArtifactNiches({
             <group position={[0, 0.1, 0]}>
               <mesh position={[0, 0.2, 0]} material={mats.artifactGold} geometry={geos.garudaBody} />
               <mesh position={[0, -0.2, 0]} material={mats.goldTrim} geometry={geos.garudaPlinth} />
-              <Text position={[0, -1.15, 0.05]} fontSize={0.065} color={C.ivory} anchorX="center" anchorY="middle">
+              <Text position={[0, -1.15, 0.06]} fontSize={isMobile ? 0.055 : 0.065} color={C.ivory} anchorX="center" anchorY="middle" maxWidth={1.0} textAlign="center">
                 Lencana Mahaguru Undip
               </Text>
             </group>
@@ -301,11 +425,26 @@ function IlluminatedArtifactNiches({
         <mesh position={[0, -1.42, 0.04]} material={mats.goldTrim} geometry={geos.screenTrim} />
 
         {/* Teks Informasi Capaian PTN-BH */}
-        <group position={[0, 0.85, 0.05]}>
-          <Text fontSize={0.22} color={C.brightGold} anchorX="center" anchorY="middle">
+        <group position={[0, 0.88, 0.08]}>
+          <Text
+            fontSize={isMobile ? 0.14 : 0.18}
+            color={C.brightGold}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={isMobile ? 5.8 : 6.4}
+            textAlign="center"
+          >
             TRANSFORMASI MENUJU PTN-BH &amp; REPUTASI GLOBAL (2015–SEKARANG)
           </Text>
-          <Text position={[0, -0.32, 0]} fontSize={0.14} color={C.ivory} anchorX="center" anchorY="middle">
+          <Text
+            position={[0, isMobile ? -0.32 : -0.28, 0]}
+            fontSize={isMobile ? 0.095 : 0.12}
+            color={C.ivory}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={isMobile ? 5.8 : 6.4}
+            textAlign="center"
+          >
             Otonomi Akademik Penuh • Akreditasi Internasional • Keunggulan Riset Kelautan
           </Text>
         </group>
@@ -348,11 +487,13 @@ function RotundaInformationTotem({
   position,
   radius = 0.65,
   height = 4.2,
+  isMobile = false,
   onHover,
 }: {
   position: [number, number, number]
   radius?: number
   height?: number
+  isMobile?: boolean
   onHover?: (id: string | null) => void
 }) {
   const mats = useMemo(() => {
@@ -410,17 +551,48 @@ function RotundaInformationTotem({
       <mesh position={[0, 2.2, radius + 0.01]} geometry={geos.graphicPlane} material={mats.graphicNavy} />
 
       {/* Tipografi Pada Totem */}
-      <group position={[0, 2.5, radius + 0.025]}>
-        <Text fontSize={0.08} color={C.brightGold} anchorX="center" anchorY="middle">
+      <group position={[0, 2.5, radius + 0.035]}>
+        <Text
+          fontSize={isMobile ? 0.065 : 0.075}
+          color={C.brightGold}
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={0.88}
+          textAlign="center"
+        >
           UNIVERSITAS DIPONEGORO
         </Text>
-        <Text position={[0, -0.18, 0]} fontSize={0.06} color="#ffffff" anchorX="center" anchorY="middle">
+        <Text
+          position={[0, -0.16, 0]}
+          fontSize={isMobile ? 0.050 : 0.058}
+          color="#ffffff"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={0.88}
+          textAlign="center"
+        >
           UNDIP BERMARTABAT
         </Text>
-        <Text position={[0, -0.32, 0]} fontSize={0.06} color="#ffffff" anchorX="center" anchorY="middle">
+        <Text
+          position={[0, -0.29, 0]}
+          fontSize={isMobile ? 0.050 : 0.058}
+          color="#ffffff"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={0.88}
+          textAlign="center"
+        >
           UNDIP BERMANFAAT
         </Text>
-        <Text position={[0, -0.65, 0]} fontSize={0.045} color={C.ivory} maxWidth={0.95} textAlign="center" anchorX="center" anchorY="middle">
+        <Text
+          position={[0, -0.58, 0]}
+          fontSize={isMobile ? 0.038 : 0.044}
+          color={C.ivory}
+          maxWidth={0.88}
+          textAlign="center"
+          anchorX="center"
+          anchorY="middle"
+        >
           "Pusat keunggulan riset, inovasi teknologi, dan pendidikan karakter bangsa."
         </Text>
       </group>
@@ -432,62 +604,198 @@ function RotundaInformationTotem({
 }
 
 /**
- * InteractiveDigitalTouchTable: Meja Sentuh Digital Interaktif Monolitik Putih (Foto 1)
+ * MuladiDomeVitrineMiniature: Maket Miniatur Asli 3D Arsitektur Gedung Muladi Dome
+ * Memuat model 3D GLB resmi (muladi_dome_draco.glb) di dalam etalase kaca full (museum glass vitrine showcase).
+ * Dilengkapi podium marmer & plinth granit, plat kuningan resmi,
+ * pencahayaan hangat, serta material PBR detail atap anyaman besek dan fasad louvers.
  */
-function InteractiveDigitalTouchTable({
-  position,
+function MuladiDomeVitrineMiniature({
+  position = [0, 0, 0],
   rotationY = 0,
-  length = 5.6,
-  width = 1.45,
-  height = 0.88,
+  isSelected = false,
+  isHovered = false,
+  isMobile = false,
   onSelect,
   onHover,
 }: {
-  position: [number, number, number]
+  position?: [number, number, number]
   rotationY?: number
-  length?: number
-  width?: number
-  height?: number
+  isSelected?: boolean
+  isHovered?: boolean
+  isMobile?: boolean
   onSelect?: () => void
   onHover?: (id: string | null) => void
 }) {
-  const mats = useMemo(() => {
+  // Muat model 3D GLB resmi Muladi Dome terkompresi Draco
+  const { scene } = useGLTF('/assets/models/muladi_dome_draco.glb', '/draco/')
+
+  // Kumpulan Material PBR Otentik Muladi Dome
+  const domeMaterials = useMemo(() => {
     return {
-      tableWhite: assetCache.getPBRMaterial('shared-plaster-white', 'plaster-white', {
-        color: C.pureWhite,
-        repeat: [2, 2],
-        roughness: 0.35,
+      roofBesekPbr: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        roughness: 0.45,
+        metalness: 0.15,
       }),
-      glass: assetCache.getMaterial('r5-table-glass', () => new THREE.MeshStandardMaterial({
-        color: C.glass,
+      roofCrownPbr: new THREE.MeshStandardMaterial({
+        color: 0xf5eedc,
+        roughness: 0.35,
+        metalness: 0.65,
+      }),
+      louverSilver: new THREE.MeshStandardMaterial({
+        color: 0xbed2e6,
+        roughness: 0.28,
+        metalness: 0.65,
+      }),
+      architecturalGlass: new THREE.MeshPhysicalMaterial({
+        color: 0x182434,
+        roughness: 0.08,
+        metalness: 0.3,
+        transmission: 0.45,
         transparent: true,
-        opacity: 0.32,
-        roughness: 0.05,
+        opacity: 0.88,
+      }),
+      whiteComposite: new THREE.MeshStandardMaterial({
+        color: 0xfafcff,
+        roughness: 0.38,
+        metalness: 0.05,
+      }),
+      spandrelDark: new THREE.MeshStandardMaterial({
+        color: 0x28323e,
+        roughness: 0.5,
         metalness: 0.2,
-      })),
-      screenSurface: assetCache.getMaterial('r5-screen-surface', () => new THREE.MeshStandardMaterial({
-        color: C.screenBlue,
-        emissive: C.screenGlow,
-        emissiveIntensity: 1.2,
-        roughness: 0.2,
-      })),
-      goldRim: assetCache.getMaterial('r5-gold-rim', () => new THREE.MeshStandardMaterial({
-        color: C.gold,
-        roughness: 0.3,
-        metalness: 0.85,
-      })),
+      }),
+      signGold: new THREE.MeshStandardMaterial({
+        color: 0xffd966,
+        emissive: 0xd4af37,
+        emissiveIntensity: 0.4,
+        roughness: 0.22,
+        metalness: 0.88,
+      }),
+      signWhite: new THREE.MeshStandardMaterial({
+        color: 0xffffff,
+        emissive: 0xfff6ea,
+        emissiveIntensity: 0.3,
+        roughness: 0.25,
+        metalness: 0.2,
+      }),
+      plazaPaving: new THREE.MeshStandardMaterial({
+        color: 0xded8ce,
+        roughness: 0.75,
+        metalness: 0.05,
+      }),
     }
   }, [])
 
-  const geos = useMemo(() => {
-    const key = `r5-table-${length}-${width}-${height}`
+  // Clone Scene & Terapkan Material PBR Realistis ke Tiap Mesh Berdasarkan Nama
+  const domeModel = useMemo(() => {
+    const clone = scene.clone(true)
+
+    clone.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return
+      child.castShadow = true
+      child.receiveShadow = true
+
+      const name = child.name.toLowerCase()
+
+      if (name.includes('besek_3d_weave') || name.includes('roof_besek_white')) {
+        child.material = domeMaterials.roofBesekPbr
+      } else if (name.includes('besek_dome') || name.includes('roof_crown')) {
+        child.material = domeMaterials.roofCrownPbr
+      } else if (name.includes('louver')) {
+        child.material = domeMaterials.louverSilver
+      } else if (name.includes('glass') || name.includes('skylight')) {
+        child.material = domeMaterials.architecturalGlass
+      } else if (
+        name.includes('column') ||
+        name.includes('rim') ||
+        name.includes('overhanging') ||
+        name.includes('plinth') ||
+        name.includes('ramp')
+      ) {
+        child.material = domeMaterials.whiteComposite
+      } else if (
+        name.includes('spandrel') ||
+        name.includes('vent') ||
+        name.includes('channel') ||
+        name.includes('mechanical')
+      ) {
+        child.material = domeMaterials.spandrelDark
+      } else if (name.includes('sign_muladi') || name.includes('text.029') || name.includes('logo')) {
+        child.material = domeMaterials.signGold
+      } else if (name.includes('universitas') || name.includes('text.030')) {
+        child.material = domeMaterials.signWhite
+      } else if (name.includes('plaza') || name.includes('apron') || name.includes('forecourt')) {
+        child.material = domeMaterials.plazaPaving
+      }
+    })
+
+    return clone
+  }, [scene, domeMaterials])
+
+  // Material Meja Showcase & Vitrine Kaca Museum
+  const mats = useMemo(() => {
     return {
-      tableBase: assetCache.getGeometry(`${key}-base`, () => new THREE.BoxGeometry(width, height, length)),
-      goldRim: assetCache.getGeometry(`${key}-rim`, () => new THREE.BoxGeometry(width + 0.02, 0.04, length + 0.02)),
-      screen: assetCache.getGeometry(`${key}-screen`, () => new THREE.BoxGeometry(width - 0.16, 0.02, length - 0.24)),
-      glass: assetCache.getGeometry(`${key}-glass`, () => new THREE.BoxGeometry(width - 0.12, 0.015, length - 0.2)),
+      pedestalWhite: assetCache.getPBRMaterial('r5-dome-ped-white', 'plaster-white', {
+        color: '#ffffff',
+        roughness: 0.35,
+      }),
+      pedestalBase: assetCache.getPBRMaterial('r5-dome-ped-base', 'granite-dark', {
+        color: '#1a1e29',
+        roughness: 0.5,
+      }),
+      goldTrim: assetCache.getPBRMaterial('r5-dome-gold-trim', 'metal-gold', {
+        color: '#d4af37',
+        roughness: 0.25,
+        metalness: 0.9,
+      }),
+      plaqueBrass: assetCache.getPBRMaterial('r5-dome-plaque', 'metal-gold', {
+        color: '#f59e0b',
+        roughness: 0.28,
+        metalness: 0.88,
+      }),
+      vitrineGlass: assetCache.getMaterial('r5-vitrine-glass-box', () => new THREE.MeshPhysicalMaterial({
+        color: '#f0f9ff',
+        transparent: true,
+        opacity: 0.25,
+        roughness: 0.05,
+        transmission: 0.8,
+        thickness: 0.05,
+        ior: 1.5,
+        metalness: 0.05,
+      })),
+      vitrineFrame: assetCache.getMaterial('r5-vitrine-frame', () => new THREE.MeshStandardMaterial({
+        color: isSelected || isHovered ? '#ffd700' : '#b45309',
+        emissive: isSelected || isHovered ? '#d4af37' : '#000000',
+        emissiveIntensity: isSelected || isHovered ? 0.6 : 0,
+        roughness: 0.25,
+        metalness: 0.9,
+      })),
     }
-  }, [length, width, height])
+  }, [isSelected, isHovered])
+
+  // Dimensi Meja & Vitrine Kaca
+  const pw = 3.4 // Lebar meja
+  const pl = 3.0 // Panjang meja
+  const ph = 0.74 // Tinggi meja
+  const gw = 3.0 // Lebar kaca
+  const gl = 2.6 // Panjang kaca
+  const gh = 0.95 // Tinggi kaca
+
+  const geos = useMemo(() => {
+    return {
+      pedestalBase: assetCache.getGeometry('r5-dome-ped-base-geo', () => new THREE.BoxGeometry(pw + 0.16, 0.08, pl + 0.16)),
+      pedestalBody: assetCache.getGeometry('r5-dome-ped-body-geo', () => new THREE.BoxGeometry(pw, ph, pl)),
+      pedestalRim: assetCache.getGeometry('r5-dome-ped-rim-geo', () => new THREE.BoxGeometry(pw + 0.06, 0.03, pl + 0.06)),
+      plaqueBox: assetCache.getGeometry('r5-dome-plaque-geo', () => new THREE.BoxGeometry(1.65, 0.32, 0.02)),
+      vitrineGlassTop: assetCache.getGeometry('r5-vitrine-gtop-geo', () => new THREE.BoxGeometry(gw, 0.02, gl)),
+      vitrineGlassSideZ: assetCache.getGeometry('r5-vitrine-gsidez-geo', () => new THREE.BoxGeometry(gw, gh, 0.02)),
+      vitrineGlassSideX: assetCache.getGeometry('r5-vitrine-gsidex-geo', () => new THREE.BoxGeometry(0.02, gh, gl - 0.04)),
+      vitrineFrameCorner: assetCache.getGeometry('r5-vitrine-fcorner-geo', () => new THREE.BoxGeometry(0.03, gh, 0.03)),
+      vitrineFrameRailX: assetCache.getGeometry('r5-vitrine-frailx-geo', () => new THREE.BoxGeometry(gw + 0.04, 0.03, 0.03)),
+      vitrineFrameRailZ: assetCache.getGeometry('r5-vitrine-frailz-geo', () => new THREE.BoxGeometry(0.03, 0.03, gl + 0.04)),
+    }
+  }, [pw, pl, ph, gw, gl, gh])
 
   return (
     <group
@@ -499,50 +807,84 @@ function InteractiveDigitalTouchTable({
       }}
       onPointerOver={(e) => {
         e.stopPropagation()
-        onHover?.('digital-touch-table')
+        onHover?.('vitrine-muladi-dome')
       }}
       onPointerOut={() => onHover?.(null)}
     >
-      {/* 1. Kaki Meja Monolitik Putih Solid Minimalis */}
-      <mesh position={[0, height / 2, 0]} material={mats.tableWhite} geometry={geos.tableBase} />
-      {/* Aksen Lis Bawah Meja */}
-      <mesh position={[0, 0.02, 0]} material={mats.goldRim} geometry={geos.goldRim} />
+      {/* 1. Base Pedestal Putih & Plinth Granit Gelap */}
+      <mesh position={[0, 0.04, 0]} material={mats.pedestalBase} geometry={geos.pedestalBase} />
+      <mesh position={[0, ph / 2 + 0.04, 0]} material={mats.pedestalWhite} geometry={geos.pedestalBody} />
+      <mesh position={[0, ph + 0.04, 0]} material={mats.goldTrim} geometry={geos.pedestalRim} />
 
-      {/* 2. Permukaan Layar Multi-Touch Digital Terintegrasi */}
-      <mesh position={[0, height + 0.005, 0]} material={mats.screenSurface} geometry={geos.screen} />
-      {/* Lapisan Pelindung Kaca Datar Anti-Glare */}
-      <mesh position={[0, height + 0.018, 0]} material={mats.glass} geometry={geos.glass} />
+      {/* 2. Plat Inskripsi Emas Kuningan di Muka Depan */}
+      <group position={[0, ph - 0.22, pl / 2 + 0.025]}>
+        <mesh material={mats.plaqueBrass} geometry={geos.plaqueBox} />
+        <Text
+          position={[0, 0.075, 0.018]}
+          fontSize={isMobile ? 0.040 : 0.046}
+          color="#0f1928"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.52}
+          textAlign="center"
+        >
+          MAKET ARSITEKTUR GEDUNG MULADI DOME
+        </Text>
+        <Text
+          position={[0, 0.005, 0.018]}
+          fontSize={isMobile ? 0.026 : 0.029}
+          color="#1e293b"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.52}
+          textAlign="center"
+        >
+          Convention &amp; Expo Hall Terbesar Kampus Undip • Kapasitas 4.500 Orang
+        </Text>
+        <Text
+          position={[0, -0.070, 0.018]}
+          fontSize={isMobile ? 0.024 : 0.027}
+          color="#b45309"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.52}
+          textAlign="center"
+        >
+          ✦ KLIK ETALASE UNTUK CETAK BIRU &amp; ARSIP SEJARAH ✦
+        </Text>
+      </group>
 
-      {/* 3. Panel Grafis Teks Interaktif Pada Meja Sentuh */}
-      {[-1.8, -0.6, 0.6, 1.8].map((zPos, idx) => (
-        <group key={zPos} position={[0, height + 0.026, zPos]}>
-          <Text
-            rotation={[-Math.PI / 2, 0, 0]}
-            fontSize={0.062}
-            color={C.brightGold}
-            anchorX="center"
-            anchorY="middle"
-          >
-            {idx === 0
-              ? '✦ MAKET DIGITAL MULADI DOME ✦'
-              : idx === 1
-                ? '✦ LINIMASA WISUDA PERDANA 1962 ✦'
-                : idx === 2
-                  ? '✦ STATUTA PTN-BH UNDIP ✦'
-                  : '✦ CAPAIAN QS WORLD RANKINGS ✦'}
-          </Text>
-          <Text
-            position={[0, 0, 0.09]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            fontSize={0.038}
-            color={C.pureWhite}
-            anchorX="center"
-            anchorY="middle"
-          >
-            SENTUH UNTUK MEMBUKA ARSIP
-          </Text>
-        </group>
-      ))}
+      {/* 3. Model 3D GLB Resmi Muladi Dome di Dalam Vitrine */}
+      <group position={[0, ph + 0.07, 0]} scale={0.108} rotation={[0, 0, 0]}>
+        <primitive object={domeModel} />
+      </group>
+
+      {/* Pencahayaan Lembut Pameran Maket */}
+      <pointLight position={[0, ph + 1.2, 0]} color="#fff7e6" intensity={3.5} distance={3.8} decay={1.5} />
+
+      {/* 4. Etalase Kaca Penuh (Full Glass Vitrine Box) */}
+      <group position={[0, ph + 0.05 + gh / 2, 0]}>
+        {/* Atap Kaca */}
+        <mesh position={[0, gh / 2, 0]} material={mats.vitrineGlass} geometry={geos.vitrineGlassTop} />
+
+        {/* 4 Dinding Kaca Vertikal */}
+        <mesh position={[0, 0, gl / 2]} material={mats.vitrineGlass} geometry={geos.vitrineGlassSideZ} />
+        <mesh position={[0, 0, -gl / 2]} material={mats.vitrineGlass} geometry={geos.vitrineGlassSideZ} />
+        <mesh position={[-gw / 2, 0, 0]} material={mats.vitrineGlass} geometry={geos.vitrineGlassSideX} />
+        <mesh position={[gw / 2, 0, 0]} material={mats.vitrineGlass} geometry={geos.vitrineGlassSideX} />
+
+        {/* 4 Tiang Sudut Perunggu/Emas */}
+        <mesh position={[-gw / 2, 0, -gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameCorner} />
+        <mesh position={[gw / 2, 0, -gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameCorner} />
+        <mesh position={[-gw / 2, 0, gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameCorner} />
+        <mesh position={[gw / 2, 0, gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameCorner} />
+
+        {/* Bingkai Profil Atas */}
+        <mesh position={[0, gh / 2, gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameRailX} />
+        <mesh position={[0, gh / 2, -gl / 2]} material={mats.vitrineFrame} geometry={geos.vitrineFrameRailX} />
+        <mesh position={[-gw / 2, gh / 2, 0]} material={mats.vitrineFrame} geometry={geos.vitrineFrameRailZ} />
+        <mesh position={[gw / 2, gh / 2, 0]} material={mats.vitrineFrame} geometry={geos.vitrineFrameRailZ} />
+      </group>
     </group>
   )
 }
@@ -554,13 +896,15 @@ function ModernArchitecturalFinPortal({
   length,
   halfWidth,
   muladiDome,
+  isMobile = false,
   onSelectHistory,
   onHover,
 }: {
   length: number
   halfWidth: number
   muladiDome?: HistoryExhibit
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  isMobile?: boolean
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }) {
   const zBack = -length / 2
@@ -643,7 +987,7 @@ function ModernArchitecturalFinPortal({
           geometry={geos.mediaScreen}
           onClick={(e) => {
             e.stopPropagation()
-            if (muladiDome) onSelectHistory(muladiDome)
+            if (muladiDome) onSelectHistory(muladiDome, e)
           }}
           onPointerOver={(e) => {
             e.stopPropagation()
@@ -653,22 +997,52 @@ function ModernArchitecturalFinPortal({
         />
 
         {/* Header Teks Monumental Layar Media */}
-        <group position={[0, 1.25, 0.12]}>
-          <Text fontSize={0.24} color={C.brightGold} anchorX="center" anchorY="middle">
+        <group position={[0, 1.25, 0.14]}>
+          <Text
+            fontSize={isMobile ? 0.15 : 0.19}
+            color={C.brightGold}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={isMobile ? 5.8 : 6.4}
+            textAlign="center"
+          >
             GEDUNG MULADI DOME: MAHEKARYA ARSITEKTUR KAMPUS UNDIP
           </Text>
-          <Text position={[0, -0.28, 0]} fontSize={0.14} color={C.ivory} anchorX="center" anchorY="middle">
+          <Text
+            position={[0, isMobile ? -0.26 : -0.28, 0]}
+            fontSize={isMobile ? 0.095 : 0.12}
+            color={C.ivory}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={isMobile ? 5.8 : 6.4}
+            textAlign="center"
+          >
             Convention &amp; Expo Hall Megah Penunjang Prestasi &amp; Wisuda Akbar
           </Text>
         </group>
 
         {/* Kutipan & Tombol Interaktif */}
-        <group position={[0, -0.4, 0.12]}>
-          <Text fontSize={0.12} color="#ffffff" maxWidth={6.2} textAlign="center" anchorX="center" anchorY="middle">
+        <group position={[0, -0.4, 0.14]}>
+          <Text
+            fontSize={isMobile ? 0.095 : 0.115}
+            color="#ffffff"
+            maxWidth={isMobile ? 5.8 : 6.2}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+          >
             Dinamai untuk menghormati Prof. Dr. Muladi, S.H. (Mantan Rektor Undip &amp; Menteri Kehakiman RI).{'\n'}
             Salah satu gedung serbaguna beratap kubah terbesar dan termodern di Asia Tenggara.
           </Text>
-          <Text position={[0, -0.75, 0]} fontSize={0.11} color={C.brightGold} anchorX="center" anchorY="middle">
+          <Text
+            position={[0, isMobile ? -0.65 : -0.72, 0]}
+            fontSize={isMobile ? 0.085 : 0.105}
+            color={C.brightGold}
+            anchorX="center"
+            anchorY="middle"
+            maxWidth={isMobile ? 5.8 : 6.2}
+            textAlign="center"
+          >
             ✦ KLIK LAYAR UNTUK DOKUMEN CETAK BIRU MULADI DOME ✦
           </Text>
         </group>
@@ -767,6 +1141,7 @@ export function GalleryRoom05({
       <PanoramicPhotoRibbon
         length={roomL}
         halfWidth={halfW}
+        histories={histories}
         wisudaPerdana={wisudaPerdana}
         selectedHistoryId={selectedHistoryId}
         hoveredId={hoveredId}
@@ -792,38 +1167,46 @@ export function GalleryRoom05({
         length={roomL}
         halfWidth={halfW}
         muladiDome={muladiDome}
+        isMobile={isMobile}
         onSelectHistory={onSelectHistory}
         onHover={onHover}
       />
 
       {/* 6. PILAR TOTEM INFORMASI SIRKULAR DI ZONA DEPAN (Foto 2) */}
       <RotundaInformationTotem
-        position={[2.6, 0, 4.6]}
+        position={[4.2, 0, 4.6]}
         radius={0.62}
         height={4.2}
+        isMobile={isMobile}
         onHover={onHover}
       />
 
-      {/* 7. KORIDOR TENGAH: Meja Sentuh Digital Interaktif Monolitik (Foto 1) */}
-      <InteractiveDigitalTouchTable
-        position={[-0.8, 0, -1.0]}
+      {/* 7. KORIDOR TENGAH: MINIATUR 3D ARSITEKTUR GEDUNG MULADI DOME DIBINGKAI ETALASE KACA FULL */}
+      <MuladiDomeVitrineMiniature
+        position={[0, 0, -0.5]}
         rotationY={0}
-        length={5.6}
-        width={1.45}
-        height={0.88}
+        isSelected={selectedHistoryId === 'history-muladi-dome'}
+        isHovered={hoveredId === 'vitrine-muladi-dome'}
+        isMobile={isMobile}
         onSelect={() => {
           if (muladiDome) onSelectHistory(muladiDome)
         }}
         onHover={onHover}
       />
 
-      {/* Bangku Pita Gelombang Modern dengan Pendar Cahaya Bawah (Foto 3) */}
-      <group position={[2.8, 0, -1.0]}>
+      {/* Sepasang Bangku Galeri Modern di Sisi Kiri & Kanan Meja Maket */}
+      <group position={[-3.6, 0, -0.5]}>
         <mesh position={[0, 0.46, 0]} material={mats.benchWhite} geometry={geos.benchTop} />
-        {[-1.8, 0, 1.8].map((bz, i) => (
+        {[-1.6, 0, 1.6].map((bz, i) => (
           <mesh key={i} position={[0, 0.2, bz]} material={mats.benchWhite} geometry={geos.benchLeg} />
         ))}
-        {/* Underglow Strip */}
+        <mesh position={[0, 0.05, 0]} geometry={geos.benchGlow} material={mats.benchGlow} />
+      </group>
+      <group position={[3.6, 0, -0.5]}>
+        <mesh position={[0, 0.46, 0]} material={mats.benchWhite} geometry={geos.benchTop} />
+        {[-1.6, 0, 1.6].map((bz, i) => (
+          <mesh key={i} position={[0, 0.2, bz]} material={mats.benchWhite} geometry={geos.benchLeg} />
+        ))}
         <mesh position={[0, 0.05, 0]} geometry={geos.benchGlow} material={mats.benchGlow} />
       </group>
 

@@ -1,5 +1,6 @@
 import type { RefObject } from 'react'
 import type { Founder, HistoryExhibit } from './data/exhibits'
+import type { FrameCameraFocusTarget } from '../shared/frameCameraFocus'
 
 export type ExhibitType =
   | 'founder'
@@ -78,6 +79,9 @@ export interface ThirdPersonControlsProps {
   draggedRef: RefObject<boolean>
   onProximityChange?: (isNearDirectory: boolean) => void
   disabled?: boolean
+  isSubRoom?: boolean
+  focusTarget?: FrameCameraFocusTarget | null
+  onFocusArrived?: () => void
 }
 
 export type FirstPersonControlsProps = ThirdPersonControlsProps

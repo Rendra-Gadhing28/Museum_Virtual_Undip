@@ -68,7 +68,13 @@ export function BaseZoneHall({
         metalness: 0.08,
         normalScale: 0.35,
       }),
-      taupeWall: assetCache.getMaterial('bzh-taupe-wall', () => new THREE.MeshStandardMaterial({ color: C.taupe, roughness: 0.88 })),
+      taupeWall: assetCache.getPBRMaterial('shared-wood-wainscot-dark', 'wood-dark', {
+        color: '#ffffff', // Wood027 dark wood untuk dinding bawah
+        repeat: [12, 2],
+        roughness: 0.45,
+        metalness: 0.05,
+        normalScale: 0.5,
+      }),
       ivoryWall: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', {
         color: C.ivory,
         repeat: [4, 4],
@@ -79,24 +85,58 @@ export function BaseZoneHall({
         repeat: [4, 4],
         roughness: 0.25,
       }),
-      goldTrim: assetCache.getMaterial('bzh-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.25, metalness: 0.88 })),
-      walnut: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', {
-        color: C.walnut,
+      goldTrim: assetCache.getPBRMaterial('bzh-gold-brass', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.25,
+        metalness: 0.9,
+      }),
+      walnut: assetCache.getPBRMaterial('shared-wood-light', 'wood-light', {
+        color: '#ffffff',
         repeat: [2, 2],
         roughness: 0.45,
         metalness: 0.05,
       }),
-      navy: assetCache.getMaterial('bzh-navy', () => new THREE.MeshStandardMaterial({ color: C.navy, roughness: 0.35, metalness: 0.15 })),
+      navy: assetCache.getPBRMaterial('bzh-navy-velvet', 'fabric-velvet', {
+        color: '#2563eb',
+        repeat: [2, 2],
+        roughness: 0.82,
+        metalness: 0.05,
+      }),
       greige: assetCache.getMaterial('bzh-greige', () => new THREE.MeshStandardMaterial({ color: C.greige, roughness: 0.85 })),
       greyBench: assetCache.getPBRMaterial('shared-granite-bench', 'granite-dark', {
         color: C.grey,
         repeat: [2, 2],
         roughness: 0.7,
       }),
-      brassMetal: assetCache.getMaterial('bzh-brass', () => new THREE.MeshStandardMaterial({ color: C.brass, roughness: 0.35, metalness: 0.8 })),
+      brassMetal: assetCache.getPBRMaterial('bzh-brass-metal', 'metal-gold', {
+        color: '#ffffff',
+        roughness: 0.28,
+        metalness: 0.88,
+      }),
       greenFoliage: assetCache.getMaterial('bzh-green', () => new THREE.MeshStandardMaterial({ color: C.green, roughness: 0.9 })),
       clerestory: assetCache.getMaterial('bzh-clerestory', () => new THREE.MeshStandardMaterial({ color: '#eaf3ff', emissive: C.clerestoryGlow, emissiveIntensity: 1.0 })),
       pictureFace: assetCache.getMaterial('bzh-pic-face', () => new THREE.MeshStandardMaterial({ color: '#5e5343', roughness: 0.8 })),
+      // Material Medallion Tengah Bertekstur PBR Asli
+      medallionGold: assetCache.getPBRMaterial('medallion-gold-brass', 'metal-gold', {
+        color: '#ffffff',
+        repeat: [2, 2],
+        roughness: 0.22,
+        metalness: 0.92,
+        normalScale: 0.5,
+      }),
+      medallionGranite: assetCache.getPBRMaterial('medallion-dark-granite', 'granite-dark', {
+        color: '#444444',
+        repeat: [3, 3],
+        roughness: 0.35,
+        metalness: 0.1,
+        normalScale: 0.45,
+      }),
+      medallionNavy: assetCache.getPBRMaterial('medallion-navy-velvet-core', 'fabric-velvet', {
+        color: '#2563eb', // Royal navy Undip
+        repeat: [2, 2],
+        roughness: 0.82,
+        metalness: 0.05,
+      }),
     }
   }, [])
 
@@ -116,10 +156,6 @@ export function BaseZoneHall({
       ionicCapital: new THREE.BoxGeometry(r * 2.6, 0.3, r * 2.6),
       pilaster: new THREE.BoxGeometry(0.14, height - 0.4, 0.6),
       clerestory: new THREE.BoxGeometry(0.08, 1.8, 3.2),
-      benchSide: new THREE.BoxGeometry(1.4, 0.48, 3.2),
-      benchEnd: new THREE.BoxGeometry(3.2, 0.48, 1.4),
-      planterBox: new THREE.BoxGeometry(1.8, 0.9, 1.8),
-      planterBush: new THREE.SphereGeometry(0.7, 8, 8),
       bustPedestal: new THREE.BoxGeometry(0.9, 1.2, 0.9),
       bustTorso: new THREE.BoxGeometry(0.45, 0.45, 0.32),
       bustHead: new THREE.SphereGeometry(0.22, 8, 8),
@@ -140,13 +176,13 @@ export function BaseZoneHall({
         <planeGeometry args={[halfW * 2, length]} />
       </mesh>
 
-      {/* 2. Lantai Medallion Sunburst Marmer Raksasa (Persis Gambar Referensi 1) */}
+      {/* 2. Lantai Medallion Sunburst Marmer Raksasa (Pinggiran Bertekstur Granit PBR) */}
       <group position={[0, 0.005, 0]}>
-        {/* Lingkaran Luar Marmer Abu-abu Gelap (Outer Dark Ring) */}
-        <mesh position={[0, 0.004, 0]} receiveShadow material={mats.greyBench} geometry={sharedGeoms.sunburstRingOuter} />
-        {/* Ring Tengah Marmer Krem */}
+        {/* Lingkaran Luar Bertekstur Granit Obsidian Gelap PBR */}
+        <mesh position={[0, 0.004, 0]} receiveShadow material={mats.medallionGranite} geometry={sharedGeoms.sunburstRingOuter} />
+        {/* Ring Tengah Batu Klasik (Sesuai Desain Awal yang Disukai User) */}
         <mesh position={[0, 0.007, 0]} receiveShadow material={mats.stone} geometry={sharedGeoms.sunburstRingMid} />
-        {/* Jari-jari Sunburst Terakota & Marmer Emas */}
+        {/* 16 Jari-jari Sunburst Terakota & Marmer Emas Klasik */}
         {Array.from({ length: 16 }).map((_, i) => {
           const ang = (i / 16) * Math.PI * 2
           return (
@@ -155,14 +191,14 @@ export function BaseZoneHall({
               position={[0, 0.009, 0]}
               rotation={[0, ang, 0]}
               receiveShadow
-              material={i % 2 === 0 ? mats.taupeWall : mats.goldTrim}
+              material={i % 2 === 0 ? mats.taupeWall : mats.medallionGold}
               geometry={sharedGeoms.sunburstRay}
             />
           )
         })}
-        {/* Medallion Lingkaran Inti Pusat Marmer */}
+        {/* Medallion Lingkaran Inti Pusat: Royal Navy & Cakram Emas Metal048A */}
         <mesh position={[0, 0.012, 0]} receiveShadow material={mats.navy} geometry={sharedGeoms.medallionCoreNavy} />
-        <mesh position={[0, 0.015, 0]} receiveShadow material={mats.goldTrim} geometry={sharedGeoms.medallionCoreGold} />
+        <mesh position={[0, 0.015, 0]} receiveShadow material={mats.medallionGold} geometry={sharedGeoms.medallionCoreGold} />
       </group>
 
       {/* 3. Dinding Kiri (Heritage Taupe Bawah & Warm Ivory Atas) */}
@@ -205,9 +241,9 @@ export function BaseZoneHall({
         </mesh>
       </group>
 
-      {/* 7. Barisan Kolom Ionic Monumental Sisi Kiri & Kanan */}
+      {/* 7. Barisan Kolom Ionic Monumental Sisi Kiri & Kanan (Pilar tengah kedua dihapus agar akses pintu & koridor lapang) */}
       {[-12.2, 12.2].flatMap((x) =>
-        [-3.0, 3.8, 10.2].map((z, idx) => {
+        [-3.0, 10.2].map((z, idx) => {
           const r = 0.46
           const colHeight = height
           return (
@@ -278,47 +314,7 @@ export function BaseZoneHall({
         ))}
       </group>
 
-      {/* 10. Bangku Abu-abu & Planter Tengah di Area Medallion */}
-      <group position={[0, 0, -5.5]}>
-        <mesh position={[0, 0.45, 0]} material={mats.stone} geometry={sharedGeoms.planterBox} />
-        <mesh position={[0, 1.3, 0]} material={mats.greenFoliage} geometry={sharedGeoms.planterBush} />
-        <mesh position={[-2.8, 0.28, 0]} material={mats.greyBench} geometry={sharedGeoms.benchSide} />
-        <mesh position={[2.8, 0.28, 0]} material={mats.greyBench} geometry={sharedGeoms.benchSide} />
-        <mesh position={[0, 0.28, -2.6]} material={mats.greyBench} geometry={sharedGeoms.benchEnd} />
-        <mesh position={[0, 0.28, 2.6]} material={mats.greyBench} geometry={sharedGeoms.benchEnd} />
-      </group>
-
-      {/* 11. Meja Informasi Bundar dekat Pintu Masuk */}
-      <group position={[-4.2, 0, 7.8]}>
-        <mesh position={[0, 0.5, 0]} material={mats.ivoryWall}>
-          <cylinderGeometry args={[1.6, 1.6, 1.0, 20]} />
-        </mesh>
-        <mesh position={[0, 1.05, 0]} material={mats.walnut}>
-          <cylinderGeometry args={[1.72, 1.72, 0.1, 20]} />
-        </mesh>
-        <mesh position={[0, 1.3, 0]} material={mats.brassMetal}>
-          <cylinderGeometry args={[0.9, 0.9, 0.4, 16]} />
-        </mesh>
-      </group>
-
-      {/* 12. Lukisan & Pedestal Busts di Dinding */}
-      <group position={[-halfW + 0.08, 3.8, 8.5]} rotation={[0, Math.PI / 2, 0]}>
-        <mesh material={mats.goldTrim} geometry={sharedGeoms.pictureFrame} />
-        <mesh position={[0, 0, 0.02]} material={mats.pictureFace} geometry={sharedGeoms.pictureCanvas} />
-      </group>
-      <group position={[halfW - 0.08, 3.8, 8.5]} rotation={[0, -Math.PI / 2, 0]}>
-        <mesh material={mats.goldTrim} geometry={sharedGeoms.pictureFrame} />
-        <mesh position={[0, 0, 0.02]} material={mats.pictureFace} geometry={sharedGeoms.pictureCanvas} />
-      </group>
-
-      {/* Pedestal Busts */}
-      {[-halfW + 0.8, halfW - 0.8].map((px, pxi) => (
-        <group key={`bust-${pxi}`} position={[px, 0, 10.5]}>
-          <mesh position={[0, 0.6, 0]} material={mats.stone} geometry={sharedGeoms.bustPedestal} />
-          <mesh position={[0, 1.45, 0]} material={mats.ivoryWall} geometry={sharedGeoms.bustTorso} />
-          <mesh position={[0, 1.88, 0]} material={mats.ivoryWall} geometry={sharedGeoms.bustHead} />
-        </group>
-      ))}
+      {/* 10. Area Medallion Sentral Terbuka & Lapang Menghadap Patung Diponegoro */}
 
       {/* 13. Tangga Marmer Kembar & Mezzanine Lantai 2 (Sesuai Foto Referensi 1) */}
       <AtriumGrandStaircase />

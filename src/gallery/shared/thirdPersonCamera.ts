@@ -18,33 +18,25 @@ export interface HallBounds {
 }
 
 const _pivot = new THREE.Vector3()
+const _camPos = new THREE.Vector3()
 
 /**
- * Shortest-angle linear interpolation (radians).
+ * Computes the desired third-person camera position and look-at pivot
+ * with Roblox-style wall-clamping (PopperCam) so the camera never clips outside hall bounds.
  */
-export function lerpAngle(current: number, target: number, alpha: number): number {
-  let diff = target - current
-  while (diff > Math.PI) diff -= Math.PI * 2
-  while (diff < -Math.PI) diff += Math.PI * 2
-  return current + diff * alpha
-}
-
-/**
- * Positions the third-person camera behind the character with Roblox-style
- * wall-clamping (PopperCam) so the camera never clips outside the hall bounds.
- */
-export function updateThirdPersonCamera(
-  camera: THREE.Camera,
+export function computeThirdPersonCameraPose(
   charPos: readonly [number, number, number],
   yaw: number,
   pitch: number,
   distance: number,
   bounds: HallBounds,
-): void {
+  outPosition = new THREE.Vector3(),
+  outLookAt = new THREE.Vector3(),
+): { position: THREE.Vector3; lookAt: THREE.Vector3 } {
   const px = charPos[0]
   const py = charPos[1] + CAM_PIVOT_HEIGHT
   const pz = charPos[2]
-  _pivot.set(px, py, pz)
+  outLookAt.set(px, py, pz)
 
   const hDist = distance * Math.cos(pitch)
   const vDist = distance * Math.sin(pitch)
@@ -76,6 +68,33 @@ export function updateThirdPersonCamera(
   const camZ = pz + offsetZ * t
   const camY = Math.max(0.25, py + vDist * t)
 
-  camera.position.set(camX, camY, camZ)
+  outPosition.set(camX, camY, camZ)
+  return { position: outPosition, lookAt: outLookAt }
+}
+
+/**
+ * Shortest-angle linear interpolation (radians).
+ */
+export function lerpAngle(current: number, target: number, alpha: number): number {
+  let diff = target - current
+  while (diff > Math.PI) diff -= Math.PI * 2
+  while (diff < -Math.PI) diff += Math.PI * 2
+  return current + diff * alpha
+}
+
+/**
+ * Positions the third-person camera behind the character with Roblox-style
+ * wall-clamping (PopperCam) so the camera never clips outside the hall bounds.
+ */
+export function updateThirdPersonCamera(
+  camera: THREE.Camera,
+  charPos: readonly [number, number, number],
+  yaw: number,
+  pitch: number,
+  distance: number,
+  bounds: HallBounds,
+): void {
+  computeThirdPersonCameraPose(charPos, yaw, pitch, distance, bounds, _camPos, _pivot)
+  camera.position.copy(_camPos)
   camera.lookAt(_pivot)
 }

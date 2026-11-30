@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { Founder } from './data/exhibits'
 import { FounderCard } from './FoundersWing'
@@ -11,7 +12,7 @@ interface GalleryRoom03Props {
   selectedFounderId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectFounder: (founder: Founder) => void
+  onSelectFounder: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }
@@ -238,10 +239,10 @@ function InteractiveRectorDirectoryKiosk({
         <mesh position={[0, 0, 0.045]} material={mats.goldTrim} geometry={geos.consoleTrim} />
         <mesh position={[0, 0, 0.056]} material={mats.screenGlow} geometry={geos.screenPlane} />
 
-        <Text position={[0, 0.26, 0.06]} fontSize={0.065} color={C.gold} anchorX="center" anchorY="middle">
+        <Text position={[0, 0.26, 0.06]} fontSize={0.046} maxWidth={1.22} textAlign="center" color={C.gold} anchorX="center" anchorY="middle">
           DIREKTORI JEJAK KEPEMIMPINAN 13 REKTOR UNDIP
         </Text>
-        <Text position={[0, 0.14, 0.06]} fontSize={0.045} color={C.ivory} anchorX="center" anchorY="middle">
+        <Text position={[0, 0.14, 0.06]} fontSize={0.040} maxWidth={1.22} textAlign="center" color={C.ivory} anchorX="center" anchorY="middle">
           1957 — Sekarang • Dari Pleburan Menuju Reputasi Dunia
         </Text>
         <Text position={[0, -0.04, 0.06]} fontSize={0.038} color="#ffffff" maxWidth={1.22} textAlign="center" anchorX="center" anchorY="middle">
@@ -290,13 +291,21 @@ export function GalleryRoom03({
   //    Prof. Soedarto (Ketua Yayasan/Rektor Peletak Fondasi), Prof. Moeljono (Pelopor Tembalang), Prof. Muladi (Menteri Kehakiman/Guru Besar)
   // 3. Dinding Kanan (5 Rektor Modern & Kontemporer 1998-sekarang):
   //    Eko Budihardjo, Susilo Wibowo, Sudharto Hadi, Yos Johan Utama, Suharnomo
+  // Urutan Kronologis 13 Rektor Sesuai Dokumen Resmi Undip:
+  // Mulai dari tahun paling awal / pendiri di SISI KIRI, bergerak urut ke DINDING BELAKANG, lalu ke SISI KANAN
+  // 1. Dinding Kiri (5 Tokoh Perintisan & Era Awal 1957–1973):
+  //    Mr. Imam Bardjo (1957), Prof. Soedarto (1958), Mochtar (1960), Prof. Jakub Rais (1965), Prof. Suroyo (1966)
+  // 2. Dinding Belakang / Apse Rotunda (3 Rektor Era Pemantapan & Kampus Tembalang 1973–1998):
+  //    Prof. Sunario (1973), Prof. Moeljono (1986), Prof. Muladi (1994)
+  // 3. Dinding Kanan (5 Rektor Modern, PTN-BH & Kontemporer 1998–sekarang):
+  //    Prof. Eko Budihardjo (1998), Prof. Susilo Wibowo (2006), Prof. Sudharto Hadi (2010), Prof. Yos Johan Utama (2015), Prof. Suharnomo (2024)
   const leftWingFounders = useMemo(() => {
-    const ids = ['prof-mr-imam-bardjo', 'prof-jakub-rais', 'mochtar', 'prof-mr-sunario', 'prof-suroyo']
+    const ids = ['prof-mr-imam-bardjo', 'prof-soedarto', 'gubernur-mochtar', 'prof-jakub-rais', 'prof-suroyo']
     return ids.map((id) => founders.find((f) => f.id === id)).filter((f): f is Founder => Boolean(f))
   }, [founders])
 
   const rearApseFounders = useMemo(() => {
-    const ids = ['prof-soedarto', 'prof-moeljono', 'prof-muladi']
+    const ids = ['prof-mr-sunario', 'prof-moeljono', 'prof-muladi']
     return ids.map((id) => founders.find((f) => f.id === id)).filter((f): f is Founder => Boolean(f))
   }, [founders])
 
@@ -312,12 +321,11 @@ export function GalleryRoom03({
       ivoryCornice: assetCache.getPBRMaterial('shared-plaster-ivory', 'plaster-white', { color: C.ivory, roughness: 0.7 }),
       goldTrim: assetCache.getMaterial('r3-gold-trim', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.35, metalness: 0.85 })),
       walnutWainscot: assetCache.getPBRMaterial('shared-wood-dark', 'wood-dark', { color: C.walnut, repeat: [4, 1], roughness: 0.5 }),
-      parquetFloor: assetCache.getPBRMaterial('shared-floor-dark', 'wood-dark', {
-        color: '#2b1b13',
-        repeat: [8, 8],
-        roughness: 0.38,
-        metalness: 0.05,
-        normalScale: 0.5,
+      parquetFloor: assetCache.getPBRMaterial('r3-floor-marble-accent', 'marble-accent', {
+        repeat: [6, 6],
+        roughness: 0.22,
+        metalness: 0.08,
+        normalScale: 0.4,
       }),
       ceilingSurface: assetCache.getMaterial('r3-ceiling', () => new THREE.MeshStandardMaterial({ color: '#16191f', roughness: 0.9 })),
     }
@@ -411,12 +419,13 @@ export function GalleryRoom03({
         <group position={[-halfW + 0.15, 4.4, 0]} rotation={[0, Math.PI / 2, 0]}>
           <mesh material={mats.navyWall} geometry={geos.sideBanner} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
-            ERA PERINTISAN &amp; PEMANTAPAN AKADEMIK (1957–1977)
+            ERA PERINTISAN &amp; PENDIRIAN AWAL (1957–1973)
           </Text>
         </group>
 
         {leftWingFounders.map((rector, idx) => {
-          const itemZ = -zFront + 3.2 + idx * 2.6
+          // Dari pintu masuk (zFront) menuju dinding belakang: tahun awal (1957) paling dekat pintu masuk di kiri
+          const itemZ = zFront - 3.4 - idx * 2.6
           return (
             <FounderCard
               key={rector.id}
@@ -446,7 +455,8 @@ export function GalleryRoom03({
         </group>
 
         {rightWingFounders.map((rector, idx) => {
-          const itemZ = -zFront + 3.2 + idx * 2.6
+          // Melanjutkan dari sudut belakang ke arah pintu keluar: 1998 (belakang) -> 2024 (depan)
+          const itemZ = -zFront + 3.4 + idx * 2.6
           return (
             <FounderCard
               key={rector.id}

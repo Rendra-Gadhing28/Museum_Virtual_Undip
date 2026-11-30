@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
 import { SalonItem } from './HistoryArchivesWing'
@@ -11,7 +12,7 @@ interface GalleryRoom04Props {
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }

@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { Founder, HistoryExhibit } from './data/exhibits'
 import { createFloorTexture } from './textures'
@@ -25,8 +26,8 @@ interface Zone1SubRoomProps {
   selectedHistoryId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectFounder: (founder: Founder) => void
-  onSelectHistory: (exhibit: HistoryExhibit) => void
+  onSelectFounder: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
+  onSelectHistory: (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
   onExitRoom: () => void
 }

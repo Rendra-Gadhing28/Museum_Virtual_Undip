@@ -36,8 +36,8 @@ export class CameraRail {
       const posVectors = chapter.cameraPoints.map((p) => new THREE.Vector3(p[0], p[1], p[2]))
       const lookVectors = chapter.lookAtPoints.map((p) => new THREE.Vector3(p[0], p[1], p[2]))
 
-      const posCurve = new THREE.CatmullRomCurve3(posVectors, false, 'catmullrom', 0.45)
-      const lookCurve = new THREE.CatmullRomCurve3(lookVectors, false, 'catmullrom', 0.45)
+      const posCurve = new THREE.CatmullRomCurve3(posVectors, false, 'centripetal')
+      const lookCurve = new THREE.CatmullRomCurve3(lookVectors, false, 'centripetal')
 
       this.timings.push({
         chapter,
@@ -114,7 +114,11 @@ export class CameraRail {
     camera.position.copy(this.tempPos)
     this.lookMatrix.lookAt(this.tempPos, this.tempLook, camera.up)
     this.targetQuat.setFromRotationMatrix(this.lookMatrix)
-    camera.quaternion.copy(this.targetQuat)
+    if (elapsed < 0.15) {
+      camera.quaternion.copy(this.targetQuat)
+    } else {
+      camera.quaternion.slerp(this.targetQuat, 0.38)
+    }
 
     // Gentle FOV breathing (returns smoothly to baseFov in epilogue)
     const breath = isEpilogue

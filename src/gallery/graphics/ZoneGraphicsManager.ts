@@ -110,13 +110,9 @@ class ZoneGraphicsManagerClass {
     gl.toneMappingExposure = 1.0
     gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
 
-    // 2. Nonaktifkan ShadowMap berat agar CPU & GPU tetap ringan
-    gl.shadowMap.enabled = false
-    if (this.currentEnvTexture) {
-      this.currentEnvTexture.dispose()
-      this.currentEnvTexture = null
-    }
-    scene.environment = null
+    // 2. Aktifkan PCFSoftShadowMap presisi tinggi dan pertahankan environment map
+    gl.shadowMap.enabled = true
+    gl.shadowMap.type = THREE.PCFSoftShadowMap
 
     // 3. Refresh Telemetry Metrik ringan (tanpa scene.traverse needsUpdate = true)
     this.metrics = {

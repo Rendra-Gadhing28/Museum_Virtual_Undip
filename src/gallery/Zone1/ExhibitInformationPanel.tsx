@@ -30,12 +30,39 @@ export function ExhibitInformationPanel({
   const closeRef = useRef<HTMLButtonElement>(null)
   const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const [isExpanded, setIsExpanded] = useState(true)
+  const [displaySelected, setDisplaySelected] = useState<SelectedExhibit | null>(selected)
+  const [isClosing, setIsClosing] = useState(false)
+  const hasDisplayedRef = useRef(Boolean(selected))
+  const closeTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+
     if (selected) {
-      closeRef.current?.focus()
+      hasDisplayedRef.current = true
+      setDisplaySelected(selected)
+      setIsClosing(false)
       // Default to expanded center modal so photo and text are nicely displayed side by side
       setIsExpanded(true)
+      window.requestAnimationFrame(() => closeRef.current?.focus())
+    } else if (hasDisplayedRef.current) {
+      setIsClosing(true)
+      closeTimerRef.current = window.setTimeout(() => {
+        hasDisplayedRef.current = false
+        setDisplaySelected(null)
+        setIsClosing(false)
+        closeTimerRef.current = null
+      }, 600)
+    }
+
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
     }
   }, [selected])
 
@@ -53,91 +80,89 @@ export function ExhibitInformationPanel({
 
   // Generate preview image based on exhibit type
   const previewSrc = useMemo(() => {
-    if (!selected) return ''
-    if (selected.type === 'founder') {
-      const f = selected.data as Founder
+    if (!displaySelected) return ''
+    if (displaySelected.type === 'founder') {
+      const f = displaySelected.data as Founder
       return f.imagePath && failedSrc !== f.imagePath
         ? f.imagePath
         : createFounderDataURL(f, 0)
     }
-    if (selected.type === 'history') {
-      const h = selected.data as HistoryExhibit
+    if (displaySelected.type === 'history') {
+      const h = displaySelected.data as HistoryExhibit
       return h.imagePath && failedSrc !== h.imagePath
         ? h.imagePath
         : createHistoryDataURL(h)
     }
-    if (selected.type === 'prasasti') {
+    if (displaySelected.type === 'prasasti') {
       return createPrasastiDataURL()
     }
     if (
-      selected.type === 'faculty' ||
-      selected.type === 'transformation' ||
-      selected.type === 'research' ||
-      selected.type === 'achievement' ||
-      selected.type === 'monument'
+      displaySelected.type === 'faculty' ||
+      displaySelected.type === 'transformation' ||
+      displaySelected.type === 'research' ||
+      displaySelected.type === 'achievement' ||
+      displaySelected.type === 'monument'
     ) {
-      const z2 = selected.data as Zone2Exhibit
+      const z2 = displaySelected.data as Zone2Exhibit
       return z2.imagePath && failedSrc !== z2.imagePath
         ? z2.imagePath
         : createZone2ExhibitDataURL(z2)
     }
     return ''
-  }, [selected, failedSrc])
+  }, [displaySelected, failedSrc])
 
-  if (!selected) return null
+  if (!displaySelected) return null
 
-  const isFounder = selected.type === 'founder'
-  const isHistory = selected.type === 'history'
-  const isMap = selected.type === 'miniature-map'
-  const isPodium = selected.type === 'podium'
-  const isPrasasti = selected.type === 'prasasti'
+  const isFounder = displaySelected.type === 'founder'
+  const isHistory = displaySelected.type === 'history'
+  const isMap = displaySelected.type === 'miniature-map'
+  const isPodium = displaySelected.type === 'podium'
+  const isPrasasti = displaySelected.type === 'prasasti'
   const isZone2 =
-    selected.type === 'faculty' ||
-    selected.type === 'transformation' ||
-    selected.type === 'research' ||
-    selected.type === 'achievement' ||
-    selected.type === 'monument'
+    displaySelected.type === 'faculty' ||
+    displaySelected.type === 'transformation' ||
+    displaySelected.type === 'research' ||
+    displaySelected.type === 'achievement' ||
+    displaySelected.type === 'monument'
 
-  const founderData = isFounder ? (selected.data as Founder) : null
-  const historyData = isHistory ? (selected.data as HistoryExhibit) : null
-  const zone2Data = isZone2 ? (selected.data as Zone2Exhibit) : null
+  const founderData = isFounder ? (displaySelected.data as Founder) : null
+  const historyData = isHistory ? (displaySelected.data as HistoryExhibit) : null
+  const zone2Data = isZone2 ? (displaySelected.data as Zone2Exhibit) : null
 
   return (
     <>
       {/* Modal Scrim Backdrop */}
       <div
-        className={`gr-scrim${isExpanded ? ' gr-scrim-visible' : ''}`}
+        className={`gr-scrim${isExpanded ? ' gr-scrim-visible' : ''}${isClosing ? ' gr-scrim-closing' : ''}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       <aside
-        className={`gr-panel ${isExpanded ? 'gr-panel-expanded' : 'gr-panel-sidebar'}`}
+        className={`gr-panel ${isExpanded ? 'gr-panel-expanded' : 'gr-panel-sidebar'}${isClosing ? ' gr-panel-closing' : ''}`}
         role="dialog"
         aria-label="Exhibition Details"
       >
         <header className="gr-panel-head">
           <div className="gr-panel-title">
-            <span className="gr-badge">
-              {isFounder &&
-                (founderData?.category === 'pendiri-utama'
-                  ? '5 Tokoh Pendiri Utama Undip'
-                  : 'Direktorat & Rektorat Undip')}
-              {isHistory && `${historyData?.shortLabel || 'Arsip Sejarah'}`}
-              {isMap && 'Maket Arsitektural'}
-              {isPodium && 'Podium Kehormatan'}
-              {isPrasasti && 'Prasasti Bersejarah'}
-              {isZone2 &&
-                (selected.type === 'faculty'
-                  ? `${zone2Data?.badge || 'Perkembangan Fakultas'}`
-                  : selected.type === 'transformation'
-                  ? `${zone2Data?.badge || 'Transformasi Kampus'}`
-                  : selected.type === 'research'
-                  ? `${zone2Data?.badge || 'Pendidikan & Riset'}`
-                  : selected.type === 'achievement'
-                  ? `${zone2Data?.badge || 'Prestasi & Kontribusi'}`
-                  : 'Monumen Kehormatan Zona 2')}
-            </span>
+            {!isFounder && (
+              <span className="gr-badge">
+                {isHistory && `${historyData?.shortLabel || 'Arsip Sejarah'}`}
+                {isMap && 'Maket Arsitektural'}
+                {isPodium && 'Podium Kehormatan'}
+                {isPrasasti && 'Prasasti Bersejarah'}
+                {isZone2 &&
+                  (displaySelected.type === 'faculty'
+                    ? `${zone2Data?.badge || 'Perkembangan Fakultas'}`
+                    : displaySelected.type === 'transformation'
+                    ? `${zone2Data?.badge || 'Transformasi Kampus'}`
+                    : displaySelected.type === 'research'
+                    ? `${zone2Data?.badge || 'Pendidikan & Riset'}`
+                    : displaySelected.type === 'achievement'
+                    ? `${zone2Data?.badge || 'Prestasi & Kontribusi'}`
+                    : 'Monumen Kehormatan Zona 2')}
+              </span>
+            )}
 
             <h2 className="gr-name">
               {isFounder && founderData?.name}
@@ -149,7 +174,10 @@ export function ExhibitInformationPanel({
             </h2>
 
             <p className="gr-years" style={{ fontStyle: 'normal' }}>
-              {isFounder && `${founderData?.title} • Masa Jabatan ${founderData?.tenure ?? founderData?.years}`}
+              {isFounder &&
+                (founderData?.category === 'pendiri-utama'
+                  ? 'Pendiri Universitas Diponegoro'
+                  : 'Rektorat Universitas Diponegoro')}
               {isHistory && historyData?.period}
               {isMap && 'Pusat Utama Gedung Muladi Dome • Kawasan Tembalang'}
               {isPodium && 'Simbol Wibawa & Nilai Perjuangan Diponegoro'}
@@ -211,10 +239,31 @@ export function ExhibitInformationPanel({
         {/* Modal Body: Split 2-Column on Expanded Mode */}
         <div className={`gr-panel-body${isExpanded ? ' gr-body-expanded' : ''}`}>
           {/* ============================================================
-              LEFT COLUMN: PHOTO / MEDIA PREVIEW
-              Extends full height to the bottom, stays fixed in place!
+              LEFT COLUMN: PHOTO / MEDIA PREVIEW (OR SCROLLABLE DOCUMENT PAGES)
               ============================================================ */}
-          {previewSrc && (
+          {historyData?.galleryImages && historyData.galleryImages.length > 0 ? (
+            <div className={`gr-media-wrap gr-media-gallery-scroll${isExpanded ? ' gr-media-expanded' : ''}`}>
+              <div className="gr-gallery-scroll-container">
+                <div className="gr-gallery-badge">
+                  <span>ARSIP ASLI DOKUMEN UNDIP ({historyData.galleryImages.length} HALAMAN)</span>
+                  <small>Scroll ke bawah untuk melihat seluruh halaman arsip autentik</small>
+                </div>
+                {historyData.galleryImages.map((imgUrl, pageIdx) => (
+                  <div key={pageIdx} className="gr-gallery-page-card">
+                    <div className="gr-page-header">
+                      <span className="gr-page-tag">Halaman {pageIdx + 1} dari {historyData.galleryImages!.length}</span>
+                    </div>
+                    <img
+                      className="gr-page-image"
+                      src={imgUrl}
+                      alt={`${historyData.title} - Halaman ${pageIdx + 1}`}
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : previewSrc ? (
             <div className={`gr-media-wrap${isExpanded ? ' gr-media-expanded' : ''}`}>
               <div className="gr-media-inner">
                 <img
@@ -226,18 +275,9 @@ export function ExhibitInformationPanel({
                     if (isHistory) setFailedSrc(historyData?.imagePath ?? null)
                   }}
                 />
-                <span className="gr-media-caption">
-                  {isHistory && 'Arsip Dokumen Sejarah Undip'}
-                  {isFounder &&
-                    (founderData?.category === 'pendiri-utama'
-                      ? 'Pendiri Undip'
-                      : 'Rektorat Undip')}
-                  {isPrasasti && 'Prasasti Peresmian 1957'}
-                  {isZone2 && 'Galeri dan Dokumentasi Zona 2 Undip'}
-                </span>
               </div>
             </div>
-          )}
+          ) : null}
 
           {/* ============================================================
               RIGHT COLUMN: HISTORICAL CONTENT & DOCUMENTATION
@@ -270,14 +310,16 @@ export function ExhibitInformationPanel({
                       </td>
                       <td style={{ padding: '6px 8px', color: '#f1f5f9' }}>{founderData.title}</td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.2)' }}>
-                      <td style={{ padding: '6px 8px', color: '#d4af37', fontWeight: 600 }}>
-                        Masa Jabatan
-                      </td>
-                      <td style={{ padding: '6px 8px', color: '#f1f5f9', fontStyle: 'normal' }}>
-                        {founderData.tenure ?? founderData.years}
-                      </td>
-                    </tr>
+                    {(founderData.tenure || founderData.years) && (
+                      <tr style={{ borderBottom: '1px solid rgba(212, 175, 55, 0.2)' }}>
+                        <td style={{ padding: '6px 8px', color: '#d4af37', fontWeight: 600 }}>
+                          Masa Jabatan
+                        </td>
+                        <td style={{ padding: '6px 8px', color: '#f1f5f9', fontStyle: 'normal' }}>
+                          {founderData.tenure || founderData.years}
+                        </td>
+                      </tr>
+                    )}
                     <tr>
                       <td style={{ padding: '6px 8px', color: '#d4af37', fontWeight: 600 }}>
                         Kategori
@@ -289,16 +331,40 @@ export function ExhibitInformationPanel({
                   </tbody>
                 </table>
 
-                <h4 className="gr-sec-title">Peran Sejarah dan Pengabdian</h4>
-                <p className="gr-desc-lead">{founderData.role}</p>
+                {founderData.role && (
+                  <>
+                    <h4 className="gr-sec-title">Peran Sejarah dan Pengabdian</h4>
+                    <p className="gr-desc-lead">{founderData.role}</p>
+                  </>
+                )}
 
-                <h4 className="gr-sec-title">Biografi dan Dedikasi</h4>
-                <p className="gr-desc-text">{founderData.description}</p>
+                {founderData.description && (
+                  <>
+                    <h4 className="gr-sec-title">Biografi dan Dedikasi</h4>
+                    <p className="gr-desc-text">{founderData.description}</p>
+                  </>
+                )}
 
                 {founderData.quote && (
                   <blockquote className="gr-quote">
                     "{founderData.quote}"
                   </blockquote>
+                )}
+
+                {!founderData.role && !founderData.description && (
+                  <div style={{
+                    padding: '24px 18px',
+                    margin: '18px 0',
+                    border: '1px dashed rgba(212, 175, 55, 0.25)',
+                    borderRadius: '8px',
+                    background: 'rgba(15, 23, 42, 0.4)',
+                    textAlign: 'center',
+                    color: '#94a3b8',
+                    fontSize: '0.92rem',
+                    fontStyle: 'italic',
+                  }}>
+                    (Data biografi dan naskah arsip dikosongkan karena belum tercantum dalam Dokumen Pendukung Arsip Resmi Undip)
+                  </div>
                 )}
               </div>
             )}
@@ -306,17 +372,25 @@ export function ExhibitInformationPanel({
             {/* History Specific Description */}
             {isHistory && historyData && (
               <div className="gr-exhibit-text">
-                <h4 className="gr-sec-title">Ringkasan Koleksi</h4>
-                <p className="gr-desc-lead">{historyData.description}</p>
+                {historyData.description && (
+                  <>
+                    <h4 className="gr-sec-title">Ringkasan Koleksi</h4>
+                    <p className="gr-desc-lead">{historyData.description}</p>
+                  </>
+                )}
 
-                <h4 className="gr-sec-title">Naskah Dokumen & Catatan Sejarah</h4>
-                <div className="gr-desc-content">
-                  {historyData.fullContent.split('\n\n').map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                </div>
+                {historyData.fullContent && (
+                  <>
+                    <h4 className="gr-sec-title">Naskah Dokumen & Catatan Sejarah</h4>
+                    <div className="gr-desc-content">
+                      {historyData.fullContent.split('\n\n').map((paragraph, i) => (
+                        <p key={i}>{paragraph}</p>
+                      ))}
+                    </div>
+                  </>
+                )}
 
-                {historyData.highlights && (
+                {historyData.highlights && historyData.highlights.length > 0 && (
                   <div className="gr-highlights-box">
                     <h4 className="gr-sec-title">Poin Penting Dokumen:</h4>
                     <ul className="gr-highlights-list">
@@ -324,6 +398,25 @@ export function ExhibitInformationPanel({
                         <li key={i}>{hl}</li>
                       ))}
                     </ul>
+                  </div>
+                )}
+
+                {!historyData.description && !historyData.fullContent && (
+                  <div style={{
+                    padding: '28px 20px',
+                    margin: '18px 0',
+                    border: '1px dashed rgba(212, 175, 55, 0.3)',
+                    borderRadius: '8px',
+                    background: 'rgba(15, 23, 42, 0.45)',
+                    textAlign: 'center',
+                    color: '#94a3b8',
+                  }}>
+                    <p style={{ margin: '0 0 8px', fontStyle: 'italic', fontSize: '0.95rem', color: '#cbd5e1' }}>
+                      Isi materi bingkai ini dikosongkan.
+                    </p>
+                    <p style={{ margin: 0, fontSize: '0.86rem', color: '#64748b' }}>
+                      (Data narasi dari internet/Google ditiadakan sesuai instruksi — hanya arsip autentik resmi Undip yang dicantumkan)
+                    </p>
                   </div>
                 )}
               </div>

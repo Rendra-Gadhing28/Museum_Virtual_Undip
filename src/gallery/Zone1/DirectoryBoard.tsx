@@ -10,145 +10,210 @@ interface DirectoryBoardProps {
 
 function createDirectoryTexture(): THREE.CanvasTexture {
   const canvas = document.createElement('canvas')
-  canvas.width = 800
-  canvas.height = 1000
+  canvas.width = 1024
+  canvas.height = 1280
   const ctx = canvas.getContext('2d') as CanvasRenderingContext2D
 
-  // Muted Navy Blue board (#23364F)
-  ctx.fillStyle = '#23364F'
-  ctx.fillRect(0, 0, 800, 1000)
+  // 1. Deep Royal Navy museum background
+  ctx.fillStyle = '#0e1828'
+  ctx.fillRect(0, 0, 1024, 1280)
 
-  // Antique Gold Double Borders (#B2935D)
-  ctx.strokeStyle = '#B2935D'
-  ctx.lineWidth = 6
-  ctx.strokeRect(20, 20, 760, 960)
-  ctx.strokeStyle = 'rgba(178, 147, 93, 0.45)'
+  // 2. Double Architectural Gold Trim
+  ctx.strokeStyle = '#d4af37'
+  ctx.lineWidth = 8
+  ctx.strokeRect(28, 28, 968, 1224)
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.4)'
   ctx.lineWidth = 2
-  ctx.strokeRect(32, 32, 736, 936)
+  ctx.strokeRect(42, 42, 940, 1196)
 
-  // Header Title
+  // 3. Header Section
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#B2935D'
-  ctx.font = 'bold 26px sans-serif'
-  ctx.fillText('PANDUAN & DIREKTORI MUSEUM', 400, 90)
+  ctx.fillStyle = '#d4af37'
+  ctx.font = 'bold 28px sans-serif'
+  ctx.fillText('DIREKTORI & PANDUAN DENAH PAMERAN', 512, 105)
 
-  ctx.fillStyle = '#E9E1D3'
-  ctx.font = 'bold 36px Georgia, serif'
-  ctx.fillText('UNIVERSITAS DIPONEGORO', 400, 145)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 44px Georgia, serif'
+  ctx.fillText('MUSEUM VIRTUAL UNDIP', 512, 165)
 
-  ctx.fillStyle = '#E9E1D3'
-  ctx.font = 'italic 18px Georgia, serif'
-  ctx.fillText('Denah Tata Letak Base Zone 1 (Formasi 3 — 2)', 400, 185)
+  ctx.fillStyle = '#dcd4c5'
+  ctx.font = 'italic 22px Georgia, serif'
+  ctx.fillText('Denah Tata Letak Aula Utama (Base Zone 1)', 512, 210)
 
-  // Antique Gold separator
-  ctx.fillStyle = '#B2935D'
-  ctx.fillRect(80, 215, 640, 3)
+  // Divider Line
+  ctx.fillStyle = '#d4af37'
+  ctx.fillRect(100, 238, 824, 3)
 
-  // Illustrated Mini Floorplan of Base Zone 1 (5 Doors: 3 Left, 2 Right)
-  ctx.fillStyle = '#1B2B40'
-  ctx.fillRect(100, 245, 600, 330)
-  ctx.strokeStyle = '#B2935D'
+  // 4. Illustrated Floor Plan Graphic Box
+  const mapX = 100
+  const mapY = 265
+  const mapW = 824
+  const mapH = 510
+
+  ctx.fillStyle = '#08101a'
+  ctx.fillRect(mapX, mapY, mapW, mapH)
+  ctx.strokeStyle = '#d4af37'
   ctx.lineWidth = 2
-  ctx.strokeRect(100, 245, 600, 330)
+  ctx.strokeRect(mapX, mapY, mapW, mapH)
 
-  // Left Wall 3 Doors (top=R.03 back, mid=R.02, bottom=R.01 front)
-  const leftRooms = [
-    { label: 'RUANG 03', sub: 'Galeri Rektorat', y: 265 },
-    { label: 'RUANG 02', sub: 'Penegerian 1960', y: 365 },
-    { label: 'RUANG 01', sub: 'Pendiri & Yayasan', y: 465 },
-  ]
-  leftRooms.forEach((r) => {
-    ctx.fillStyle = '#23364F'
-    ctx.fillRect(118, r.y, 172, 82)
-    ctx.strokeStyle = '#B2935D'
-    ctx.lineWidth = 2
-    ctx.strokeRect(118, r.y, 172, 82)
-    ctx.fillStyle = '#B2935D'
-    ctx.font = 'bold 15px sans-serif'
-    ctx.fillText(r.label, 204, r.y + 34)
-    ctx.fillStyle = '#E9E1D3'
-    ctx.font = '13px sans-serif'
-    ctx.fillText(r.sub, 204, r.y + 58)
-  })
+  // Grid background subtle
+  ctx.strokeStyle = 'rgba(212, 175, 55, 0.08)'
+  ctx.lineWidth = 1
+  for (let gx = mapX + 40; gx < mapX + mapW; gx += 40) {
+    ctx.beginPath()
+    ctx.moveTo(gx, mapY)
+    ctx.lineTo(gx, mapY + mapH)
+    ctx.stroke()
+  }
+  for (let gy = mapY + 40; gy < mapY + mapH; gy += 40) {
+    ctx.beginPath()
+    ctx.moveTo(mapX, gy)
+    ctx.lineTo(mapX + mapW, gy)
+    ctx.stroke()
+  }
 
-  // Right Wall 2 Doors (upper=R.05, lower=R.04)
-  const rightRooms = [
-    { label: 'RUANG 05', sub: 'Muladi Dome', y: 305 },
-    { label: 'RUANG 04', sub: 'Kampus Fisik', y: 425 },
-  ]
-  rightRooms.forEach((r) => {
-    ctx.fillStyle = '#23364F'
-    ctx.fillRect(510, r.y, 172, 92)
-    ctx.strokeStyle = '#B2935D'
-    ctx.lineWidth = 2
-    ctx.strokeRect(510, r.y, 172, 92)
-    ctx.fillStyle = '#B2935D'
-    ctx.font = 'bold 15px sans-serif'
-    ctx.fillText(r.label, 596, r.y + 38)
-    ctx.fillStyle = '#E9E1D3'
-    ctx.font = '13px sans-serif'
-    ctx.fillText(r.sub, 596, r.y + 64)
-  })
+  // Back Wall & Mezzanine Bridge at Top
+  ctx.fillStyle = 'rgba(212, 175, 55, 0.18)'
+  ctx.fillRect(mapX + 220, mapY + 25, 384, 85)
+  ctx.strokeStyle = '#d4af37'
+  ctx.lineWidth = 2
+  ctx.strokeRect(mapX + 220, mapY + 25, 384, 85)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 16px sans-serif'
+  ctx.fillText('MEZZANINE LANTAI 2 & TANGGA KEMBAR', mapX + 412, mapY + 58)
+  ctx.fillStyle = '#d4af37'
+  ctx.font = '13px sans-serif'
+  ctx.fillText('Akses ke Ruang 05 & Papan Nama Undip', mapX + 412, mapY + 84)
 
-  // Floorplan Deep Burgundy Carpet (#672C35) & Center
-  ctx.fillStyle = '#672C35'
-  ctx.fillRect(365, 265, 70, 290)
-  ctx.strokeStyle = '#B2935D'
-  ctx.lineWidth = 1.5
-  ctx.strokeRect(365, 265, 70, 290)
-  ctx.fillStyle = '#E9E1D3'
-  ctx.font = 'bold 12px sans-serif'
-  ctx.fillText('Karpet', 400, 445)
-  ctx.fillText('Burgundy', 400, 463)
+  // Central Statue Box
+  ctx.fillStyle = '#1c2838'
+  ctx.fillRect(mapX + 352, mapY + 160, 120, 68)
+  ctx.strokeStyle = '#d4af37'
+  ctx.lineWidth = 2
+  ctx.strokeRect(mapX + 352, mapY + 160, 120, 68)
+  ctx.fillStyle = '#d4af37'
+  ctx.font = 'bold 15px sans-serif'
+  ctx.fillText('PATUNG', mapX + 412, mapY + 188)
+  ctx.fillStyle = '#ffffff'
+  ctx.font = '13px sans-serif'
+  ctx.fillText('DIPONEGORO', mapX + 412, mapY + 210)
 
-  // Podium & Prasasti box at back
-  ctx.fillStyle = '#B2935D'
-  ctx.fillRect(352, 272, 96, 44)
-  ctx.fillStyle = '#23364F'
-  ctx.font = 'bold 11px sans-serif'
-  ctx.fillText('Podium &', 400, 290)
-  ctx.fillText('Prasasti', 400, 305)
-
-  // Visitor Spawn marker
-  ctx.fillStyle = '#B2935D'
+  // Central Floor Medallion Circle
+  ctx.strokeStyle = '#d4af37'
+  ctx.lineWidth = 3
   ctx.beginPath()
-  ctx.arc(400, 528, 12, 0, Math.PI * 2)
+  ctx.arc(mapX + 412, mapY + 310, 48, 0, Math.PI * 2)
+  ctx.stroke()
+  ctx.fillStyle = 'rgba(212, 175, 55, 0.12)'
   ctx.fill()
-  ctx.fillStyle = '#23364F'
-  ctx.font = 'bold 10px sans-serif'
-  ctx.fillText('ANDA', 400, 532)
+  ctx.fillStyle = '#d4af37'
+  ctx.font = 'bold 13px sans-serif'
+  ctx.fillText('MEDALLION', mapX + 412, mapY + 315)
 
-  // Directory List
-  ctx.textAlign = 'left'
-  ctx.fillStyle = '#B2935D'
-  ctx.font = 'bold 21px Georgia, serif'
-  ctx.fillText('Daftar Ruangan Pameran Zona 1:', 95, 615)
+  // Visitor Spawn Point ("ANDA DI SINI")
+  ctx.fillStyle = '#22c55e'
+  ctx.beginPath()
+  ctx.arc(mapX + 412, mapY + 445, 12, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#ffffff'
+  ctx.font = 'bold 14px sans-serif'
+  ctx.fillText('▲ ANDA DI SINI (Pintu Masuk Utama)', mapX + 412, mapY + 480)
 
-  const items = [
-    '✦ Ruang 01 (Kiri): Arsip Pendiri & Yayasan (Pancamitra 1956)',
-    '✦ Ruang 02 (Kiri): Penegerian & Pidato Presiden Soekarno (1960)',
-    '✦ Ruang 03 (Kiri): Galeri Rektorat & 13 Pimpinan Undip',
-    '✦ Ruang 04 (Kanan): Transformasi Kampus Pleburan – Tembalang',
-    '✦ Ruang 05 (Kanan): Cetak Biru & Linimasa Gedung Muladi Dome',
+  // LEFT WALL DOORS (SISI KIRI - LANTAI 1)
+  const leftDoors = [
+    { num: 'PINTU 02', title: 'Sejarah & Pidato', sub: 'Perjalanan & Dies Natalis', y: mapY + 140 },
+    { num: 'PINTU 01', title: 'Perintis & Pendiri', sub: 'Pancamitra 1956', y: mapY + 300 },
   ]
-
-  ctx.fillStyle = '#E9E1D3'
-  ctx.font = '15.5px system-ui, sans-serif'
-  items.forEach((item, idx) => {
-    ctx.fillText(item, 95, 654 + idx * 38)
+  leftDoors.forEach((d) => {
+    ctx.fillStyle = '#182638'
+    ctx.fillRect(mapX + 20, d.y, 185, 95)
+    ctx.strokeStyle = '#d4af37'
+    ctx.lineWidth = 2
+    ctx.strokeRect(mapX + 20, d.y, 185, 95)
+    ctx.fillStyle = '#d4af37'
+    ctx.font = 'bold 16px sans-serif'
+    ctx.fillText(d.num, mapX + 112, d.y + 30)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 14px sans-serif'
+    ctx.fillText(d.title, mapX + 112, d.y + 55)
+    ctx.fillStyle = '#c5ccd6'
+    ctx.font = '12px sans-serif'
+    ctx.fillText(d.sub, mapX + 112, d.y + 78)
   })
 
-  // Bottom prompt callout
-  ctx.fillStyle = 'rgba(178, 147, 93, 0.14)'
-  ctx.fillRect(80, 868, 640, 74)
-  ctx.strokeStyle = '#B2935D'
+  // RIGHT WALL DOORS (SISI KANAN - LANTAI 1 & MEZZANINE)
+  const rightDoors = [
+    { num: 'PINTU 05 (Lt. 2)', title: 'Koleksi Khusus', sub: 'Mahakarya & Arsip Rektor', y: mapY + 30 },
+    { num: 'PINTU 04', title: 'Kampus & Fisik', sub: 'Pleburan – Tembalang', y: mapY + 160 },
+    { num: 'PINTU 03', title: 'Rektorat & Pimpinan', sub: '13 Era Kepemimpinan', y: mapY + 300 },
+  ]
+  rightDoors.forEach((d) => {
+    ctx.fillStyle = '#182638'
+    ctx.fillRect(mapX + mapW - 205, d.y, 185, 95)
+    ctx.strokeStyle = '#d4af37'
+    ctx.lineWidth = 2
+    ctx.strokeRect(mapX + mapW - 205, d.y, 185, 95)
+    ctx.fillStyle = '#d4af37'
+    ctx.font = 'bold 16px sans-serif'
+    ctx.fillText(d.num, mapX + mapW - 112, d.y + 30)
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 14px sans-serif'
+    ctx.fillText(d.title, mapX + mapW - 112, d.y + 55)
+    ctx.fillStyle = '#c5ccd6'
+    ctx.font = '12px sans-serif'
+    ctx.fillText(d.sub, mapX + mapW - 112, d.y + 78)
+  })
+
+  // 5. Detailed Room Directory List (Bawah Denah)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#d4af37'
+  ctx.font = 'bold 26px Georgia, serif'
+  ctx.fillText('Daftar Ruangan Galeri Pameran:', 100, 835)
+
+  const directoryList = [
+    { tag: '01', name: 'Ruang Perintis & Pendiri Undip', loc: 'Dinding Kiri • Depan', desc: 'Arsip pendirian oleh Yayasan Universitas Semarang 1956.' },
+    { tag: '02', name: 'Ruang Sejarah Perjalanan & Pidato', loc: 'Dinding Kiri • Belakang', desc: 'Peresmian universitas & pidato kebangsaan Presiden Sukarno.' },
+    { tag: '03', name: 'Ruang Rektorat & Kepemimpinan', loc: 'Dinding Kanan • Depan', desc: 'Potret & rekam jejak pengabdian 13 Rektor Universitas Diponegoro.' },
+    { tag: '04', name: 'Ruang Kampus & Infrastruktur', loc: 'Dinding Kanan • Belakang', desc: 'Evolusi kampus Pleburan hingga masterplan kampus Tembalang.' },
+    { tag: '05', name: 'Ruang Koleksi Khusus & Mahakarya', loc: 'Balkon Mezzanine Lt. 2', desc: 'Cetak biru Muladi Dome, karya inovasi, dan artefak bersejarah.' },
+  ]
+
+  directoryList.forEach((item, idx) => {
+    const iy = 875 + idx * 62
+    // Number badge
+    ctx.fillStyle = '#d4af37'
+    ctx.fillRect(100, iy - 20, 36, 26)
+    ctx.fillStyle = '#08101a'
+    ctx.font = 'bold 15px sans-serif'
+    ctx.fillText(item.tag, 108, iy - 2)
+
+    // Room title
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 18px sans-serif'
+    ctx.fillText(item.name, 150, iy - 2)
+
+    // Location badge
+    ctx.fillStyle = '#d4af37'
+    ctx.font = '14px sans-serif'
+    ctx.fillText(`[ ${item.loc} ]`, 640, iy - 2)
+
+    // Description
+    ctx.fillStyle = '#9ea8b5'
+    ctx.font = '14px sans-serif'
+    ctx.fillText(item.desc, 150, iy + 22)
+  })
+
+  // 6. Bottom Instruction Callout
+  ctx.fillStyle = 'rgba(212, 175, 55, 0.12)'
+  ctx.fillRect(100, 1180, 824, 60)
+  ctx.strokeStyle = '#d4af37'
   ctx.lineWidth = 1.5
-  ctx.strokeRect(80, 868, 640, 74)
+  ctx.strokeRect(100, 1180, 824, 60)
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#E9E1D3'
+  ctx.fillStyle = '#ffffff'
   ctx.font = 'bold 18px sans-serif'
-  ctx.fillText('Klik pintu ruangan di dinding kiri atau kanan untuk masuk', 400, 912)
+  ctx.fillText('✦ Dekati pintu ruangan galeri dan klik pintu untuk menjelajahi pameran ✦', 512, 1218)
 
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace

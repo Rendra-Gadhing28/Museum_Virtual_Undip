@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { HALL, MEZZANINE_HEIGHT, MEZZANINE_Z_BRIDGE, MEZZANINE_Z_BACK } from './layout'
 import { assetCache } from './cache'
+import { createPhysicalRefractiveGlassMaterial } from './GlassRefraction'
 
 /**
  * AtriumGrandStaircase — Tangga Imperial Melengkung (S-Curve Flush Landing) & Mezzanine Lantai 2
@@ -37,14 +38,13 @@ export function AtriumGrandStaircase() {
         roughness: 0.22,
         metalness: 0.9,
       })),
-      temperedGlass: assetCache.getMaterial('atr-mall-tempered-glass-opt', () => new THREE.MeshStandardMaterial({
-        color: '#cfe9f2',
-        roughness: 0.05,
-        metalness: 0.15,
-        transparent: true,
-        opacity: 0.28,
-        depthWrite: false,
-      })),
+      temperedGlass: createPhysicalRefractiveGlassMaterial('stair-glass', {
+        transmission: 0.95,
+        roughness: 0.04,
+        ior: 1.52,
+        thickness: 0.35,
+        tint: '#e8f4fa',
+      }),
       underSoffit: assetCache.getMaterial('atr-under-soffit', () => new THREE.MeshStandardMaterial({
         color: '#dfd7c8',
         roughness: 0.45,

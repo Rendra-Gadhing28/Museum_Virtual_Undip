@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
+import type { ThreeEvent } from '@react-three/fiber'
 import type { Founder } from './data/exhibits'
 import { UNDIP_FOUNDERS_5, UNDIP_LEADERSHIP_13 } from './data/exhibits'
 import {
@@ -18,7 +19,7 @@ export interface FounderCardProps {
   isSelected: boolean
   isHovered: boolean
   isMobile?: boolean
-  onSelect: (founder: Founder) => void
+  onSelect: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }
 
@@ -69,7 +70,7 @@ export function FounderCard({
       navyMat: assetCache.getGeometry(`${prefix}-navy-mat`, () => new THREE.BoxGeometry(frameWidth - 0.12, frameHeight - 0.12, 0.03)),
       passePartout: assetCache.getGeometry(`${prefix}-passe-partout`, () => new THREE.BoxGeometry(frameWidth - 0.2, frameHeight - 0.2, 0.012)),
       canvas: assetCache.getGeometry(`${prefix}-canvas`, () => new THREE.PlaneGeometry(frameWidth - 0.26, frameHeight - 0.26)),
-      plaqueBox: assetCache.getGeometry(`${prefix}-plaque-box`, () => new THREE.BoxGeometry(frameWidth * 0.85, 0.12, 0.015)),
+      plaqueBox: assetCache.getGeometry(`${prefix}-plaque-box-v3`, () => new THREE.BoxGeometry(frameWidth * 0.95, 0.22, 0.02)),
       sconceBase: assetCache.getGeometry('fc-sconce-base', () => new THREE.BoxGeometry(0.1, 0.06, 0.02)),
       sconceArm: assetCache.getGeometry('fc-sconce-arm', () => new THREE.CylinderGeometry(0.008, 0.008, 0.22, 12)),
       sconceBody: assetCache.getGeometry(`${prefix}-sconce-body`, () => new THREE.CylinderGeometry(0.038, 0.038, frameWidth * 0.58, 16)),
@@ -94,7 +95,7 @@ export function FounderCard({
       }}
       onClick={(e) => {
         e.stopPropagation()
-        onSelect(founder)
+        onSelect(founder, e)
       }}
     >
       {/* 1. Dark Walnut Backing Board (Desktop only) */}
@@ -150,8 +151,8 @@ export function FounderCard({
         <meshStandardMaterial map={texture} roughness={0.6} />
       </mesh>
 
-      {/* 6. Gold Plaque Label Beneath */}
-      <group position={[0, -frameHeight / 2 - 0.08, 0.02]}>
+      {/* 6. Gold Plaque Label Beneath (Tampilan Lebih Besar & Tulisan Jelas) */}
+      <group position={[0, -frameHeight / 2 - 0.14, 0.03]}>
         <mesh geometry={geos.plaqueBox}>
           <meshStandardMaterial
             map={plaqueTexture}
@@ -228,7 +229,7 @@ interface FoundersWingProps {
   selectedFounderId: string | null
   hoveredId: string | null
   isMobile?: boolean
-  onSelectFounder: (founder: Founder) => void
+  onSelectFounder: (founder: Founder, event?: ThreeEvent<MouseEvent>) => void
   onHover: (id: string | null) => void
 }
 

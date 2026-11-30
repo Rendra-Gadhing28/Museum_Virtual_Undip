@@ -401,24 +401,20 @@ export function createFounderPortraitCanvas(founder: Founder, index: number): HT
   ctx.fillRect(0, 0, 600, 750)
 
   // Bottom Nameplate integrated on the canvas
-  ctx.fillStyle = 'rgba(11, 29, 58, 0.92)'
+  ctx.fillStyle = 'rgba(11, 29, 58, 0.94)'
   ctx.fillRect(30, 610, 540, 105)
   ctx.strokeStyle = '#d4af37'
-  ctx.lineWidth = 2
+  ctx.lineWidth = 2.5
   ctx.strokeRect(34, 614, 532, 97)
 
   ctx.textAlign = 'center'
-  ctx.fillStyle = '#f8f4eb'
-  fitFont(ctx, founder.name, 'Georgia, serif', 'bold', 'normal', 500, 28, 18)
-  ctx.fillText(founder.name, 300, 650)
+  ctx.fillStyle = '#ffffff'
+  fitFont(ctx, founder.name, 'Georgia, serif', 'bold', 'normal', 510, 32, 20)
+  ctx.fillText(founder.name, 300, 654)
 
-  ctx.fillStyle = '#d4af37'
-  fitFont(ctx, founder.title, 'Georgia, serif', 'normal', 'italic', 500, 17, 12)
-  ctx.fillText(founder.title, 300, 678)
-
-  ctx.fillStyle = '#baa788'
-  ctx.font = '13px sans-serif'
-  ctx.fillText(founder.years, 300, 700)
+  ctx.fillStyle = '#f5d372'
+  fitFont(ctx, founder.title, 'Georgia, serif', 'normal', 'italic', 510, 20, 13)
+  ctx.fillText(founder.title, 300, 688)
 
   return canvas
 }
@@ -430,28 +426,55 @@ export function createFounderPortraitTexture(founder: Founder, index: number): T
 }
 
 export function createFounderPlaqueTexture(founder: Founder, isMainFounder = false): THREE.CanvasTexture {
-  return assetCache.getTexture(`founder-plaque-${founder.id}-${isMainFounder}`, () => {
-    const [canvas, ctx] = makeCanvas(512, 96)
-    ctx.fillStyle = isMainFounder ? '#1b1207' : '#0c1726'
-    ctx.fillRect(0, 0, 512, 96)
+  return assetCache.getTexture(`founder-plaque-v3-${founder.id}-${isMainFounder}`, () => {
+    const [canvas, ctx] = makeCanvas(1024, 220)
+    // Deep rich dark obsidian lacquer background
+    ctx.fillStyle = isMainFounder ? '#160d06' : '#0b1626'
+    ctx.fillRect(0, 0, 1024, 220)
 
+    // Brushed gold brass outer border
     ctx.strokeStyle = isMainFounder ? '#d4af37' : '#caa152'
-    ctx.lineWidth = 4
-    ctx.strokeRect(4, 4, 504, 88)
+    ctx.lineWidth = 6
+    ctx.strokeRect(6, 6, 1012, 208)
 
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.45)'
-    ctx.lineWidth = 1.5
-    ctx.strokeRect(10, 10, 492, 76)
+    // Inner filigree fine border
+    ctx.strokeStyle = 'rgba(245, 218, 119, 0.6)'
+    ctx.lineWidth = 2
+    ctx.strokeRect(16, 16, 992, 188)
+
+    // Corner decorative brass accents
+    const corners = [
+      [26, 26],
+      [998, 26],
+      [26, 194],
+      [998, 194],
+    ]
+    ctx.fillStyle = '#f5d372'
+    for (const [cx, cy] of corners) {
+      ctx.beginPath()
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2)
+      ctx.fill()
+    }
 
     ctx.textAlign = 'center'
-    ctx.fillStyle = '#f8f4eb'
-    fitFont(ctx, founder.name, 'Georgia, serif', 'bold', 'normal', 470, 26, 15)
-    ctx.fillText(founder.name, 256, 42)
+    const hasTitle = Boolean(founder.title)
 
-    ctx.fillStyle = isMainFounder ? '#d4af37' : '#caa152'
-    const sub = founder.years ? `${founder.years}` : founder.title
-    fitFont(ctx, sub, 'sans-serif', 'normal', 'normal', 470, 18, 12)
-    ctx.fillText(sub, 256, 72)
+    if (hasTitle) {
+      // 1. Full Name: Large, bold, majestic serif (WHITE / IVORY)
+      ctx.fillStyle = '#ffffff'
+      fitFont(ctx, founder.name, 'Georgia, "Times New Roman", serif', 'bold', 'normal', 950, 52, 34)
+      ctx.fillText(founder.name, 512, 92)
+
+      // 2. Official Title / Role: Prominent luminous gold
+      ctx.fillStyle = isMainFounder ? '#f5d372' : '#e6c368'
+      fitFont(ctx, founder.title, 'sans-serif', 'bold', 'normal', 950, 32, 22)
+      ctx.fillText(founder.title, 512, 162)
+    } else {
+      // Single Name centered vertically in huge bold serif
+      ctx.fillStyle = '#ffffff'
+      fitFont(ctx, founder.name, 'Georgia, "Times New Roman", serif', 'bold', 'normal', 950, 58, 38)
+      ctx.fillText(founder.name, 512, 120)
+    }
 
     return toTexture(canvas)
   })
@@ -512,7 +535,24 @@ export function createHistoryPanelCanvas(exhibit: HistoryExhibit): HTMLCanvasEle
   ctx.strokeRect(60, 190, 680, 420)
 
   // Visual content inside document box based on category
-  if (exhibit.category === 'decree' || exhibit.category === 'archive') {
+  if (!exhibit.fullContent) {
+    // Blank Archival Frame - Content emptied (only authentic Undip documents are shown)
+    ctx.fillStyle = '#f7f4ed'
+    ctx.fillRect(60, 190, 680, 420)
+    ctx.strokeStyle = '#d8cbba'
+    ctx.lineWidth = 1.5
+    ctx.setLineDash([6, 6])
+    ctx.strokeRect(80, 210, 640, 380)
+    ctx.setLineDash([])
+
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#8c7d6b'
+    ctx.font = 'bold 20px Georgia, serif'
+    ctx.fillText('[ MATERI DIKOSONGKAN ]', 400, 380)
+    ctx.font = 'italic 15px sans-serif'
+    ctx.fillStyle = '#a89d8f'
+    ctx.fillText('(Menunggu Dokumen Pendukung Resmi Undip)', 400, 415)
+  } else if (exhibit.category === 'decree' || exhibit.category === 'archive') {
     // Official Government / Notary Document Layout
     ctx.fillStyle = '#222'
     ctx.font = 'bold 22px "Times New Roman", serif'

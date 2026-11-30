@@ -166,6 +166,30 @@ export function PortalDoor({
   const headerBg = variant === 'exit' ? '#392D25' : '#23364F'
   const trimColor = isHovered ? '#C6A870' : '#B2935D'
 
+  const doorMats = useMemo(() => {
+    return {
+      frameWood: assetCache.getPBRMaterial('portal-frame-wood-dark', 'wood-dark', {
+        color: '#ffffff', // Asli kayu gelap elegan Wood027
+        repeat: [1, 2],
+        roughness: 0.42,
+        metalness: 0.06,
+        normalScale: 0.5,
+      }),
+      doorLeafWood: assetCache.getPBRMaterial('portal-leaf-wood-light', 'wood-light', {
+        color: '#ffffff', // Asli kayu cerah Wood095
+        repeat: [1, 2],
+        roughness: 0.4,
+        metalness: 0.05,
+        normalScale: 0.5,
+      }),
+      panelNavy: assetCache.getPBRMaterial('portal-navy-insert', 'fabric-velvet', {
+        color: '#2563eb', // Royal navy velvet insert
+        repeat: [1, 2],
+        roughness: 0.85,
+      }),
+    }
+  }, [])
+
   const signTextureFront = useMemo(
     () => createDirectionalSignTexture(doorNumber, title, 'left'),
     [doorNumber, title],
@@ -215,16 +239,16 @@ export function PortalDoor({
         onSelect()
       }}
     >
-      {/* Kusen Utama Pintu (Dark Walnut #392D25) */}
+      {/* Kusen Utama Pintu (PBR Walnut Wood) */}
       <mesh position={[0, 2.05, 0.04]} castShadow receiveShadow>
         <boxGeometry args={[3.1, 4.1, 0.14]} />
-        <meshStandardMaterial color="#392D25" roughness={0.48} metalness={0.12} />
+        <primitive object={doorMats.frameWood} attach="material" />
       </mesh>
 
       {/* Palang Penunjuk Arah Horizontal Menonjol di Pojok Kanan Atas Kusen Pintu (2 Sisi) */}
       <group position={[1.55, 3.86, 0.08 + 1.44 / 2]} rotation={[0, -Math.PI / 2, 0]}>
         <mesh geometry={signBodyGeo} position={[0, 0, -0.02]} castShadow>
-          <meshStandardMaterial color="#392D25" roughness={0.5} metalness={0.1} />
+          <primitive object={doorMats.frameWood} attach="material" />
         </mesh>
         {/* Sisi A */}
         <mesh position={[0, 0, 0.022]}>
@@ -322,10 +346,10 @@ export function PortalDoor({
       {/* Dua Daun Pintu Simetris */}
       {[-0.72, 0.72].map((dx, di) => (
         <group key={di} position={[dx, 1.98, 0.08]}>
-          {/* Badan Daun Pintu (Dark Walnut #392D25) */}
+          {/* Badan Daun Pintu (PBR Walnut Wood) */}
           <mesh castShadow receiveShadow>
             <boxGeometry args={[1.38, 3.82, 0.08]} />
-            <meshStandardMaterial color="#392D25" roughness={0.5} metalness={0.1} />
+            <primitive object={doorMats.doorLeafWood} attach="material" />
           </mesh>
 
           {/* Lis Antique Gold Sekeliling Daun Pintu */}
@@ -340,16 +364,16 @@ export function PortalDoor({
             />
           </mesh>
 
-          {/* Panel Atas Muted Navy (#23364F) */}
+          {/* Panel Atas Muted Navy PBR Velvet */}
           <mesh position={[0, 0.65, 0.048]}>
             <boxGeometry args={[1.08, 1.85, 0.015]} />
-            <meshStandardMaterial color="#23364F" roughness={0.44} metalness={0.16} />
+            <primitive object={doorMats.panelNavy} attach="material" />
           </mesh>
 
-          {/* Panel Bawah Muted Navy (#23364F) */}
+          {/* Panel Bawah Muted Navy PBR Velvet */}
           <mesh position={[0, -0.88, 0.048]}>
             <boxGeometry args={[1.08, 1.3, 0.015]} />
-            <meshStandardMaterial color="#23364F" roughness={0.44} metalness={0.16} />
+            <primitive object={doorMats.panelNavy} attach="material" />
           </mesh>
 
           {/* Gagang Pintu Antique Gold (#B2935D) */}

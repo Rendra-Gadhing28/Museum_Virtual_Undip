@@ -1,6 +1,12 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas } from '@react-three/fiber'
+import * as THREE from 'three'
+import { Canvas, type ThreeEvent } from '@react-three/fiber'
 import { PerspectiveCamera } from '@react-three/drei'
+import {
+  computeFrameCameraFocus,
+  resolveFrameObject,
+  type FrameCameraFocusTarget,
+} from '../shared/frameCameraFocus'
 import type { SelectedExhibit, SectionType } from './types'
 import type { Founder, HistoryExhibit } from './data/exhibits'
 import { UNDIP_LEADERSHIP_13, HISTORY_EXHIBITS } from './data/exhibits'
@@ -12,7 +18,12 @@ import {
 } from './layout'
 import { GalleryEnvironment } from './GalleryEnvironment'
 import { GalleryLighting } from './GalleryLighting'
+import { MuseumHDRIEnvironment } from './MuseumHDRIEnvironment'
+import { GodRaysShader } from './GodRaysShader'
+import { VolumetricFogShader } from './VolumetricFogShader'
+import { SSAOShader } from './SSAOShader'
 import { CeremonialPodium } from './CeremonialPodium'
+import { DiponegoroStatue } from './DiponegoroStatue'
 import { ThirdPersonControls } from './ThirdPersonControls'
 import { DesktopHints } from './DesktopHints'
 import { MobileControls } from './MobileControls'
@@ -30,7 +41,6 @@ import {
   CaptionUI,
   CHAPTERS,
   CinematicIntro,
-  GoldenDustParticles,
   INTRO_STORAGE_KEY,
   type CinematicStateUpdate,
   type IntroPhase,
@@ -41,6 +51,26 @@ import './gallery.css'
 const markIntroSeen = () => {
   try {
     window.localStorage.setItem(INTRO_STORAGE_KEY, 'true')
+  } catch {
+    // Ignore storage restriction errors
+  }
+}
+
+const SESSION_PRELOADER_KEY = 'undip_session_preloader_completed'
+
+const hasSeenPreloaderInSession = (): boolean => {
+  try {
+    return typeof window !== 'undefined' && window.sessionStorage.getItem(SESSION_PRELOADER_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+const markPreloaderSeenInSession = () => {
+  try {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(SESSION_PRELOADER_KEY, 'true')
+    }
   } catch {
     // Ignore storage restriction errors
   }
@@ -109,14 +139,18 @@ export function Zone1({
 }: Zone1Props = {}) {
   const isMobile = useIsMobile()
   const [selectedExhibit, setSelectedExhibit] = useState<SelectedExhibit | null>(null)
+  const [focusTarget, setFocusTarget] = useState<FrameCameraFocusTarget | null>(null)
+  const pendingExhibitRef = useRef<SelectedExhibit | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [activeRoomId, setActiveRoomId] = useState<Zone1RoomId | null>(null)
   const [spawnPosition, setSpawnPosition] = useState<[number, number, number]>(START_POSITION)
   const [resetSignal, setResetSignal] = useState(0)
   const [targetPosition, setTargetPosition] = useState<[number, number, number] | null>(null)
   const [isNearDirectory, setIsNearDirectory] = useState(false)
-  const [hasVisitedInitial, setHasVisitedInitial] = useState(false)
-  const [introPhase, setIntroPhase] = useState<IntroPhase>('title')
+  const [hasVisitedInitial, setHasVisitedInitial] = useState(() => hasSeenPreloaderInSession())
+  const [introPhase, setIntroPhase] = useState<IntroPhase>(() =>
+    hasSeenPreloaderInSession() ? 'done' : 'title',
+  )
   const [narrativeSlideIndex, setNarrativeSlideIndex] = useState(0)
   const [isIntroFading, setIsIntroFading] = useState(false)
   const [isCanvasReady, setIsCanvasReady] = useState(false)
@@ -151,8 +185,8 @@ export function Zone1({
   }, [hoveredId])
 
   useEffect(() => {
-    panelOpenRef.current = selectedExhibit !== null
-  }, [selectedExhibit])
+    panelOpenRef.current = selectedExhibit !== null || focusTarget !== null
+  }, [selectedExhibit, focusTarget])
 
   useEffect(() => {
     return () => {
@@ -160,19 +194,50 @@ export function Zone1({
     }
   }, [])
 
-  const handleSelectFounder = useCallback((founder: Founder) => {
-    if (draggedRef.current) return
-    museumAudio.unlock()
-    museumAudio.playModalOpen()
-    setSelectedExhibit({ type: 'founder', data: founder })
+  const currentBoundsRef = useRef(BOUNDS)
+
+  const openExhibitWithCameraFocus = useCallback(
+    (exhibit: SelectedExhibit, source?: ThreeEvent<MouseEvent> | THREE.Object3D | null) => {
+      if (draggedRef.current) return
+      museumAudio.unlock()
+
+      const targetObj = resolveFrameObject(source)
+      if (targetObj) {
+        const focus = computeFrameCameraFocus(targetObj, currentBoundsRef.current)
+        pendingExhibitRef.current = exhibit
+        setSelectedExhibit(null)
+        setFocusTarget(focus)
+      } else {
+        museumAudio.playModalOpen()
+        pendingExhibitRef.current = null
+        setFocusTarget(null)
+        setSelectedExhibit(exhibit)
+      }
+    },
+    [],
+  )
+
+  const handleFocusArrived = useCallback(() => {
+    if (pendingExhibitRef.current) {
+      museumAudio.playModalOpen()
+      setSelectedExhibit(pendingExhibitRef.current)
+      pendingExhibitRef.current = null
+    }
   }, [])
 
-  const handleSelectHistory = useCallback((exhibit: HistoryExhibit) => {
-    if (draggedRef.current) return
-    museumAudio.unlock()
-    museumAudio.playModalOpen()
-    setSelectedExhibit({ type: 'history', data: exhibit })
-  }, [])
+  const handleSelectFounder = useCallback(
+    (founder: Founder, event?: ThreeEvent<MouseEvent>) => {
+      openExhibitWithCameraFocus({ type: 'founder', data: founder }, event)
+    },
+    [openExhibitWithCameraFocus],
+  )
+
+  const handleSelectHistory = useCallback(
+    (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => {
+      openExhibitWithCameraFocus({ type: 'history', data: exhibit }, event)
+    },
+    [openExhibitWithCameraFocus],
+  )
 
   const handleSelectPodium = useCallback(() => {
     if (draggedRef.current) return
@@ -231,7 +296,6 @@ export function Zone1({
       },
     })
   }, [])
-  void handleSelectStatue
 
   const handleHover = useCallback((id: string | null) => {
     if (id && id !== hoveredRef.current) {
@@ -242,14 +306,20 @@ export function Zone1({
   const handleReset = useCallback(() => {
     setResetSignal((signal) => signal + 1)
     setTargetPosition(null)
+    pendingExhibitRef.current = null
+    setFocusTarget(null)
+    setSelectedExhibit(null)
   }, [])
   const handleClose = useCallback(() => {
     museumAudio.playModalClose()
+    pendingExhibitRef.current = null
     setSelectedExhibit(null)
+    setFocusTarget(null)
   }, [])
 
   const finishIntro = useCallback(() => {
     markIntroSeen()
+    markPreloaderSeenInSession()
     setIsIntroFading(true)
     setTimeout(() => {
       setIntroPhase('done')
@@ -258,6 +328,7 @@ export function Zone1({
   }, [])
 
   const handleAdvancePhase = useCallback(() => {
+    markPreloaderSeenInSession()
     if (introPhase === 'title') {
       setNarrativeSlideIndex(0)
       setIntroPhase('statement')
@@ -283,6 +354,7 @@ export function Zone1({
       },
       progressPercent: 0,
     })
+    setHasVisitedInitial(true)
     setIntroPhase('title')
   }, [])
 
@@ -301,6 +373,10 @@ export function Zone1({
     return computeSubRoomDimensions(founders.length + histories.length, activePortal.id)
   }, [activePortal])
 
+  useEffect(() => {
+    currentBoundsRef.current = activeRoomDims?.bounds ?? BOUNDS
+  }, [activeRoomDims])
+
   const handleEnterRoom = useCallback((roomId: Zone1RoomId) => {
     if (draggedRef.current) return
     const portal = ZONE1_PORTAL_DOORS.find((p) => p.id === roomId)
@@ -309,6 +385,8 @@ export function Zone1({
     museumAudio.playDoorTransition()
     const { founders, histories } = getRoomExhibits(portal)
     const dims = computeSubRoomDimensions(founders.length + histories.length, portal.id)
+    pendingExhibitRef.current = null
+    setFocusTarget(null)
     setSelectedExhibit(null)
     setHoveredId(null)
     setActiveRoomId(roomId)
@@ -320,6 +398,8 @@ export function Zone1({
     if (draggedRef.current) return
     museumAudio.playDoorTransition()
     const lastPortal = ZONE1_PORTAL_DOORS.find((p) => p.id === activeRoomId)
+    pendingExhibitRef.current = null
+    setFocusTarget(null)
     setSelectedExhibit(null)
     setHoveredId(null)
     setActiveRoomId(null)
@@ -378,13 +458,14 @@ export function Zone1({
 
 
       <Canvas
+        shadows
         dpr={[1, isMobile ? 1.0 : 1.25]}
         gl={{
           antialias: !isMobile,
           powerPreference: 'high-performance',
           stencil: false,
         }}
-        onPointerMissed={() => setSelectedExhibit(null)}
+        onPointerMissed={handleClose}
       >
         <ZoneGraphicsController zone="zone1" />
         <color attach="background" args={['#0e1724']} />
@@ -413,7 +494,18 @@ export function Zone1({
             />
           ) : (
             <group>
-              <GoldenDustParticles active={isIntroActive} />
+              {/* HDRI Lingkungan Nyata (sculpture_exhibition_2k.exr) dari Poly Haven */}
+              <MuseumHDRIEnvironment intensity={0.72} rotationY={-Math.PI / 3} />
+
+              {/* Berkas Cahaya Matahari Menembus Jendela Atrium (God Rays Shader R3F) */}
+              <GodRaysShader intensity={1.15} isMobile={isMobile} />
+
+              {/* Atmosfer & Kabut Volumetrik Galeri Museum (Volumetric Fog Shader R3F) */}
+              <VolumetricFogShader density={0.85} isMobile={isMobile} />
+
+              {/* Penguat Bayangan Sudut & Pertemuan Dinding-Lantai (SSAO / Contact AO Shader) */}
+              <SSAOShader enableScreenSpace={!isMobile} isMobile={isMobile} />
+
               <GalleryLighting castShadows={!isMobile} isMobile={isMobile} />
               <GalleryEnvironment
                 isNearDirectory={isNearDirectory}
@@ -432,6 +524,17 @@ export function Zone1({
                 isMobile={isMobile}
                 onSelect={() => {}}
                 onSelectPrasasti={() => {}}
+                onHover={handleHover}
+              />
+
+              {/* Patung Monumental Pangeran Diponegoro di Tengah Antara Kedua Tangga Kembar */}
+              <DiponegoroStatue
+                position={[0, 0, -8.0]}
+                rotationY={0}
+                scale={1.15}
+                isSelected={selectedExhibit?.type === 'monument'}
+                isHovered={hoveredId === 'statue'}
+                onSelect={handleSelectStatue}
                 onHover={handleHover}
               />
 
@@ -459,6 +562,9 @@ export function Zone1({
             draggedRef={draggedRef}
             onProximityChange={setIsNearDirectory}
             disabled={isIntroActive}
+            isSubRoom={Boolean(activeRoomId)}
+            focusTarget={focusTarget}
+            onFocusArrived={handleFocusArrived}
           />
         </Suspense>
       </Canvas>
@@ -470,6 +576,7 @@ export function Zone1({
           isReady={isCanvasReady}
           onLoaded={() => {
             setHasVisitedInitial(true)
+            markPreloaderSeenInSession()
             // Tetap di introPhase === 'title' agar masuk ke Canvas Judul Museum Virtual Undip!
           }}
         />
