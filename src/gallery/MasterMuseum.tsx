@@ -1,6 +1,15 @@
-import { useState, lazy, Suspense } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import { ZoneTransitionLoader, type ZoneDisplayInfo } from './shared/ZoneTransitionLoader'
 import { useZoneTransition } from './shared/useZoneTransition'
+import { CharacterSelectScreen } from './shared/CharacterSelectScreen'
+import { AccessibilityTTSBar } from './shared/AccessibilityTTSBar'
+import type { AvatarGender } from './shared/RobloxAvatar'
+import {
+  SESSION_IDLE_TIMEOUT_MS,
+  clearPreloaderSession,
+  hasValidPreloaderSession,
+  touchPreloaderSession,
+} from './shared/sessionTimeout'
 import './Zone1/gallery.css'
 
 // Dynamic code-splitting for each 3D zone (Zona 1, Zona 2, Zona 3)
@@ -19,7 +28,49 @@ export const ZONES_DATA: ZoneDisplayInfo[] = [
  * Menggunakan sistem transisi loading antar-zona yang mulus & elegan.
  */
 export function MasterMuseum() {
+  const [selectedAvatar, setSelectedAvatar] = useState<AvatarGender | null>(null)
   const [isIntroActive, setIsIntroActive] = useState(false)
+  const lastTouchWriteRef = useRef(0)
+
+  // Jika tidak ada aktivitas selama 30 menit, reset sesi dan kembalikan ke layar awal
+  useEffect(() => {
+    if (selectedAvatar === null) return
+
+    let idleTimer = window.setTimeout(() => {
+      clearPreloaderSession()
+      setSelectedAvatar(null)
+    }, SESSION_IDLE_TIMEOUT_MS)
+
+    const resetIdleTimer = () => {
+      window.clearTimeout(idleTimer)
+      const now = Date.now()
+      if (now - lastTouchWriteRef.current > 10_000) {
+        lastTouchWriteRef.current = now
+        touchPreloaderSession()
+      }
+      idleTimer = window.setTimeout(() => {
+        clearPreloaderSession()
+        setSelectedAvatar(null)
+      }, SESSION_IDLE_TIMEOUT_MS)
+    }
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && !hasValidPreloaderSession()) {
+        clearPreloaderSession()
+        setSelectedAvatar(null)
+      }
+    }
+
+    const events: (keyof WindowEventMap)[] = ['pointerdown', 'keydown', 'touchstart', 'wheel']
+    events.forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }))
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
+    return () => {
+      window.clearTimeout(idleTimer)
+      events.forEach((evt) => window.removeEventListener(evt, resetIdleTimer))
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+    }
+  }, [selectedAvatar])
 
   const {
     currentZone,
@@ -35,8 +86,19 @@ export function MasterMuseum() {
     revealDurationMs: 450,
   })
 
+  if (selectedAvatar === null) {
+    return (
+      <>
+        <CharacterSelectScreen onSelect={setSelectedAvatar} />
+        <AccessibilityTTSBar />
+      </>
+    )
+  }
+
   return (
     <div className="gr-master-museum-root">
+      {/* Kontrol Aksesibilitas Suara (TTS) Global untuk Disabilitas */}
+      <AccessibilityTTSBar />
       {/* Loading Overlay Transisi Antar-Zona Elegan */}
       <ZoneTransitionLoader phase={phase} targetZone={targetZone} />
 
@@ -115,10 +177,16 @@ export function MasterMuseum() {
       <main className="gr-zone-viewport">
         <Suspense fallback={<ZoneTransitionLoader phase="active" targetZone={targetZone} />}>
           {currentZone === 'zone1' && (
-            <Zone1 onSwitchZone={transitionToZone} onIntroStateChange={setIsIntroActive} />
+            <Zone1
+              onSwitchZone={transitionToZone}
+              onIntroStateChange={setIsIntroActive}
+              selectedAvatar={selectedAvatar}
+            />
           )}
           {currentZone === 'zone2' && <Zone2 onSwitchZone={transitionToZone} />}
-          {currentZone === 'zone3' && <Zone3 onSwitchZone={transitionToZone} />}
+          {currentZone === 'zone3' && (
+            <Zone3 onSwitchZone={transitionToZone} selectedAvatar={selectedAvatar} />
+          )}
         </Suspense>
       </main>
     </div>

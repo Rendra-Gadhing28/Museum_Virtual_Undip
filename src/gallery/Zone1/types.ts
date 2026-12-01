@@ -82,6 +82,7 @@ export interface ThirdPersonControlsProps {
   isSubRoom?: boolean
   focusTarget?: FrameCameraFocusTarget | null
   onFocusArrived?: () => void
+  avatarId?: 'male' | 'female'
 }
 
 export type FirstPersonControlsProps = ThirdPersonControlsProps

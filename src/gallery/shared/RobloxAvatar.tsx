@@ -5,29 +5,36 @@ import { useGLTF } from '@react-three/drei'
 import { SkeletonUtils } from 'three-stdlib'
 
 export type AvatarAnimState = 'idle' | 'walk' | 'run'
+export type AvatarGender = 'male' | 'female'
+
+export const AVATAR_MODEL_PATHS: Record<AvatarGender, string> = {
+  male: '/assets/avatar_museum_batik_Laki_Laki.glb',
+  female: '/assets/avatar_museum_batik_perempuan.glb',
+}
 
 interface RobloxAvatarProps {
   positionRef: React.MutableRefObject<[number, number, number]>
   rotationYRef: React.MutableRefObject<number>
   animStateRef: React.MutableRefObject<AvatarAnimState>
+  avatarId?: AvatarGender
   visible?: boolean
 }
 
-const AVATAR_MODEL_PATH = '/assets/avatar_museum_batik.glb'
 const FADE_DURATION = 0.16
 
 /**
- * Karakter Avatar 3D bergaya Roblox (Batik & Peci)
- * Memuat model .glb dengan animasi Idle, Walk, dan Run.
+ * Karakter Avatar 3D bergaya Roblox (Batik Laki-laki / Perempuan)
+ * Memuat model .glb terkompresi Draco dengan animasi Idle, Walk, dan Run.
  */
 export function RobloxAvatar({
   positionRef,
   rotationYRef,
   animStateRef,
+  avatarId = 'male',
   visible = true,
 }: RobloxAvatarProps) {
   const groupRef = useRef<THREE.Group>(null)
-  const gltf = useGLTF(AVATAR_MODEL_PATH, '/draco/')
+  const gltf = useGLTF(AVATAR_MODEL_PATHS[avatarId], '/draco/')
 
   const clonedScene = useMemo(() => {
     const clone = SkeletonUtils.clone(gltf.scene)
@@ -117,4 +124,5 @@ export function RobloxAvatar({
   )
 }
 
-useGLTF.preload(AVATAR_MODEL_PATH, '/draco/')
+useGLTF.preload(AVATAR_MODEL_PATHS.male, '/draco/')
+useGLTF.preload(AVATAR_MODEL_PATHS.female, '/draco/')

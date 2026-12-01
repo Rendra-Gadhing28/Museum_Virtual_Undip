@@ -35,6 +35,7 @@ interface Zone3ControlsProps {
   isTouring: boolean
   tourStationIndex: number | null
   onTourStationArrived?: () => void
+  avatarId?: 'male' | 'female'
 }
 
 const FORWARD_KEYS = new Set(['KeyW', 'ArrowUp'])
@@ -71,6 +72,7 @@ export function Zone3Controls({
   isTouring,
   tourStationIndex,
   onTourStationArrived,
+  avatarId = 'male',
 }: Zone3ControlsProps) {
   const { camera, gl } = useThree()
   const keys = useRef(new Set<string>())
@@ -342,6 +344,7 @@ export function Zone3Controls({
       positionRef={pos}
       rotationYRef={charYaw}
       animStateRef={animState}
+      avatarId={avatarId}
       visible={!isTouring}
     />
   )

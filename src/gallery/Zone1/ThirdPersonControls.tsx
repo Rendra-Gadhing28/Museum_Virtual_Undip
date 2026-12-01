@@ -118,6 +118,7 @@ export function ThirdPersonControls({
   isSubRoom = false,
   focusTarget = null,
   onFocusArrived,
+  avatarId = 'male',
 }: ThirdPersonControlsProps) {
   const { camera, gl } = useThree()
   const keys = useRef(new Set<string>())
@@ -593,6 +594,7 @@ export function ThirdPersonControls({
       positionRef={pos}
       rotationYRef={charYaw}
       animStateRef={animState}
+      avatarId={avatarId}
       visible={!disabled}
     />
   )

@@ -1,7 +1,9 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas, type ThreeEvent } from '@react-three/fiber'
-import { PerspectiveCamera } from '@react-three/drei'
+import { PerspectiveCamera, useProgress } from '@react-three/drei'
+import { ZoneTransitionLoader, type ZoneTransitionPhase } from '../shared/ZoneTransitionLoader'
+import { hasValidPreloaderSession, touchPreloaderSession } from '../shared/sessionTimeout'
 import {
   computeFrameCameraFocus,
   resolveFrameObject,
@@ -51,26 +53,6 @@ import './gallery.css'
 const markIntroSeen = () => {
   try {
     window.localStorage.setItem(INTRO_STORAGE_KEY, 'true')
-  } catch {
-    // Ignore storage restriction errors
-  }
-}
-
-const SESSION_PRELOADER_KEY = 'undip_session_preloader_completed'
-
-const hasSeenPreloaderInSession = (): boolean => {
-  try {
-    return typeof window !== 'undefined' && window.sessionStorage.getItem(SESSION_PRELOADER_KEY) === 'true'
-  } catch {
-    return false
-  }
-}
-
-const markPreloaderSeenInSession = () => {
-  try {
-    if (typeof window !== 'undefined') {
-      window.sessionStorage.setItem(SESSION_PRELOADER_KEY, 'true')
-    }
   } catch {
     // Ignore storage restriction errors
   }
@@ -131,11 +113,13 @@ function CanvasReadyNotifier({ onReady }: { onReady: () => void }) {
 interface Zone1Props {
   onSwitchZone?: (zoneId: any) => void
   onIntroStateChange?: (isActive: boolean) => void
+  selectedAvatar?: 'male' | 'female'
 }
 
 export function Zone1({
   onSwitchZone: _onSwitchZone,
   onIntroStateChange,
+  selectedAvatar = 'male',
 }: Zone1Props = {}) {
   const isMobile = useIsMobile()
   const [selectedExhibit, setSelectedExhibit] = useState<SelectedExhibit | null>(null)
@@ -147,14 +131,38 @@ export function Zone1({
   const [resetSignal, setResetSignal] = useState(0)
   const [targetPosition, setTargetPosition] = useState<[number, number, number] | null>(null)
   const [isNearDirectory, setIsNearDirectory] = useState(false)
-  const [hasVisitedInitial, setHasVisitedInitial] = useState(() => hasSeenPreloaderInSession())
+  const [hasVisitedInitial, setHasVisitedInitial] = useState(() => hasValidPreloaderSession())
   const [introPhase, setIntroPhase] = useState<IntroPhase>(() =>
-    hasSeenPreloaderInSession() ? 'done' : 'title',
+    hasValidPreloaderSession() ? 'done' : 'title',
   )
   const [narrativeSlideIndex, setNarrativeSlideIndex] = useState(0)
   const [isIntroFading, setIsIntroFading] = useState(false)
   const [isCanvasReady, setIsCanvasReady] = useState(false)
   const handleCanvasReady = useCallback(() => setIsCanvasReady(true), [])
+  const { active: isAssetsLoading } = useProgress()
+  const [refreshLoaderPhase, setRefreshLoaderPhase] = useState<ZoneTransitionPhase>(() =>
+    hasValidPreloaderSession() ? 'active' : 'idle',
+  )
+
+  // Jika halaman di-refresh saat sesi masih berlaku (< 30 menit), tahan ZoneTransitionLoader
+  // sampai Canvas DAN seluruh aset 3D (HDRI, model GLB, tekstur) selesai dimuat
+  useEffect(() => {
+    if (refreshLoaderPhase !== 'active') return
+    if (!isCanvasReady || isAssetsLoading) return
+
+    let revealTimer = 0
+    const settleTimer = window.setTimeout(() => {
+      setRefreshLoaderPhase('revealing')
+      revealTimer = window.setTimeout(() => {
+        setRefreshLoaderPhase('idle')
+      }, 450)
+    }, 250)
+
+    return () => {
+      window.clearTimeout(settleTimer)
+      if (revealTimer) window.clearTimeout(revealTimer)
+    }
+  }, [refreshLoaderPhase, isCanvasReady, isAssetsLoading])
   const isIntroActive = introPhase !== 'done'
   const isTourPlaying = introPhase === 'tour'
 
@@ -319,7 +327,7 @@ export function Zone1({
 
   const finishIntro = useCallback(() => {
     markIntroSeen()
-    markPreloaderSeenInSession()
+    touchPreloaderSession()
     setIsIntroFading(true)
     setTimeout(() => {
       setIntroPhase('done')
@@ -328,7 +336,7 @@ export function Zone1({
   }, [])
 
   const handleAdvancePhase = useCallback(() => {
-    markPreloaderSeenInSession()
+    touchPreloaderSession()
     if (introPhase === 'title') {
       setNarrativeSlideIndex(0)
       setIntroPhase('statement')
@@ -564,20 +572,34 @@ export function Zone1({
             disabled={isIntroActive}
             isSubRoom={Boolean(activeRoomId)}
             focusTarget={focusTarget}
+            avatarId={selectedAvatar}
             onFocusArrived={handleFocusArrived}
           />
         </Suspense>
       </Canvas>
 
 
-      {/* Interactive Heritage Preloader: Hanya saat awal pertama memuat halaman */}
+      {/* Interactive Heritage Preloader: Hanya saat awal pertama memuat halaman atau sesi > 30 menit */}
       {introPhase === 'title' && !hasVisitedInitial && (
         <MuseumInteractivePreloader
           isReady={isCanvasReady}
           onLoaded={() => {
             setHasVisitedInitial(true)
-            markPreloaderSeenInSession()
+            touchPreloaderSession()
             // Tetap di introPhase === 'title' agar masuk ke Canvas Judul Museum Virtual Undip!
+          }}
+        />
+      )}
+
+      {/* Loading transisi saat refresh ketika sesi < 30 menit: tunggu sampai semua aset 3D selesai dimuat */}
+      {hasVisitedInitial && refreshLoaderPhase !== 'idle' && (
+        <ZoneTransitionLoader
+          phase={refreshLoaderPhase}
+          targetZone={{
+            id: 'zone1',
+            title: 'Zona 1',
+            subtitle: 'Sejarah & Rektorat',
+            icon: '🏛️',
           }}
         />
       )}

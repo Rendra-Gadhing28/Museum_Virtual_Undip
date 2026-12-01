@@ -12,6 +12,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ChapterConfig } from './config'
 import type { TelemetrySnapshot } from './Telemetry'
 import { museumAudio } from '../audio'
+import { ttsEngine } from '../shared/ttsEngine'
 import './cinematic.css'
 
 export type IntroPhase = 'title' | 'statement' | 'tour' | 'done'
@@ -71,6 +72,22 @@ export function CaptionUI({
       setExitingPhase(null)
     }
   }, [phase, exitingPhase])
+
+  // Auto-baca narasi saat intro sinematik berjalan jika mode TTS disabilitas aktif
+  useEffect(() => {
+    if (phase === 'statement') {
+      const slide = NARRATIVE_SLIDES[0]
+      if (slide) {
+        ttsEngine.speak(`${slide.heading}. ${slide.body}`, { audioId: 'intro-statement' })
+      }
+    } else if (phase === 'tour' && chapter?.title) {
+      ttsEngine.speak(`${chapter.title}. ${chapter.description}`, {
+        audioId: `chapter-${chapter.id}`,
+      })
+    } else if (phase === 'done') {
+      ttsEngine.stop()
+    }
+  }, [phase, chapter?.id, chapter?.title, chapter?.description])
 
   const triggerLineExitAdvance = () => {
     if (!isCanvasReady || isExitingLines || isFadingOut) return
