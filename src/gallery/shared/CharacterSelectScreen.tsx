@@ -8,6 +8,7 @@ import { AVATAR_DISPLAY_NAMES, AVATAR_MODEL_PATHS, type AvatarGender } from './R
 import { ttsEngine } from './ttsEngine'
 import { WebGLErrorBoundary } from './WebGLErrorBoundary'
 import { museumAudio } from '../audio'
+import { useGraphicsQuality } from '../graphics'
 import './characterSelect.css'
 
 interface CharacterSelectScreenProps {
@@ -237,6 +238,7 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarGender>('male')
   const [hoveredAvatar, setHoveredAvatar] = useState<AvatarGender | null>(null)
   const [isExiting, setIsExiting] = useState(false)
+  const { quality, setQuality } = useGraphicsQuality()
 
   useEffect(() => {
     ttsEngine.speak(
@@ -339,6 +341,34 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
           >
             <span className="char-select-card-label">{AVATAR_DISPLAY_NAMES.female}</span>
             <span className="char-select-card-desc">Perempuan &middot; Batik Kebaya</span>
+          </button>
+        </div>
+
+        <div className="char-select-gfx-bar" role="group" aria-label="Pilih Kualitas Grafis">
+          <span className="char-select-gfx-label">Grafis:</span>
+          <button
+            type="button"
+            className={`char-select-gfx-btn ${quality === 'high' ? 'is-active' : ''}`}
+            onClick={() => {
+              museumAudio.unlock()
+              museumAudio.playUiClick()
+              setQuality('high')
+            }}
+            aria-pressed={quality === 'high'}
+          >
+            High (Detail)
+          </button>
+          <button
+            type="button"
+            className={`char-select-gfx-btn ${quality === 'low' ? 'is-active' : ''}`}
+            onClick={() => {
+              museumAudio.unlock()
+              museumAudio.playUiClick()
+              setQuality('low')
+            }}
+            aria-pressed={quality === 'low'}
+          >
+            Low (Ringan)
           </button>
         </div>
 

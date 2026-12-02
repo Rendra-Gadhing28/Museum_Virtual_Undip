@@ -28,7 +28,7 @@ import { ThirdPersonControls } from './ThirdPersonControls'
 import { DesktopHints } from './DesktopHints'
 import { MobileControls } from './MobileControls'
 import { ExhibitInformationPanel } from './ExhibitInformationPanel'
-import { ZoneGraphicsController } from '../graphics'
+import { ZoneGraphicsController, useGraphicsQuality } from '../graphics'
 import { AudioToggleButton, museumAudio } from '../audio'
 import { Zone1SubRoom } from './Zone1SubRoom'
 import {
@@ -127,6 +127,8 @@ export function Zone1({
   onPreloaderComplete: _onPreloaderComplete,
 }: Zone1Props = {}) {
   const isMobile = useIsMobile()
+  const { isLowQuality } = useGraphicsQuality()
+  const isLightMode = isMobile || isLowQuality
   const [selectedExhibit, setSelectedExhibit] = useState<SelectedExhibit | null>(null)
   const [focusTarget, setFocusTarget] = useState<FrameCameraFocusTarget | null>(null)
   const pendingExhibitRef = useRef<SelectedExhibit | null>(null)
@@ -454,8 +456,8 @@ export function Zone1({
 
 
       <Canvas
-        shadows={!isMobile}
-        dpr={[1, isMobile ? 1.0 : 1.25]}
+        shadows={!isLightMode}
+        dpr={isLowQuality ? [1, 1] : [1, isMobile ? 1.0 : 1.25]}
         gl={{
           antialias: !isMobile,
           powerPreference: isMobile ? 'default' : 'high-performance',
@@ -482,7 +484,7 @@ export function Zone1({
               selectedFounderId={selectedFounderId}
               selectedHistoryId={selectedHistoryId}
               hoveredId={hoveredId}
-              isMobile={isMobile}
+              isMobile={isLightMode}
               onSelectFounder={handleSelectFounder}
               onSelectHistory={handleSelectHistory}
               onHover={handleHover}
@@ -492,20 +494,25 @@ export function Zone1({
         ) : (
           <Suspense fallback={null}>
             <group>
-              {/* HDRI Lingkungan Nyata (32-bit EXR) hanya di Desktop agar GPU HP tidak kehabisan VRAM / crash */}
-              {!isMobile && <MuseumHDRIEnvironment intensity={0.72} rotationY={-Math.PI / 3} />}
+              {/* HDRI Lingkungan Nyata (32-bit EXR) hanya di Desktop High agar GPU ringan / tidak crash */}
+              {!isLightMode && <MuseumHDRIEnvironment intensity={0.72} rotationY={-Math.PI / 3} />}
 
-              {/* Atmosfer & Kabut Volumetrik Galeri Museum (Volumetric Fog Shader R3F) */}
-              <VolumetricFogShader density={0.85} isMobile={isMobile} />
+              {/* Atmosfer & Kabut Volumetrik Galeri Museum (Dinonaktifkan pada mode Low) */}
+              {!isLowQuality && <VolumetricFogShader density={0.85} isMobile={isMobile} />}
 
-              {/* Penguat Bayangan Sudut & Pertemuan Dinding-Lantai (SSAO / Contact AO Shader) */}
-              <SSAOShader enableScreenSpace={!isMobile} isMobile={isMobile} />
+              {/* Penguat Bayangan Sudut & Pertemuan Dinding-Lantai (Dinonaktifkan pada mode Low) */}
+              {!isLowQuality && <SSAOShader enableScreenSpace={!isMobile} isMobile={isMobile} />}
 
-              <GalleryLighting castShadows={!isMobile} isMobile={isMobile} />
+              <GalleryLighting
+                castShadows={!isLightMode}
+                isMobile={isMobile}
+                isLowQuality={isLowQuality}
+              />
               <GalleryEnvironment
                 isNearDirectory={isNearDirectory}
                 hoveredId={hoveredId}
                 isMobile={isMobile}
+                isLowQuality={isLowQuality}
                 portals={ZONE1_PORTAL_DOORS}
                 onSelectPortal={handleEnterRoom}
                 onHover={handleHover}

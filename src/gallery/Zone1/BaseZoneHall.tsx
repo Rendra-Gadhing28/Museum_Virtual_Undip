@@ -33,6 +33,7 @@ interface BaseZoneHallProps {
   isNearDirectory?: boolean
   hoveredId?: string | null
   isMobile?: boolean
+  isLowQuality?: boolean
   portals?: Zone1PortalDoor[]
   onSelectPortal?: (roomId: Zone1RoomId) => void
   onHover?: (id: string | null) => void
@@ -50,6 +51,7 @@ export function BaseZoneHall({
   isNearDirectory = false,
   hoveredId = null,
   isMobile = false,
+  isLowQuality = false,
   portals = [],
   onSelectPortal,
   onHover,
@@ -139,7 +141,7 @@ export function BaseZoneHall({
         metalness: 0.05,
       }),
     }
-  }, [])
+  }, [isLowQuality])
 
   // Geometri terbagi (Shared Geometries) untuk menghemat VRAM dan alokasi memori CPU
   const sharedGeoms = useMemo(() => {
@@ -320,16 +322,20 @@ export function BaseZoneHall({
       {/* 13. Tangga Marmer Kembar & Mezzanine Lantai 2 (Sesuai Foto Referensi 1) */}
       <AtriumGrandStaircase />
 
-      {/* 14. 3 Chandelier Kristal Bertingkat Mewah Menggantung di Plafon */}
-      <AtriumChandeliers isMobile={isMobile} />
+      {/* 14. 3 Chandelier Kristal Bertingkat Mewah Menggantung di Plafon (Disembunyikan pada mode Low) */}
+      {!isLowQuality && <AtriumChandeliers isMobile={isMobile} />}
 
       {/* 15. Plafon PVC Coffered Drop Ceiling (Sama seperti desain sebelumnya) */}
       <CeilingRoof isMobile={isMobile} showChandeliers={false} />
 
-      {/* 16. Fasilitas & Papan Direktori Museum (Signage atas pintu dihapus karena sudah ada di PortalDoor) */}
-      <Bookshelf position={[halfW - 0.35, 0, 11.5]} rotationY={-Math.PI / 2} />
-      <Bookshelf position={[-halfW + 0.35, 0, 11.5]} rotationY={Math.PI / 2} />
-      <MuseumClock position={[-4.2, 0, HALL.zFront - 0.35]} rotationY={Math.PI} scale={2.4} />
+      {/* 16. Fasilitas & Papan Direktori Museum (Jam & Lemari disembunyikan pada mode Low) */}
+      {!isLowQuality && (
+        <>
+          <Bookshelf position={[halfW - 0.35, 0, 11.5]} rotationY={-Math.PI / 2} />
+          <Bookshelf position={[-halfW + 0.35, 0, 11.5]} rotationY={Math.PI / 2} />
+          <MuseumClock position={[-4.2, 0, HALL.zFront - 0.35]} rotationY={Math.PI} scale={2.4} />
+        </>
+      )}
       <DirectoryBoard
         position={[4.5, 0, 9.5]}
         rotationY={-Math.PI / 4}

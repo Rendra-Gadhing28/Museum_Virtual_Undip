@@ -6,6 +6,7 @@ import { museumPalette } from '../graphics'
 interface GalleryLightingProps {
   castShadows?: boolean
   isMobile?: boolean
+  isLowQuality?: boolean
 }
 
 /**
@@ -15,7 +16,11 @@ interface GalleryLightingProps {
  * - Pencahayaan Suasana Lembut (Ambient & Hemisphere) seimbang dengan HDRI
  * - Point Light Plafon Strategis untuk aksen kristal & lorong
  */
-export function GalleryLighting({ castShadows = true, isMobile = false }: GalleryLightingProps) {
+export function GalleryLighting({
+  castShadows = true,
+  isMobile = false,
+  isLowQuality = false,
+}: GalleryLightingProps) {
   const sunTargetRef = useRef<THREE.Object3D>(null)
 
   return (
@@ -28,8 +33,8 @@ export function GalleryLighting({ castShadows = true, isMobile = false }: Galler
         position={[14, 20, 10]}
         target={sunTargetRef.current || undefined}
         color="#fff4e0"
-        intensity={2.1}
-        castShadow={castShadows}
+        intensity={isLowQuality ? 1.8 : 2.1}
+        castShadow={castShadows && !isLowQuality}
         shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-near={1.0}
         shadow-camera-far={48.0}
@@ -48,12 +53,12 @@ export function GalleryLighting({ castShadows = true, isMobile = false }: Galler
         intensity={0.42}
       />
 
-      {/* 3. AMBIENT & HEMISPHERE (Diatur presisi agar bersinergi sempurna dengan HDRI) */}
-      <ambientLight color="#fff6eb" intensity={0.5} />
-      <hemisphereLight args={['#f4f8ff', museumPalette.floor, 0.55]} />
+      {/* 3. AMBIENT & HEMISPHERE (Dinaikkan pada mode Low untuk kompensasi tanpa HDRI) */}
+      <ambientLight color="#fff6eb" intensity={isLowQuality ? 0.85 : 0.5} />
+      <hemisphereLight args={['#f4f8ff', museumPalette.floor, isLowQuality ? 0.85 : 0.55]} />
 
       {/* 4. POIN AKSEN PLAFON (Pendaran lampu hangat di bawah langit-langit atrium) */}
-      {!isMobile && (
+      {!isMobile && !isLowQuality && (
         <>
           <pointLight
             position={[0, HALL.height - 1.2, 4.0]}

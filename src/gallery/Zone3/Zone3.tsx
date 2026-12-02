@@ -19,7 +19,7 @@ import {
   ZONE3_TARGETS,
 } from './layout'
 import type { ZoneId } from '../Zone2/types'
-import { ZoneGraphicsController, QUALITY } from '../graphics'
+import { ZoneGraphicsController, QUALITY, useGraphicsQuality } from '../graphics'
 import '../Zone1/gallery.css'
 import './zone3.css'
 
@@ -60,6 +60,7 @@ interface Zone3Props {
  */
 export function Zone3({ onSwitchZone, selectedAvatar = 'male' }: Zone3Props) {
   const isMobile = useIsMobile()
+  const { isLowQuality } = useGraphicsQuality()
   const [selectedItem, setSelectedItem] = useState<any | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [resetSignal, setResetSignal] = useState(0)
@@ -141,9 +142,9 @@ export function Zone3({ onSwitchZone, selectedAvatar = 'male' }: Zone3Props) {
   return (
     <div className={`gr-root gr-zone3-root${isMobile ? ' is-mobile' : ''}`}>
       <Canvas
-        dpr={[1, isMobile ? 1.0 : Math.min(QUALITY.current.pixelRatioMax, 1.5)]}
+        dpr={isLowQuality ? [1, 1] : [1, isMobile ? 1.0 : Math.min(QUALITY.current.pixelRatioMax, 1.5)]}
         gl={{
-          antialias: !isMobile,
+          antialias: !isMobile && !isLowQuality,
           powerPreference: 'high-performance',
           stencil: false,
         }}

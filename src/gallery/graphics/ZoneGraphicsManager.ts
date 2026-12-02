@@ -33,6 +33,7 @@ type MetricsListener = (metrics: GfxMetrics) => void
 class ZoneGraphicsManagerClass {
   private activeZoneId: ZoneId = 'zone1'
   private currentMode: GFXMode = 'ULTRA'
+  private qualityMode: 'high' | 'low' = 'high'
   private currentEnvTexture: THREE.WebGLRenderTarget | null = null
   private listeners: Set<MetricsListener> = new Set()
 
@@ -56,6 +57,14 @@ class ZoneGraphicsManagerClass {
 
   public getMode(): GFXMode {
     return this.currentMode
+  }
+
+  public getQualityMode(): 'high' | 'low' {
+    return this.qualityMode
+  }
+
+  public setQualityMode(mode: 'high' | 'low') {
+    this.qualityMode = mode
   }
 
   public getActiveZone(): ZoneId {
@@ -104,15 +113,22 @@ class ZoneGraphicsManagerClass {
     this.currentMode = mode
     const cfg = ZONE_GFX[zoneId]
 
+    const isLow = this.qualityMode === 'low'
+
     // 1. Konfigurasi Renderer Utama (Ringan & Tanpa Re-kompilasi Shader / PMREM / ShadowMap)
     gl.outputColorSpace = THREE.SRGBColorSpace
     gl.toneMapping = cfg.toneMapping
     gl.toneMappingExposure = 1.0
-    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
+    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLow ? 1.0 : 1.25))
 
-    // 2. Aktifkan PCFSoftShadowMap presisi tinggi dan pertahankan environment map
-    gl.shadowMap.enabled = true
-    gl.shadowMap.type = THREE.PCFSoftShadowMap
+    // 2. Aktifkan PCFSoftShadowMap saat High, matikan sepenuhnya saat Low
+    gl.shadowMap.enabled = !isLow
+    if (!isLow) {
+      gl.shadowMap.type = THREE.PCFSoftShadowMap
+    }
+    if (isLow && scene.environment) {
+      scene.environment = null
+    }
 
     // 3. Refresh Telemetry Metrik ringan (tanpa scene.traverse needsUpdate = true)
     this.metrics = {

@@ -1253,6 +1253,52 @@
   opacity: 0.75;
 }
 
+.gr-zone-gfx-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gr-zone-gfx-title {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(236, 232, 224, 0.7);
+}
+
+.gr-zone-gfx-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.gr-zone-gfx-btn {
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #c9d1d9;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.gr-zone-gfx-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.gr-zone-gfx-btn.is-active {
+  background: rgba(212, 175, 55, 0.25);
+  border-color: #d4af37;
+  color: #f6df90;
+}
+
 @media (max-width: 767px) {
   .gr-zone-toggle-btn {
     padding: 8px 12px;

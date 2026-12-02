@@ -1,4 +1,18 @@
 import * as THREE from 'three'
+import { QUALITY } from '../graphics/MaterialLibrary'
+
+const LOW_PBR_FALLBACK_COLORS: Record<PBRTextureType, string> = {
+  'marble-light': '#efe8dc',
+  'marble-accent': '#d8cdbb',
+  'marble-undip': '#d8cdbb',
+  'wood-dark': '#4a382b',
+  'wood-light': '#6b4f35',
+  'metal-gold': '#b89438',
+  'coffee-table': '#5a4231',
+  'plaster-white': '#e9e1d3',
+  'granite-dark': '#444444',
+  'fabric-velvet': '#1d3557',
+}
 
 /**
  * Museum Virtual Undip - Master Memory Cache
@@ -127,6 +141,21 @@ class AssetCache {
     pbrType: PBRTextureType,
     options: PBRMaterialOptions = {},
   ): THREE.MeshStandardMaterial {
+    if (!QUALITY.current.physicalMaterials) {
+      return this.getMaterial(`${key}-low`, () => {
+        const rawColor = options.color
+        const resolvedColor =
+          !rawColor || rawColor === '#ffffff' || rawColor === 0xffffff
+            ? LOW_PBR_FALLBACK_COLORS[pbrType]
+            : rawColor
+        return new THREE.MeshStandardMaterial({
+          color: resolvedColor,
+          roughness: Math.max(options.roughness ?? 0.65, 0.55),
+          metalness: Math.min(options.metalness ?? 0.05, 0.25),
+        })
+      })
+    }
+
     return this.getMaterial(key, () => {
       const mat = new THREE.MeshStandardMaterial({
         color: options.color ?? '#ffffff',

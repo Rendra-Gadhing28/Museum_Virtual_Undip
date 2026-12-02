@@ -18,7 +18,7 @@ import {
   ZONE2_TARGETS,
 } from './layout'
 import type { Zone2Exhibit, ZoneId } from './types'
-import { ZoneGraphicsController } from '../graphics'
+import { ZoneGraphicsController, useGraphicsQuality } from '../graphics'
 import '../Zone1/gallery.css'
 
 function useIsMobile(): boolean {
@@ -50,6 +50,7 @@ interface Zone2Props {
  */
 export function Zone2({ onSwitchZone: _onSwitchZone }: Zone2Props) {
   const isMobile = useIsMobile()
+  const { isLowQuality } = useGraphicsQuality()
   const [selectedExhibit, setSelectedExhibit] = useState<SelectedExhibit | null>(null)
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [resetSignal, setResetSignal] = useState(0)
@@ -102,8 +103,8 @@ export function Zone2({ onSwitchZone: _onSwitchZone }: Zone2Props) {
   return (
     <div className={`gr-root${isMobile ? ' is-mobile' : ''}`}>
       <Canvas
-        dpr={[1, isMobile ? 1.0 : 1.5]}
-        gl={{ antialias: !isMobile, powerPreference: 'high-performance' }}
+        dpr={isLowQuality ? [1, 1] : [1, isMobile ? 1.0 : 1.5]}
+        gl={{ antialias: !isMobile && !isLowQuality, powerPreference: 'high-performance' }}
         onPointerMissed={() => setSelectedExhibit(null)}
       >
         <ZoneGraphicsController zone="zone2" />

@@ -7,6 +7,7 @@ import { WebGLErrorBoundary } from './shared/WebGLErrorBoundary'
 import { MuseumInteractivePreloader } from './cinematic/MuseumInteractivePreloader'
 import type { AvatarGender } from './shared/RobloxAvatar'
 import { museumAudio } from './audio'
+import { GraphicsQualityProvider, useGraphicsQuality } from './graphics'
 import {
   SESSION_IDLE_TIMEOUT_MS,
   clearPreloaderSession,
@@ -31,6 +32,15 @@ export const ZONES_DATA: ZoneDisplayInfo[] = [
  * Menggunakan sistem transisi loading antar-zona yang mulus & elegan.
  */
 export function MasterMuseum() {
+  return (
+    <GraphicsQualityProvider>
+      <MasterMuseumContent />
+    </GraphicsQualityProvider>
+  )
+}
+
+function MasterMuseumContent() {
+  const { quality, setQuality } = useGraphicsQuality()
   const [selectedAvatar, setSelectedAvatar] = useState<AvatarGender | null>(null)
   const [hasEnteredMuseum, setHasEnteredMuseum] = useState(false)
   const [isZone1CanvasReady, setIsZone1CanvasReady] = useState(false)
@@ -212,6 +222,35 @@ export function MasterMuseum() {
                     </button>
                   )
                 })}
+              </div>
+              <div className="gr-zone-gfx-section" role="group" aria-label="Pengaturan Kualitas Grafis">
+                <span className="gr-zone-gfx-title">Kualitas Grafis</span>
+                <div className="gr-zone-gfx-row">
+                  <button
+                    type="button"
+                    className={`gr-zone-gfx-btn ${quality === 'high' ? 'is-active' : ''}`}
+                    onClick={() => {
+                      museumAudio.unlock()
+                      museumAudio.playUiClick()
+                      setQuality('high')
+                    }}
+                    aria-pressed={quality === 'high'}
+                  >
+                    High
+                  </button>
+                  <button
+                    type="button"
+                    className={`gr-zone-gfx-btn ${quality === 'low' ? 'is-active' : ''}`}
+                    onClick={() => {
+                      museumAudio.unlock()
+                      museumAudio.playUiClick()
+                      setQuality('low')
+                    }}
+                    aria-pressed={quality === 'low'}
+                  >
+                    Low
+                  </button>
+                </div>
               </div>
             </div>
           )}
