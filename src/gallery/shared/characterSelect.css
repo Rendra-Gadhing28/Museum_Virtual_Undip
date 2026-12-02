@@ -7,16 +7,30 @@
   justify-content: space-between;
   align-items: center;
   overflow: hidden;
-  background-color: #070a12;
+  background-color: #060b14;
   color: #f4f1ea;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+
+.char-select-bg,
+.char-select-overlay,
+.char-select-header,
+.char-select-canvas-wrap,
+.char-select-footer {
+  transition: opacity 0.48s ease, transform 0.48s ease;
 }
 
 .char-select-root.is-exiting {
+  pointer-events: none;
+}
+
+.char-select-root.is-exiting .char-select-bg,
+.char-select-root.is-exiting .char-select-overlay,
+.char-select-root.is-exiting .char-select-header,
+.char-select-root.is-exiting .char-select-canvas-wrap,
+.char-select-root.is-exiting .char-select-footer {
   opacity: 0;
   transform: scale(1.02);
-  pointer-events: none;
 }
 
 .char-select-bg {

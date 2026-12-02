@@ -1,9 +1,8 @@
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas, type ThreeEvent } from '@react-three/fiber'
-import { PerspectiveCamera, useProgress } from '@react-three/drei'
-import { ZoneTransitionLoader, type ZoneTransitionPhase } from '../shared/ZoneTransitionLoader'
-import { hasValidPreloaderSession, touchPreloaderSession } from '../shared/sessionTimeout'
+import { PerspectiveCamera } from '@react-three/drei'
+import { touchPreloaderSession } from '../shared/sessionTimeout'
 import {
   computeFrameCameraFocus,
   resolveFrameObject,
@@ -21,7 +20,6 @@ import {
 import { GalleryEnvironment } from './GalleryEnvironment'
 import { GalleryLighting } from './GalleryLighting'
 import { MuseumHDRIEnvironment } from './MuseumHDRIEnvironment'
-import { GodRaysShader } from './GodRaysShader'
 import { VolumetricFogShader } from './VolumetricFogShader'
 import { SSAOShader } from './SSAOShader'
 import { CeremonialPodium } from './CeremonialPodium'
@@ -47,7 +45,6 @@ import {
   type CinematicStateUpdate,
   type IntroPhase,
 } from '../cinematic'
-import { MuseumInteractivePreloader } from '../cinematic/MuseumInteractivePreloader'
 import './gallery.css'
 
 const markIntroSeen = () => {
@@ -114,12 +111,20 @@ interface Zone1Props {
   onSwitchZone?: (zoneId: any) => void
   onIntroStateChange?: (isActive: boolean) => void
   selectedAvatar?: 'male' | 'female'
+  skipPreloader?: boolean
+  hasEnteredMuseum?: boolean
+  onCanvasReady?: () => void
+  onPreloaderComplete?: () => void
 }
 
 export function Zone1({
   onSwitchZone: _onSwitchZone,
   onIntroStateChange,
   selectedAvatar = 'male',
+  skipPreloader = false,
+  hasEnteredMuseum = true,
+  onCanvasReady,
+  onPreloaderComplete: _onPreloaderComplete,
 }: Zone1Props = {}) {
   const isMobile = useIsMobile()
   const [selectedExhibit, setSelectedExhibit] = useState<SelectedExhibit | null>(null)
@@ -128,41 +133,21 @@ export function Zone1({
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const [activeRoomId, setActiveRoomId] = useState<Zone1RoomId | null>(null)
   const [spawnPosition, setSpawnPosition] = useState<[number, number, number]>(START_POSITION)
+  const [spawnYaw, setSpawnYaw] = useState<number>(Math.PI)
   const [resetSignal, setResetSignal] = useState(0)
   const [targetPosition, setTargetPosition] = useState<[number, number, number] | null>(null)
   const [isNearDirectory, setIsNearDirectory] = useState(false)
-  const [hasVisitedInitial, setHasVisitedInitial] = useState(() => hasValidPreloaderSession())
+  const [hasVisitedInitial, setHasVisitedInitial] = useState(() => skipPreloader)
   const [introPhase, setIntroPhase] = useState<IntroPhase>(() =>
-    hasValidPreloaderSession() ? 'done' : 'title',
+    skipPreloader ? 'done' : 'title',
   )
   const [narrativeSlideIndex, setNarrativeSlideIndex] = useState(0)
   const [isIntroFading, setIsIntroFading] = useState(false)
   const [isCanvasReady, setIsCanvasReady] = useState(false)
-  const handleCanvasReady = useCallback(() => setIsCanvasReady(true), [])
-  const { active: isAssetsLoading } = useProgress()
-  const [refreshLoaderPhase, setRefreshLoaderPhase] = useState<ZoneTransitionPhase>(() =>
-    hasValidPreloaderSession() ? 'active' : 'idle',
-  )
-
-  // Jika halaman di-refresh saat sesi masih berlaku (< 30 menit), tahan ZoneTransitionLoader
-  // sampai Canvas DAN seluruh aset 3D (HDRI, model GLB, tekstur) selesai dimuat
-  useEffect(() => {
-    if (refreshLoaderPhase !== 'active') return
-    if (!isCanvasReady || isAssetsLoading) return
-
-    let revealTimer = 0
-    const settleTimer = window.setTimeout(() => {
-      setRefreshLoaderPhase('revealing')
-      revealTimer = window.setTimeout(() => {
-        setRefreshLoaderPhase('idle')
-      }, 450)
-    }, 250)
-
-    return () => {
-      window.clearTimeout(settleTimer)
-      if (revealTimer) window.clearTimeout(revealTimer)
-    }
-  }, [refreshLoaderPhase, isCanvasReady, isAssetsLoading])
+  const handleCanvasReady = useCallback(() => {
+    setIsCanvasReady(true)
+    onCanvasReady?.()
+  }, [onCanvasReady])
   const isIntroActive = introPhase !== 'done'
   const isTourPlaying = introPhase === 'tour'
 
@@ -212,6 +197,7 @@ export function Zone1({
       const targetObj = resolveFrameObject(source)
       if (targetObj) {
         const focus = computeFrameCameraFocus(targetObj, currentBoundsRef.current)
+        museumAudio.playZoom()
         pendingExhibitRef.current = exhibit
         setSelectedExhibit(null)
         setFocusTarget(focus)
@@ -399,6 +385,7 @@ export function Zone1({
     setHoveredId(null)
     setActiveRoomId(roomId)
     setSpawnPosition(dims.spawnPosition)
+    setSpawnYaw(Math.PI)
     setTargetPosition(null)
   }, [])
 
@@ -412,6 +399,7 @@ export function Zone1({
     setHoveredId(null)
     setActiveRoomId(null)
     setSpawnPosition(lastPortal?.returnPosition ?? START_POSITION)
+    setSpawnYaw(lastPortal?.rotationY ?? Math.PI)
     setTargetPosition(null)
   }, [activeRoomId])
 
@@ -466,11 +454,11 @@ export function Zone1({
 
 
       <Canvas
-        shadows
+        shadows={!isMobile}
         dpr={[1, isMobile ? 1.0 : 1.25]}
         gl={{
           antialias: !isMobile,
-          powerPreference: 'high-performance',
+          powerPreference: isMobile ? 'default' : 'high-performance',
           stencil: false,
         }}
         onPointerMissed={handleClose}
@@ -487,8 +475,8 @@ export function Zone1({
           far={55}
         />
 
-        <Suspense fallback={null}>
-          {activePortal ? (
+        {activePortal ? (
+          <Suspense fallback={null}>
             <Zone1SubRoom
               portal={activePortal}
               selectedFounderId={selectedFounderId}
@@ -500,13 +488,12 @@ export function Zone1({
               onHover={handleHover}
               onExitRoom={handleExitRoom}
             />
-          ) : (
+          </Suspense>
+        ) : (
+          <Suspense fallback={null}>
             <group>
-              {/* HDRI Lingkungan Nyata (sculpture_exhibition_2k.exr) dari Poly Haven */}
-              <MuseumHDRIEnvironment intensity={0.72} rotationY={-Math.PI / 3} />
-
-              {/* Berkas Cahaya Matahari Menembus Jendela Atrium (God Rays Shader R3F) */}
-              <GodRaysShader intensity={1.15} isMobile={isMobile} />
+              {/* HDRI Lingkungan Nyata (32-bit EXR) hanya di Desktop agar GPU HP tidak kehabisan VRAM / crash */}
+              {!isMobile && <MuseumHDRIEnvironment intensity={0.72} rotationY={-Math.PI / 3} />}
 
               {/* Atmosfer & Kabut Volumetrik Galeri Museum (Volumetric Fog Shader R3F) */}
               <VolumetricFogShader density={0.85} isMobile={isMobile} />
@@ -530,6 +517,7 @@ export function Zone1({
                 isSelected={selectedExhibit?.type === 'podium'}
                 isHovered={hoveredId === 'podium'}
                 isMobile={isMobile}
+                showBoardVideo={!isIntroActive}
                 onSelect={() => {}}
                 onSelectPrasasti={() => {}}
                 onHover={handleHover}
@@ -555,14 +543,15 @@ export function Zone1({
               />
               <CanvasReadyNotifier onReady={handleCanvasReady} />
             </group>
-          )}
-        </Suspense>
+          </Suspense>
+        )}
 
         <Suspense fallback={null}>
           <ThirdPersonControls
             resetSignal={resetSignal}
             targetPosition={targetPosition}
             spawnPosition={spawnPosition}
+            spawnYaw={spawnYaw}
             bounds={activeRoomDims?.bounds ?? BOUNDS}
             moveInputRef={moveInputRef}
             hoveredRef={hoveredRef}
@@ -579,33 +568,8 @@ export function Zone1({
       </Canvas>
 
 
-      {/* Interactive Heritage Preloader: Hanya saat awal pertama memuat halaman atau sesi > 30 menit */}
-      {introPhase === 'title' && !hasVisitedInitial && (
-        <MuseumInteractivePreloader
-          isReady={isCanvasReady}
-          onLoaded={() => {
-            setHasVisitedInitial(true)
-            touchPreloaderSession()
-            // Tetap di introPhase === 'title' agar masuk ke Canvas Judul Museum Virtual Undip!
-          }}
-        />
-      )}
-
-      {/* Loading transisi saat refresh ketika sesi < 30 menit: tunggu sampai semua aset 3D selesai dimuat */}
-      {hasVisitedInitial && refreshLoaderPhase !== 'idle' && (
-        <ZoneTransitionLoader
-          phase={refreshLoaderPhase}
-          targetZone={{
-            id: 'zone1',
-            title: 'Zona 1',
-            subtitle: 'Sejarah & Rektorat',
-            icon: '🏛️',
-          }}
-        />
-      )}
-
       {/* Cinematic Intro Title, Editorial Statement, Letterbox & Captions (Canvas Judul & Tur Kamera) */}
-      {introPhase !== 'done' && (hasVisitedInitial || introPhase !== 'title') && (
+      {introPhase !== 'done' && (hasVisitedInitial || hasEnteredMuseum || introPhase !== 'title') && (
         <CaptionUI
           phase={introPhase}
           isCanvasReady={isCanvasReady}

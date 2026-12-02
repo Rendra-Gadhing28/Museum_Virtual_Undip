@@ -1,11 +1,13 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Environment, useGLTF } from '@react-three/drei'
+import { ContactShadows, useGLTF } from '@react-three/drei'
 import { SkeletonUtils } from 'three-stdlib'
 import museumPreviewImg from '../../assets/hero.png'
-import { AVATAR_MODEL_PATHS, type AvatarGender } from './RobloxAvatar'
+import { AVATAR_DISPLAY_NAMES, AVATAR_MODEL_PATHS, type AvatarGender } from './RobloxAvatar'
 import { ttsEngine } from './ttsEngine'
+import { WebGLErrorBoundary } from './WebGLErrorBoundary'
+import { museumAudio } from '../audio'
 import './characterSelect.css'
 
 interface CharacterSelectScreenProps {
@@ -24,6 +26,8 @@ interface PreviewAvatarProps {
 
 const ENTRANCE_DURATION = 0.95
 const CLOCKWISE_SPIN_SPEED = 0.45
+const BASE_PREVIEW_SCALE = 0.78
+const PREVIEW_POS_Y = -0.78
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3)
@@ -116,10 +120,11 @@ function PreviewAvatarModel({
       const progress = easeOutCubic(elapsedRef.current / ENTRANCE_DURATION)
 
       if (outerGroupRef.current) {
-        const targetHoverScale = isSelected ? 1.07 : isHovered ? 1.04 : 1.0
-        const currentScale = THREE.MathUtils.lerp(0.15, targetHoverScale, progress)
+        const targetHoverScale =
+          BASE_PREVIEW_SCALE * (isSelected ? 1.07 : isHovered ? 1.04 : 1.0)
+        const currentScale = THREE.MathUtils.lerp(0.12, targetHoverScale, progress)
         outerGroupRef.current.scale.setScalar(currentScale)
-        outerGroupRef.current.position.y = THREE.MathUtils.lerp(-1.35, -0.85, progress)
+        outerGroupRef.current.position.y = THREE.MathUtils.lerp(-1.25, PREVIEW_POS_Y, progress)
       }
 
       for (const mat of materials) {
@@ -135,10 +140,10 @@ function PreviewAvatarModel({
         }
       }
     } else if (outerGroupRef.current) {
-      const targetScale = isSelected ? 1.07 : isHovered ? 1.04 : 1.0
+      const targetScale = BASE_PREVIEW_SCALE * (isSelected ? 1.07 : isHovered ? 1.04 : 1.0)
       const nextScale = THREE.MathUtils.lerp(outerGroupRef.current.scale.x, targetScale, dt * 8)
       outerGroupRef.current.scale.setScalar(nextScale)
-      outerGroupRef.current.position.y = -0.85
+      outerGroupRef.current.position.y = PREVIEW_POS_Y
     }
 
     // 2. Berputar pelan searah jarum jam (clockwise dilihat dari atas / depan)
@@ -198,10 +203,10 @@ function CharacterSelectScene({
 
   return (
     <>
-      <ambientLight intensity={0.75} />
+      <ambientLight intensity={0.85} />
+      <hemisphereLight args={['#e2e8f0', '#334155', 0.75]} />
       <directionalLight position={[3, 5, 4]} intensity={1.8} castShadow />
       <directionalLight position={[-3, 3, -2]} intensity={0.7} color="#ffdba1" />
-      <Environment preset="city" environmentIntensity={0.45} />
 
       <PreviewAvatarModel
         avatarId="male"
@@ -223,7 +228,7 @@ function CharacterSelectScene({
         entranceTrigger={entranceTrigger}
       />
 
-      <ContactShadows position={[0, -0.85, 0]} opacity={0.45} scale={8} blur={2.2} far={3} />
+      <ContactShadows position={[0, PREVIEW_POS_Y, 0]} opacity={0.45} scale={8} blur={2.2} far={3} />
     </>
   )
 }
@@ -235,7 +240,7 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
 
   useEffect(() => {
     ttsEngine.speak(
-      'Selamat datang di Museum Virtual Universitas Diponegoro. Silakan pilih karakter pengunjung: Laki-laki atau Perempuan, lalu tekan tombol Masuk ke Museum.',
+      'Selamat datang di Museum Virtual Universitas Diponegoro. Silakan pilih karakter pengunjung: Dipo atau Dipa, lalu tekan tombol Masuk ke Museum.',
       { audioId: 'char-select-welcome' },
     )
     return () => {
@@ -244,17 +249,22 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
   }, [])
 
   const handleSelectWithTTS = (avatar: AvatarGender) => {
+    museumAudio.unlock()
+    museumAudio.playUiClick()
     setSelectedAvatar(avatar)
     ttsEngine.speak(
       avatar === 'male'
-        ? 'Karakter Laki-laki batik dan peci dipilih.'
-        : 'Karakter Perempuan batik kebaya dipilih.',
+        ? 'Karakter Dipo, batik dan peci dipilih.'
+        : 'Karakter Dipa, batik kebaya dipilih.',
       { audioId: avatar === 'male' ? 'char-select-male' : 'char-select-female' },
     )
   }
 
   const handleConfirm = () => {
     if (isExiting) return
+    museumAudio.unlock()
+    museumAudio.playUiClick()
+    museumAudio.startBgm()
     ttsEngine.speak('Memasuki pratinjau loading Museum Virtual Undip.', {
       audioId: 'char-select-enter',
     })
@@ -281,20 +291,22 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
       </header>
 
       <div className="char-select-canvas-wrap">
-        <Canvas
-          camera={{ position: [0, 0.35, 4.4], fov: 40 }}
-          dpr={[1, 2]}
-          gl={{ alpha: true, antialias: true }}
-        >
-          <Suspense fallback={null}>
-            <CharacterSelectScene
-              selectedAvatar={selectedAvatar}
-              hoveredAvatar={hoveredAvatar}
-              onHoverChange={setHoveredAvatar}
-              onSelectAvatar={handleSelectWithTTS}
-            />
-          </Suspense>
-        </Canvas>
+        <WebGLErrorBoundary fallbackTitle="Pratinjau 3D Karakter Tidak Tersedia">
+          <Canvas
+            camera={{ position: [0, 0.35, 4.4], fov: 40 }}
+            dpr={[1, 1.5]}
+            gl={{ alpha: true, antialias: true }}
+          >
+            <Suspense fallback={null}>
+              <CharacterSelectScene
+                selectedAvatar={selectedAvatar}
+                hoveredAvatar={hoveredAvatar}
+                onHoverChange={setHoveredAvatar}
+                onSelectAvatar={handleSelectWithTTS}
+              />
+            </Suspense>
+          </Canvas>
+        </WebGLErrorBoundary>
       </div>
 
       <footer className="char-select-footer">
@@ -303,22 +315,30 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
             type="button"
             className={`char-select-card ${selectedAvatar === 'male' ? 'is-selected' : ''}`}
             onClick={() => handleSelectWithTTS('male')}
-            onMouseEnter={() => setHoveredAvatar('male')}
+            onMouseEnter={() => {
+              setHoveredAvatar('male')
+              museumAudio.unlock()
+              museumAudio.playHover()
+            }}
             onMouseLeave={() => setHoveredAvatar(null)}
           >
-            <span className="char-select-card-label">Laki-laki</span>
-            <span className="char-select-card-desc">Avatar Batik &amp; Peci</span>
+            <span className="char-select-card-label">{AVATAR_DISPLAY_NAMES.male}</span>
+            <span className="char-select-card-desc">Laki-laki &middot; Batik &amp; Peci</span>
           </button>
 
           <button
             type="button"
             className={`char-select-card ${selectedAvatar === 'female' ? 'is-selected' : ''}`}
             onClick={() => handleSelectWithTTS('female')}
-            onMouseEnter={() => setHoveredAvatar('female')}
+            onMouseEnter={() => {
+              setHoveredAvatar('female')
+              museumAudio.unlock()
+              museumAudio.playHover()
+            }}
             onMouseLeave={() => setHoveredAvatar(null)}
           >
-            <span className="char-select-card-label">Perempuan</span>
-            <span className="char-select-card-desc">Avatar Batik Kebaya</span>
+            <span className="char-select-card-label">{AVATAR_DISPLAY_NAMES.female}</span>
+            <span className="char-select-card-desc">Perempuan &middot; Batik Kebaya</span>
           </button>
         </div>
 
@@ -327,7 +347,7 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
           className="char-select-enter-btn"
           onClick={handleConfirm}
         >
-          Masuk ke Museum ({selectedAvatar === 'male' ? 'Laki-laki' : 'Perempuan'})
+          Masuk ke Museum ({AVATAR_DISPLAY_NAMES[selectedAvatar]})
         </button>
       </footer>
     </div>

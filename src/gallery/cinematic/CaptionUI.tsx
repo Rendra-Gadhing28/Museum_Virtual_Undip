@@ -47,7 +47,7 @@ export function CaptionUI({
   phase,
   isCanvasReady = true,
   chapter,
-  telemetry,
+  telemetry: _telemetry,
   progressPercent,
   isFadingOut,
   onAdvancePhase,
@@ -239,7 +239,7 @@ export function CaptionUI({
         <kbd>ESC / SPACE</kbd>
       </button>
 
-      {/* Bottom-left Consistent Caption Container (above letterbox) */}
+      {/* Bottom-left Sleek Cinematic Banner (No Footer) */}
       <div className="cinematic-caption-wrap" key={chapter.id}>
         <div className="cinematic-caption-meta">
           {chapter.chapterNumber !== null ? (
@@ -249,19 +249,10 @@ export function CaptionUI({
           ) : (
             <span className="cinematic-chapter-badge">MUSEUM VIRTUAL UNDIP</span>
           )}
-          <span className="cinematic-telemetry-label">{chapter.telemetryLabel}</span>
         </div>
 
         <h2 className="cinematic-caption-title">{chapter.title}</h2>
         <p className="cinematic-caption-desc">{chapter.description}</p>
-
-        {telemetry && (
-          <div className="cinematic-telemetry-readout">
-            <span className="cinematic-telemetry-primary">{telemetry.primaryValue}</span>
-            <span className="cinematic-telemetry-sep">•</span>
-            <span className="cinematic-telemetry-secondary">{telemetry.secondaryValue}</span>
-          </div>
-        )}
       </div>
     </div>
   )

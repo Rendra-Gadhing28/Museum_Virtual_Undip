@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { useProgress } from '@react-three/drei'
+import { museumAudio } from '../audio'
 import './heritagePreloader.css'
 
 interface MuseumInteractivePreloaderProps {
@@ -66,6 +67,9 @@ export function MuseumInteractivePreloader({
   }, [smoothProgress])
 
   const handleEnterMuseum = () => {
+    museumAudio.unlock()
+    museumAudio.playUiClick()
+    museumAudio.startBgm()
     setIsDismissed(true)
     setTimeout(() => {
       if (onLoaded) onLoaded()
