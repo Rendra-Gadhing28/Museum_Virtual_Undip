@@ -412,54 +412,23 @@ export function GalleryRoom04({
         })}
       </group>
 
-      {/* 7. FITUR SENTRAL RUANGAN: Barisan Meja Pedestal Maket Ikonik Undip */}
-      {/* Maket 1: Kampus Pleburan & Rektorat Lama */}
-      <ArchitecturalMaquettePedestal
-        position={[0, 0, -4.2]}
-        rotationY={0}
-        title="MAKET IKONIK: KAMPUS PLEBURAN (1969)"
-        subtitle="Kompleks Rektorat & Fakultas Hukum Jalan Imam Bardjo"
-        modelType="pleburan"
-        isSelected={selectedHistoryId === 'early-campus-pleburan'}
-        isHovered={hoveredId === 'MAKET IKONIK: KAMPUS PLEBURAN (1969)'}
-        onClick={() => {
-          const ex = histories.find((h) => h.id === 'early-campus-pleburan')
-          if (ex) onSelectHistory(ex)
-        }}
-        onHover={onHover}
-      />
-
-      {/* Maket 2: Masterplan Widya Puraya & Menara Jam Ikonik */}
-      <ArchitecturalMaquettePedestal
-        position={[0, 0, 0.2]}
-        rotationY={0}
-        title="MAKET IKONIK: WIDYA PURAYA (1993)"
-        subtitle="Ikon Menara Jam & Pusat Administrasi Kampus Tembalang"
-        modelType="widya-puraya"
-        isSelected={selectedHistoryId === 'history-widya-puraya'}
-        isHovered={hoveredId === 'MAKET IKONIK: WIDYA PURAYA (1993)'}
-        onClick={() => {
-          const ex = histories.find((h) => h.id === 'history-widya-puraya')
-          if (ex) onSelectHistory(ex)
-        }}
-        onHover={onHover}
-      />
-
-      {/* Maket 3: Kawasan Terpadu RSND & Waduk Konservasi Undip */}
-      <ArchitecturalMaquettePedestal
-        position={[0, 0, 4.6]}
-        rotationY={0}
-        title="MAKET IKONIK: RSND &amp; WADUK KONSERVASI"
-        subtitle="Fasilitas Rumah Sakit Pendidikan & Sabuk Hijau Eco-Campus"
-        modelType="rsnd-waduk"
-        isSelected={selectedHistoryId === 'history-rsnd' || selectedHistoryId === 'history-waduk-undip'}
-        isHovered={hoveredId === 'MAKET IKONIK: RSND & WADUK KONSERVASI'}
-        onClick={() => {
-          const ex = histories.find((h) => h.id === 'history-rsnd' || h.id === 'history-waduk-undip')
-          if (ex) onSelectHistory(ex)
-        }}
-        onHover={onHover}
-      />
+      {/* 7. FITUR SENTRAL RUANGAN: Satu Maket Ikonik Undip Berukuran Besar di Tengah Ruangan */}
+      <group scale={1.45}>
+        <ArchitecturalMaquettePedestal
+          position={[0, 0, 0]}
+          rotationY={0}
+          title="MAKET IKONIK: WIDYA PURAYA (1993)"
+          subtitle="Ikon Menara Jam & Pusat Administrasi Kampus Tembalang"
+          modelType="widya-puraya"
+          isSelected={selectedHistoryId === 'history-widya-puraya'}
+          isHovered={hoveredId === 'MAKET IKONIK: WIDYA PURAYA (1993)'}
+          onClick={() => {
+            const ex = histories.find((h) => h.id === 'history-widya-puraya')
+            if (ex) onSelectHistory(ex)
+          }}
+          onHover={onHover}
+        />
+      </group>
 
       {/* 8. Plafon Kisi-Kisi Industri Hitam Modern (*Industrial Wire Mesh Grid Ceiling*) */}
       <mesh position={[0, roomH, 0]} rotation={[Math.PI / 2, 0, 0]} material={mats.ceilingBack} geometry={geos.ceiling} />

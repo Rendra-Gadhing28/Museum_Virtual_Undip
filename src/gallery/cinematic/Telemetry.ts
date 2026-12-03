@@ -52,7 +52,7 @@ export function formatTelemetryForChapter(
     case 'room3':
       return {
         chapterId,
-        primaryValue: `Estafet Kepemimpinan Rektorat Undip`,
+        primaryValue: `Kepemimpinan Rektorat Undip`,
         secondaryValue: `Sasana Pamong Dharma • Pintu 03`,
       }
 

@@ -243,7 +243,7 @@ function InteractiveRectorDirectoryKiosk({
           DIREKTORI JEJAK KEPEMIMPINAN 13 REKTOR UNDIP
         </Text>
         <Text position={[0, 0.14, 0.06]} fontSize={0.040} maxWidth={1.22} textAlign="center" color={C.ivory} anchorX="center" anchorY="middle">
-          1957 — Sekarang • Dari Pleburan Menuju Reputasi Dunia
+          1957–2029 • Dari Pleburan Menuju Reputasi Dunia
         </Text>
         <Text position={[0, -0.04, 0.06]} fontSize={0.038} color="#ffffff" maxWidth={1.22} textAlign="center" anchorX="center" anchorY="middle">
           "Kepemimpinan akademik berintegritas, berwawasan kelautan, dan humanis untuk kemajuan peradaban bangsa."
@@ -303,17 +303,16 @@ export function GalleryRoom03({
   const leftWingFounders = useMemo(() => {
     const ids = [
       'prof-mr-imam-bardjo',
-      'rector-mr-soedarto',
+      'prof-soedarto',
       'gubernur-mochtar',
       'prof-mr-sunario',
       'prof-jakub-rais',
-      'prof-suroyo',
     ]
     return ids.map((id) => founders.find((f) => f.id === id)).filter((f): f is Founder => Boolean(f))
   }, [founders])
 
   const rearApseFounders = useMemo(() => {
-    const ids = ['prof-soedarto', 'prof-moeljono', 'prof-muladi']
+    const ids = ['prof-suroyo', 'prof-moeljono', 'prof-muladi']
     return ids.map((id) => founders.find((f) => f.id === id)).filter((f): f is Founder => Boolean(f))
   }, [founders])
 
@@ -396,7 +395,7 @@ export function GalleryRoom03({
           <mesh position={[0, 0.32, 0.04]} material={mats.goldTrim} geometry={geos.apseBannerTrim} />
           <mesh position={[0, -0.32, 0.04]} material={mats.goldTrim} geometry={geos.apseBannerTrim} />
           <Text position={[0, 0, 0.06]} fontSize={0.28} color={C.gold} anchorX="center" anchorY="middle">
-            GALERI REKTORAT &amp; KEPEMIMPINAN AKADEMIK UNIVERSITAS DIPONEGORO
+            GALERI REKTORAT UNIVERSITAS DIPONEGORO
           </Text>
         </group>
 
@@ -421,19 +420,19 @@ export function GalleryRoom03({
         })}
       </group>
 
-      {/* 4. DINDING KIRI: 6 Rektor Perintisan & Pemantapan (1957–1977) */}
+      {/* 4. DINDING KIRI: 5 Rektor Perintisan & Pemantapan (1957–1966) */}
       <group>
         {/* Banner Dinding Kiri */}
         <group position={[-halfW + 0.15, 4.4, 0]} rotation={[0, Math.PI / 2, 0]}>
           <mesh material={mats.navyWall} geometry={geos.sideBanner} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
-            ERA PERINTISAN &amp; PEMANTAPAN AWAL (1957–1977)
+            ERA PERINTISAN &amp; PEMANTAPAN AWAL (1957–1966)
           </Text>
         </group>
 
         {leftWingFounders.map((rector, idx) => {
           // Dari pintu masuk (zFront) menuju dinding belakang: tahun awal (1957) paling dekat pintu masuk di kiri
-          const itemZ = zFront - 3.0 - idx * 2.2
+          const itemZ = zFront - 3.4 - idx * 2.6
           return (
             <FounderCard
               key={rector.id}
@@ -452,13 +451,13 @@ export function GalleryRoom03({
         })}
       </group>
 
-      {/* 5. DINDING KANAN: 5 Rektor Modernisasi & Keberlanjutan (1998–sekarang) */}
+      {/* 5. DINDING KANAN: 5 Rektor Modernisasi & Keberlanjutan (1998–2029) */}
       <group>
         {/* Banner Dinding Kanan */}
         <group position={[halfW - 0.15, 4.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <mesh material={mats.navyWall} geometry={geos.sideBanner} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
-            ERA REPUTASI GLOBAL, PTN-BH &amp; KEBERLANJUTAN (1998–SEKARANG)
+            ERA REPUTASI GLOBAL, PTN-BH &amp; KEBERLANJUTAN (1998–2029)
           </Text>
         </group>
 

@@ -133,7 +133,7 @@ export const CHAPTERS: ChapterConfig[] = [
     totalTechChapters: TOTAL_TECH_CHAPTERS,
     title: 'Ruang Dharma Kepemimpinan',
     description:
-      'Estafet pengabdian para Rektor menjaga marwah Tri Dharma Perguruan Tinggi.',
+      'Jejak pengabdian para rektor dalam menjaga marwah Tri Dharma Perguruan Tinggi.',
     telemetryLabel: 'PINTU 03 • KEPEMIMPINAN REKTORAT',
     duration: 5.4,
     cameraPoints: [

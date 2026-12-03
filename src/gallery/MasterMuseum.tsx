@@ -236,7 +236,7 @@ function MasterMuseumContent() {
                     }}
                     aria-pressed={quality === 'high'}
                   >
-                    High
+                    Tinggi
                   </button>
                   <button
                     type="button"
@@ -248,7 +248,7 @@ function MasterMuseumContent() {
                     }}
                     aria-pressed={quality === 'low'}
                   >
-                    Low
+                    Rendah
                   </button>
                 </div>
               </div>

@@ -53,7 +53,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Ketua pertama Yayasan Universitas Semarang (1956) serta salah satu dari empat jaksa perintis pendiri.',
     description: 'Mr. Soedarto adalah tokoh sentral di balik pendirian Yayasan Universitas Semarang pada tanggal 21 Desember 1956. Beliau bersama Mr. Dan Sulaiman dan Mr. Susanto Kartoatmodjo menghadap Notaris R.M. Soeprapto untuk mendirikan yayasan, di mana beliau ditetapkan sebagai Ketua pertama pengurus yayasan.',
-    quote: 'Ketua pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     imagePath: sudartoImg,
     category: 'pendiri-utama',
   },
@@ -65,7 +64,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Jaksa di Kejaksaan Negeri Semarang yang menerima pimpinan mahasiswa pada akhir tahun 1956 dan menjadi pemantik lahirnya gagasan pendirian universitas di Kota Semarang.',
     description: 'Berdasarkan catatan resmi Narasi Sejarah Pendirian Undip, pada akhir tahun 1956, pertemuan sejumlah pimpinan mahasiswa dengan Mr. Dan Sulaiman menjadi titik awal lahirnya gagasan mendirikan universitas di Kota Semarang. Dalam Akta Notaris No. 59 tanggal 21 Desember 1956, beliau ditetapkan sebagai Wakil Ketua pertama Yayasan.',
-    quote: 'Pemantik lahirnya gagasan pendirian universitas di Kota Semarang pada akhir tahun 1956.',
     category: 'pendiri-utama',
   },
   {
@@ -76,7 +74,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Jaksa di Kejaksaan Negeri Semarang dan perintis pendiri yayasan yang mengawal legalitas formal pendirian serta menjabat sebagai Panitera pertama.',
     description: 'Mr. Soesanto Kartoatmodjo merupakan salah satu dari empat jaksa di Kejaksaan Negeri Semarang yang mempelopori pembentukan universitas baru di Jawa Tengah. Pada tanggal 21 Desember 1956, beliau bersama Mr. Soedarto dan Mr. Dan Sulaiman menghadap Notaris R.M. Soeprapto dan ditetapkan sebagai Panitera pertama pengurus harian yayasan.',
-    quote: 'Panitera pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     category: 'pendiri-utama',
   },
   {
@@ -87,7 +84,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Bendahara pertama Pengurus Yayasan Universitas Semarang yang mengelola pendanaan awal dan gotong royong masyarakat Semarang bagi berdirinya universitas.',
     description: 'Berdasarkan Turunan Akta Notaris No. 59 tanggal 21 Desember 1956, Achmad Tjokrokusumo dipercaya menjabat sebagai Bendahara pertama Yayasan Universitas Semarang untuk mengawal dukungan dana dan fasilitas awal pendirian universitas.',
-    quote: 'Bendahara pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     category: 'pendiri-utama',
   },
   {
@@ -98,7 +94,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956–1957',
     role: 'Presiden pertama Universitas Semarang yang meresmikan pembukaan perkuliahan perdana pada 9 Januari 1957 dan salah satu dari empat jaksa perintis pendiri.',
     description: 'Berdasarkan dokumen resmi Narasi Sejarah Pendirian Undip, pada 9 Januari 1957 Universitas Semarang resmi dibuka dengan Presiden Universitas yang pertama adalah Mr. Imam Bardjo. Beliau bersama para jaksa di Kejaksaan Negeri Semarang memperjuangkan berdirinya perguruan tinggi di Semarang.',
-    quote: 'Presiden Universitas yang pertama pada pembukaan resmi 9 Januari 1957 (Narasi Sejarah Pendirian Undip).',
     imagePath: imamImg,
     category: 'pendiri-utama',
   },
@@ -110,7 +105,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Anggota Pembantu Pengurus Yayasan Universitas Semarang yang turut merintis pendirian perguruan tinggi di Jawa Tengah.',
     description: 'Mr. Goenawan (Goenawan Goetomo) tercatat dalam Akta Notaris No. 59 tanggal 21 Desember 1956 sebagai salah satu Pembantu Pengurus Yayasan Universitas Semarang.',
-    quote: 'Pembantu Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     category: 'pendiri-utama',
   },
   {
@@ -121,7 +115,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Anggota Pembantu Pengurus Yayasan Universitas Semarang yang mendukung legalitas dan operasional awal pendirian universitas.',
     description: 'Mr. Tan Tjing Hak tercatat dalam Akta Notaris No. 59 tanggal 21 Desember 1956 sebagai salah satu Pembantu Pengurus Yayasan Universitas Semarang.',
-    quote: 'Pembantu Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     category: 'pendiri-utama',
   },
   {
@@ -132,7 +125,6 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
     tenure: '1956',
     role: 'Anggota Pembantu Pengurus Yayasan Universitas Semarang yang turut berkontribusi pada masa awal pendirian universitas.',
     description: 'Mr. Koo Swan Ik tercatat dalam Akta Notaris No. 59 tanggal 21 Desember 1956 sebagai salah satu Pembantu Pengurus Yayasan Universitas Semarang.',
-    quote: 'Pembantu Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956).',
     category: 'pendiri-utama',
   },
 ]
@@ -144,26 +136,24 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
   {
     id: 'prof-mr-imam-bardjo',
     name: 'Mr. Imam Bardjo, S.H.',
-    title: 'Presiden Pertama Universitas Semarang (1957–1958)',
+    title: 'Presiden Pertama Universitas Semarang 1957–1958',
     years: '1957–1958',
     tenure: '1957–1958',
     role: 'Presiden Universitas pertama yang membuka perkuliahan resmi perdana pada 9 Januari 1957 dan salah satu dari empat jaksa perintis pendiri universitas.',
     description: 'Berdasarkan dokumen resmi Narasi Sejarah Pendirian Undip, pada 9 Januari 1957 Universitas Semarang resmi dibuka dengan Presiden Universitas yang pertama adalah Mr. Imam Bardjo. Bersama empat tokoh perintis jaksa di Kejaksaan Negeri Semarang, beliau memperjuangkan terwujudnya perguruan tinggi kebanggaan masyarakat Semarang dan Jawa Tengah.',
-    quote: 'Presiden Universitas yang pertama pada pembukaan resmi 9 Januari 1957.',
     imagePath: imamImg,
     category: 'rektorat',
   },
 
-  // 2. Mr. Soedarto (1958–1960)
+  // 2. Prof. Soedarto (2 Masa Jabatan: 1958–1960 & 1977–1986)
   {
-    id: 'rector-mr-soedarto',
-    name: 'Mr. Soedarto, S.H.',
-    title: 'Ketua Yayasan & Rektor Awal (1958–1960)',
-    years: '1958–1960',
-    tenure: '1958–1960',
-    role: 'Ketua pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956) dan pimpinan universitas pada masa perintisan awal.',
-    description: 'Berdasarkan Turunan Akta Notaris No. 59 tanggal 21 Desember 1956, Mr. Soedarto ditunjuk sebagai Ketua pertama Pengurus Yayasan Universitas Semarang dan melanjutkan estafet kepemimpinan universitas pada periode 1958–1960.',
-    quote: 'Ketua Pengurus pertama Yayasan Universitas Semarang & Peletak Fondasi Kepemimpinan.',
+    id: 'prof-soedarto',
+    name: 'Prof. Soedarto, S.H.',
+    title: 'Ketua Yayasan & Rektor Universitas Diponegoro 1958–1960 & 1977–1986',
+    years: '1958–1960 & 1977–1986',
+    tenure: '1958–1960 (Mr. Soedarto, S.H.) & 1977–1986 (Prof. Soedarto, S.H.)',
+    role: 'Ketua pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956) sekaligus pimpinan universitas pada dua masa bakti, yaitu periode 1958–1960 dan periode 1977–1986.',
+    description: 'Berdasarkan Turunan Akta Notaris No. 59 tanggal 21 Desember 1956, beliau ditunjuk sebagai Ketua pertama Pengurus Yayasan Universitas Semarang. Beliau mengemban dua masa jabatan kepemimpinan universitas: pada masa jabatan pertama tahun 1958–1960 beliau masih menyandang gelar Mr. (Meester in de Rechten), sedangkan pada masa jabatan kedua tahun 1977–1986 (dua periode berturut-turut: 1977–1982 dan 1982–1986) beliau telah menyandang gelar profesor sebagai Prof. Soedarto dan merintis rencana strategis perluasan kampus menuju kawasan Tembalang.',
     imagePath: sudartoImg,
     category: 'rektorat',
   },
@@ -172,12 +162,11 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
   {
     id: 'gubernur-mochtar',
     name: 'Mochtar',
-    title: 'Ketua Presidium / Rektor Undip (1960–1962)',
+    title: 'Ketua Presidium / Rektor Universitas Diponegoro 1960–1962',
     years: '1960–1962',
     tenure: '1960–1962',
     role: 'Ketua Presidium / Dewan Pelindung Universitas Diponegoro pada masa transisi penegerian 1960–1962.',
     description: 'Memimpin Universitas Diponegoro pada masa awal penegerian berdasarkan SK Mendikbud No. 101247/UU dan PP No. 7 Tahun 1961.',
-    quote: 'Pengawal masa transisi penegerian Universitas Diponegoro.',
     imagePath: mochtarImg,
     category: 'rektorat',
   },
@@ -186,12 +175,11 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
   {
     id: 'prof-mr-sunario',
     name: 'Prof. Mr. Sunario Sastrowardoyo',
-    title: 'Rektor Universitas Diponegoro (1962–1965)',
+    title: 'Rektor Universitas Diponegoro 1962–1965',
     years: '1962–1965',
     tenure: '1962–1965',
     role: 'Rektor Universitas Diponegoro periode 1962–1965 yang memperkuat tata kelola akademik pasca-penegerian.',
     description: 'Tokoh nasional dan akademisi yang memimpin penguatan struktur fakultas serta tradisi ilmiah Universitas Diponegoro pada periode 1962–1965.',
-    quote: 'Memperkuat fondasi akademik Universitas Diponegoro pasca-penegerian.',
     imagePath: sunarioImg,
     category: 'rektorat',
   },
@@ -200,12 +188,11 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
   {
     id: 'prof-jakub-rais',
     name: 'Prof. Dr. Ir. Jakub Rais (JC Rais)',
-    title: 'Caretaker Rektor Undip (1965–1966)',
+    title: 'Caretaker Rektor Universitas Diponegoro 1965–1966',
     years: '1965–1966',
     tenure: '1965–1966',
     role: 'Caretaker Rektor Universitas Diponegoro pada masa transisi kelembagaan tahun 1965–1966.',
     description: 'Menjaga kesinambungan roda akademik dan administrasi Universitas Diponegoro sebagai Caretaker Rektor pada periode 1965–1966.',
-    quote: 'Penjaga stabilitas akademik Universitas Diponegoro pada masa transisi.',
     imagePath: jacubImg,
     category: 'rektorat',
   },
@@ -214,124 +201,102 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
   {
     id: 'prof-suroyo',
     name: 'Prof. Dr. dr. A. Suroyo',
-    title: 'Rektor Universitas Diponegoro (1966–1977)',
+    title: 'Rektor Universitas Diponegoro 1966–1977',
     years: '1966–1977',
     tenure: '1966–1977',
     role: 'Rektor Universitas Diponegoro periode 1966–1977 yang memantapkan pengembangan fakultas dan kampus Pleburan.',
     description: 'Memimpin Universitas Diponegoro selama lebih dari satu dekade (1966–1977), memperluas kapasitas fakultas, penelitian, dan infrastruktur kampus Pleburan.',
-    quote: 'Pemantapan kelembagaan dan pengembangan Kampus Pleburan.',
     imagePath: suroyoImg,
     category: 'rektorat',
   },
 
-  // 7. Prof. Soedarto (2 Periode: 1977–1986)
-  {
-    id: 'prof-soedarto',
-    name: 'Prof. Soedarto',
-    title: 'Rektor 2 Periode (1977–1986)',
-    years: '1977–1986',
-    tenure: '2 Periode: 1977–1982 & 1982–1986',
-    role: 'Rektor Universitas Diponegoro selama dua periode berturut-turut (1977–1982 dan 1982–1986) yang meletakkan rencana strategis perluasan kampus menuju Tembalang.',
-    description: 'Prof. Soedarto menjabat sebagai Rektor Universitas Diponegoro selama dua kali masa jabatan penuh (1977–1986). Pada masa kepemimpinan beliau, dipersiapkan landasan strategis pengembangan universitas dan pemindahan kampus menuju kawasan Tembalang.',
-    quote: 'Rektor dua periode (1977–1986) perintis visi ekspansi Universitas Diponegoro.',
-    imagePath: sudartoImg,
-    category: 'rektorat',
-  },
-
-  // 8. Prof. Dr. dr. R. Moeljono S. Trastotenojo (1986–1994)
+  // 7. Prof. Dr. dr. R. Moeljono S. Trastotenojo (1986–1994)
   {
     id: 'prof-moeljono',
     name: 'Prof. Dr. dr. R. Moeljono S. Trastotenojo',
-    title: 'Rektor Universitas Diponegoro (1986–1994)',
+    title: 'Rektor Universitas Diponegoro 1986–1994',
     years: '1986–1994',
     tenure: '1986–1994',
     role: 'Rektor pelopor pembangunan Kampus Terpadu Tembalang (1986–1994).',
     description: 'Memimpin peletakan batu pertama dan pembangunan besar-besaran Kampus Terpadu Tembalang serta peresmian Gedung Widya Puraya.',
-    quote: 'Pelopor pembangunan Kampus Terpadu Tembalang.',
     imagePath: moeljonoImg,
     category: 'rektorat',
   },
 
-  // 9. Prof. Dr. Muladi, S.H. (1994–1998)
+  // 8. Prof. Dr. Muladi, S.H. (1994–1998)
   {
     id: 'prof-muladi',
     name: 'Prof. Dr. Muladi, S.H.',
-    title: 'Rektor Universitas Diponegoro (1994–1998)',
+    title: 'Rektor Universitas Diponegoro 1994–1998',
     years: '1994–1998',
     tenure: '1994–1998',
     role: 'Rektor Universitas Diponegoro (1994–1998) & Guru Besar Ilmu Hukum yang membawa reputasi nasional dan internasional.',
     description: 'Memimpin akselerasi akademik dan tata kelola modern Universitas Diponegoro periode 1994–1998 sebelum mengemban amanah sebagai Menteri Kehakiman RI.',
-    quote: 'Mendorong keunggulan akademik dan kiprah kebangsaan Undip.',
     imagePath: muladiImg,
     category: 'rektorat',
   },
 
-  // 10. Prof. Ir. Eko Budihardjo, M.Sc. (1998–2006)
+  // 9. Prof. Ir. Eko Budihardjo, M.Sc. (1998–2006)
   {
     id: 'prof-eko-budihardjo',
     name: 'Prof. Ir. Eko Budihardjo, M.Sc.',
-    title: 'Rektor Universitas Diponegoro (1998–2006)',
+    title: 'Rektor Universitas Diponegoro 1998–2006',
     years: '1998–2006',
     tenure: '1998–2006',
     role: 'Rektor Universitas Diponegoro periode 1998–2006 yang menguatkan visi arsitektur berkelanjutan dan budaya akademik.',
     description: 'Memimpin pengembangan kawasan kampus Tembalang berbasis wawasan lingkungan serta penguatan otonomi keilmuan pada 1998–2006.',
-    quote: 'Merawat harmoni arsitektur kampus dan budaya akademik.',
     imagePath: ekoImg,
     category: 'rektorat',
   },
 
-  // 11. Prof. Dr. dr. Susilo Wibowo (2006–2010)
+  // 10. Prof. Dr. dr. Susilo Wibowo (2006–2010)
   {
     id: 'prof-susilo-wibowo',
     name: 'Prof. Dr. dr. Susilo Wibowo, M.S., Sp.And.',
-    title: 'Rektor Universitas Diponegoro (2006–2010)',
+    title: 'Rektor Universitas Diponegoro 2006–2010',
     years: '2006–2010',
     tenure: '2006–2010',
     role: 'Rektor Universitas Diponegoro periode 2006–2010 yang memperkuat riset kesehatan dan layanan pendidikan tinggi.',
     description: 'Mendorong transformasi Undip menuju universitas riset dan pengembangan fasilitas kesehatan akademik periode 2006–2010.',
-    quote: 'Mengokohkan fondasi universitas riset unggul.',
     imagePath: susiloImg,
     category: 'rektorat',
   },
 
-  // 12. Prof. Dr. Sudharto P. Hadi (2010–2015)
+  // 11. Prof. Dr. Sudharto P. Hadi (2010–2015)
   {
     id: 'prof-sudharto',
     name: 'Prof. Dr. Sudharto P. Hadi, M.E.S., Ph.D.',
-    title: 'Rektor Universitas Diponegoro (2010–2015)',
+    title: 'Rektor Universitas Diponegoro 2010–2015',
     years: '2010–2015',
     tenure: '2010–2015',
     role: 'Rektor Universitas Diponegoro periode 2010–2015 yang mengantarkan Undip menuju status PTN-BH dan kampus hijau berkelanjutan.',
     description: 'Memimpin pencapaian peringkat kampus berkelanjutan dunia serta persiapan transisi menuju Perguruan Tinggi Negeri Badan Hukum (PTN-BH) periode 2010–2015.',
-    quote: 'Pelopor kampus hijau berkelanjutan dan kesiapan PTN-BH.',
     imagePath: sudhartoImg,
     category: 'rektorat',
   },
 
-  // 13. Prof. Dr. Yos Johan Utama (2015–2024)
+  // 12. Prof. Dr. Yos Johan Utama (2015–2024)
   {
     id: 'prof-yos-johan-utama',
     name: 'Prof. Dr. Yos Johan Utama, S.H., M.Hum.',
-    title: 'Rektor Universitas Diponegoro (2015–2024)',
+    title: 'Rektor Universitas Diponegoro 2015–2024',
     years: '2015–2024',
     tenure: '2015–2024',
     role: 'Rektor Universitas Diponegoro periode 2015–2024 yang memimpin era PTN-BH dan lompatan peringkat dunia.',
     description: 'Memimpin konsolidasi PTN-BH, pembangunan fasilitas ikonik modern termasuk Gedung Muladi Dome, dan akselerasi peringkat Undip di tingkat global pada 2015–2024.',
-    quote: 'Mengantarkan Undip sebagai PTN-BH berdaya saing global.',
     imagePath: johanImg,
     category: 'rektorat',
   },
 
-  // 14. Prof. Dr. Suharnomo (2024–Sekarang)
+  // 13. Prof. Dr. Suharnomo (2024–2029)
   {
     id: 'prof-suharnomo',
     name: 'Prof. Dr. Suharnomo, S.E., M.Si.',
-    title: 'Rektor Universitas Diponegoro (2024–Sekarang)',
-    years: '2024–Sekarang',
-    tenure: '2024–Sekarang',
-    role: 'Rektor Universitas Diponegoro periode 2024–sekarang dengan visi "Undip Bermartabat, Undip Bermanfaat".',
+    title: 'Rektor Universitas Diponegoro 2024–2029',
+    years: '2024–2029',
+    tenure: '2024–2029',
+    role: 'Rektor Universitas Diponegoro periode 2024–2029 dengan visi "Undip Bermartabat, Undip Bermanfaat".',
     description: 'Memimpin penguatan hilirisasi riset, dampak nyata bagi masyarakat, dan reputasi internasional menuju World Class University sejak 2024.',
-    quote: 'Undip Bermartabat, Undip Bermanfaat.',
     imagePath: suharmonoImg,
     category: 'rektorat',
   },
@@ -668,7 +633,7 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     id: 'history-waduk-undip',
     title: 'Waduk Pendidikan Undip & Sabuk Hijau Konservasi',
     category: 'campus-photo',
-    period: '2016–Sekarang',
+    period: 'Sejak 2016',
     shortLabel: 'Waduk & Eco-Campus',
     description: '',
     fullContent: '',
@@ -696,7 +661,7 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     id: 'history-transformation',
     title: 'Transformasi Menuju PTN-BH & World Class University',
     category: 'history',
-    period: '2015–Sekarang',
+    period: 'Sejak 2015',
     shortLabel: 'Transformasi PTN-BH',
     description: '',
     fullContent: '',

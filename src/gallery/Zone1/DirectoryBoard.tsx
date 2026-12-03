@@ -173,7 +173,7 @@ function createDirectoryTexture(): THREE.CanvasTexture {
   const directoryList = [
     { tag: '01', name: 'Ruang Prakarsa — Undip For All', loc: 'Dinding Kiri • Depan', desc: 'Prasasti The Founders (8 Pendiri) & Akta Yayasan 1956.' },
     { tag: '02', name: 'Ruang Patriotisme Diponegoro', loc: 'Dinding Kiri • Belakang', desc: 'Nilai Jujur, Berani, Adil & Penegerian Universitas Diponegoro.' },
-    { tag: '03', name: 'Ruang Dharma Kepemimpinan', loc: 'Dinding Kanan • Depan', desc: 'Estafet Tri Dharma Rektorat Undip beserta masa jabatan.' },
+    { tag: '03', name: 'Ruang Dharma Kepemimpinan', loc: 'Dinding Kanan • Depan', desc: 'Jejak kepemimpinan para Rektor Undip beserta masa bakti.' },
     { tag: '04', name: 'Ruang Widya Puraya', loc: 'Dinding Kanan • Belakang', desc: 'Maket ikonik Undip & transformasi kampus Pleburan–Tembalang.' },
     { tag: '05', name: 'Ruang Pernah Jaya, Tetap Jaya, Makin Jaya', loc: 'Balkon Mezzanine Lt. 2', desc: 'Milestone, Muladi Dome, & Prestasi Nasional hingga Dunia.' },
   ]

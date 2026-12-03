@@ -133,8 +133,7 @@ export function ExhibitInformationPanel({
   const narrationText = useMemo(() => {
     if (!displaySelected) return ''
     if (isFounder && founderData) {
-      const quote = founderData.quote ? ` Kutipan: ${founderData.quote}.` : ''
-      return `${founderData.name}. ${founderData.role}. Periode ${founderData.years}. ${founderData.description}.${quote}`
+      return `${founderData.name}. ${founderData.role}. Periode ${founderData.years}. ${founderData.description}.`
     }
     if (isHistory && historyData) {
       return `${historyData.title}. Periode ${historyData.period}. ${historyData.description}. ${historyData.fullContent}`
@@ -317,7 +316,7 @@ export function ExhibitInformationPanel({
               <div className="gr-gallery-scroll-container">
                 <div className="gr-gallery-badge">
                   <span>ARSIP ASLI DOKUMEN UNDIP ({historyData.galleryImages.length} HALAMAN)</span>
-                  <small>Scroll ke bawah untuk melihat seluruh halaman arsip autentik</small>
+                  <small>Gulir ke bawah untuk melihat seluruh halaman arsip autentik</small>
                 </div>
                 {historyData.galleryImages.map((imgUrl, pageIdx) => (
                   <div key={pageIdx} className="gr-gallery-page-card">
@@ -414,12 +413,6 @@ export function ExhibitInformationPanel({
                     <h4 className="gr-sec-title">Biografi dan Dedikasi</h4>
                     <p className="gr-desc-text">{founderData.description}</p>
                   </>
-                )}
-
-                {founderData.quote && (
-                  <blockquote className="gr-quote">
-                    "{founderData.quote}"
-                  </blockquote>
                 )}
 
                 {!founderData.role && !founderData.description && (

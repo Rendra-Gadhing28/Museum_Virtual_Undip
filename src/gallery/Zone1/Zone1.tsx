@@ -625,7 +625,7 @@ export function Zone1({
               cursor: 'pointer',
             }}
           >
-            ← Kembali ke Base Zone
+            ← Kembali ke Aula Utama
           </button>
           <span style={{ fontSize: '0.85rem', fontWeight: 500, color: '#e2e8f0' }}>
             {activePortal.doorNumber}: {activePortal.title}
@@ -633,7 +633,7 @@ export function Zone1({
         </div>
       )}
 
-      {/* Tombol Suara (BGM & SFX) + Replay Intro di Pojok Kanan Atas */}
+      {/* Tombol Suara (BGM & SFX) + Putar Ulang Pengantar di Pojok Kanan Atas */}
       {!isIntroActive && (
         <>
           <AudioToggleButton />
@@ -644,10 +644,10 @@ export function Zone1({
               museumAudio.playUiClick()
               handleReplayIntro()
             }}
-            title="Putar Ulang Intro Sinematik Engine"
+            title="Putar Ulang Pengantar Sinematik"
           >
             <span className="cinematic-replay-icon">▶</span>
-            <span>Replay Intro</span>
+            <span>Putar Ulang Pengantar</span>
           </button>
         </>
       )}

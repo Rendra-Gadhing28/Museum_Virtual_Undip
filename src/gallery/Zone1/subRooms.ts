@@ -83,7 +83,7 @@ export const ZONE1_PORTAL_DOORS: Zone1PortalDoor[] = [
     id: 'rektorat-pimpinan',
     doorNumber: 'RUANG 03',
     title: 'Ruang Dharma Kepemimpinan',
-    subtitle: 'Estafet Tri Dharma Rektorat Undip',
+    subtitle: 'Jejak Kepemimpinan Rektor Undip',
     wall: 'right',
     position: [HALL.halfWidth - 0.04, 0, 4.0],
     rotationY: -Math.PI / 2,

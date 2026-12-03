@@ -356,7 +356,7 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
             }}
             aria-pressed={quality === 'high'}
           >
-            High (Detail)
+            Tinggi (Detail)
           </button>
           <button
             type="button"
@@ -368,7 +368,7 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
             }}
             aria-pressed={quality === 'low'}
           >
-            Low (Ringan)
+            Rendah (Ringan)
           </button>
         </div>
 

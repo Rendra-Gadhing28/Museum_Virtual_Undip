@@ -457,9 +457,12 @@ export function createFounderPlaqueTexture(founder: Founder, isMainFounder = fal
     }
 
     ctx.textAlign = 'center'
-    const subtitleText = founder.tenure
-      ? `${founder.title ? `${founder.title} • ` : ''}Masa Jabatan: ${founder.tenure}`
-      : founder.title
+    const subtitleText =
+      founder.category === 'rektorat'
+        ? founder.title
+        : founder.tenure
+          ? `${founder.title ? `${founder.title} • ` : ''}Masa Jabatan: ${founder.tenure}`
+          : founder.title
 
     if (subtitleText) {
       // 1. Full Name: Large, bold, majestic serif (WHITE / IVORY)
