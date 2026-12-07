@@ -88,7 +88,7 @@ function Zone1ExposureSync({
 }) {
   const { gl } = useThree()
   useEffect(() => {
-    gl.toneMappingExposure = isInSubRoom ? 1.04 : isLowQuality ? 0.98 : 0.95
+    gl.toneMappingExposure = isInSubRoom ? 1.14 : isLowQuality ? 0.98 : 0.95
   }, [gl, isInSubRoom, isLowQuality])
   return null
 }
@@ -279,7 +279,7 @@ export function Zone1({
   )
 
   const handleSelectHistory = useCallback(
-    (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent>) => {
+    (exhibit: HistoryExhibit, event?: ThreeEvent<MouseEvent> | THREE.Object3D | null) => {
       openExhibitWithCameraFocus({ type: 'history', data: exhibit }, event)
     },
     [openExhibitWithCameraFocus],
@@ -357,11 +357,14 @@ export function Zone1({
     setSelectedExhibit(null)
   }, [])
   const handleClose = useCallback(() => {
-    museumAudio.playModalClose()
+    if (draggedRef.current) return
+    if (selectedExhibit !== null || focusTarget !== null || pendingExhibitRef.current !== null) {
+      museumAudio.playModalClose()
+    }
     pendingExhibitRef.current = null
     setSelectedExhibit(null)
     setFocusTarget(null)
-  }, [])
+  }, [selectedExhibit, focusTarget])
 
   const finishIntro = useCallback(() => {
     markIntroSeen()
@@ -474,6 +477,8 @@ export function Zone1({
   const selectedHistoryId =
     selectedExhibit?.type === 'history' ? (selectedExhibit.data as HistoryExhibit).id : null
 
+  const isExpandedSubRoom = Boolean(activePortal && activePortal.id !== 'rektorat-pimpinan')
+
   return (
     <div className={`gr-root${isMobile ? ' is-mobile' : ''}`}>
       {/* Accessible Screen-Reader & Keyboard Traversal for 3D Exhibits */}
@@ -521,7 +526,7 @@ export function Zone1({
 
       <Canvas
         shadows={!isLightMode}
-        dpr={isLowQuality ? [1, 1] : [1, isMobile ? 1.25 : 2.0]}
+        dpr={isLowQuality ? [1, 1] : [1, isMobile ? 1.25 : 1.5]}
         gl={{
           antialias: !isMobile,
           powerPreference: isMobile ? 'default' : 'high-performance',
@@ -532,14 +537,17 @@ export function Zone1({
         <ZoneGraphicsController zone="zone1" />
         <Zone1ExposureSync isInSubRoom={Boolean(activePortal)} isLowQuality={isLowQuality} />
         <color attach="background" args={['#0e1724']} />
-        <fog attach="fog" args={['#0e1724', 15, 60]} />
+        <fog
+          attach="fog"
+          args={['#0e1724', isExpandedSubRoom ? 45 : 15, isExpandedSubRoom ? 110 : 60]}
+        />
 
         <PerspectiveCamera
           makeDefault
           position={START_POSITION}
           fov={isMobile ? 66 : 56}
           near={0.1}
-          far={55}
+          far={isExpandedSubRoom ? 95 : 55}
         />
 
         {activePortal ? (
@@ -560,7 +568,7 @@ export function Zone1({
           <Suspense fallback={null}>
             <group>
               {/* HDRI Lingkungan Nyata (32-bit EXR) khusus Aula Utama Base Zone — halus & seimbang */}
-              {!isLightMode && <MuseumHDRIEnvironment intensity={0.62} rotationY={-Math.PI / 3} />}
+              {!isLightMode && <MuseumHDRIEnvironment intensity={0.30} rotationY={-Math.PI / 3} />}
 
               {/* Pipeline Post-Processing HDR / Selective Bloom Halus (khusus Base Zone Desktop High) */}
               {!isLowQuality && !isMobile && <Zone1PostProcessing />}
@@ -571,8 +579,8 @@ export function Zone1({
               {/* Atmosfer & Kabut Volumetrik Galeri Museum (Dinonaktifkan pada mode Low) */}
               {!isLowQuality && <VolumetricFogShader density={0.85} isMobile={isMobile} />}
 
-              {/* Penguat Bayangan Sudut & Pertemuan Dinding-Lantai (Dinonaktifkan pada mode Low) */}
-              {!isLowQuality && <SSAOShader enableScreenSpace={!isMobile} isMobile={isMobile} />}
+              {/* Penguat Bayangan Sudut & Pertemuan Dinding-Lantai (Screen-space GTAO dinonaktifkan saat Zone1PostProcessing aktif agar tidak bentrok double EffectComposer) */}
+              {!isLowQuality && <SSAOShader enableScreenSpace={false} isMobile={isMobile} />}
 
               <GalleryLighting
                 castShadows={!isLightMode}
@@ -599,8 +607,8 @@ export function Zone1({
                 position={PODIUM_POS}
                 isSelected={selectedExhibit?.type === 'podium'}
                 isHovered={hoveredId === 'podium'}
-                isMobile={isMobile}
-                showBoardVideo={!isIntroActive}
+                isMobile={isLightMode}
+                showBoardVideo={!isIntroActive && !isLowQuality}
                 onSelect={() => {}}
                 onSelectPrasasti={() => {}}
                 onHover={handleHover}
@@ -624,10 +632,11 @@ export function Zone1({
                 onStateUpdate={setCinematicState}
                 onComplete={finishIntro}
               />
-              <CanvasReadyNotifier onReady={handleCanvasReady} />
             </group>
           </Suspense>
         )}
+
+        <CanvasReadyNotifier onReady={handleCanvasReady} />
 
         <Suspense fallback={null}>
           <ThirdPersonControls

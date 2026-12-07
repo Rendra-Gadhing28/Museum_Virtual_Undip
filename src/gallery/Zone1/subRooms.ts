@@ -82,7 +82,7 @@ export const ZONE1_PORTAL_DOORS: Zone1PortalDoor[] = [
     returnPosition: [HALL.halfWidth - 2.6, EYE_HEIGHT, 4.0],
     roofStyle: 'octagon-dome',
     founderIds: UNDIP_LEADERSHIP_13.map((f) => f.id),
-    historyIds: [],
+    historyIds: ['archives-kronologi-rektor-1961-2019'],
   },
   {
     id: 'pembangunan-kampus',
@@ -147,9 +147,9 @@ export function computeSubRoomDimensions(
   roomId?: Zone1RoomId,
 ): SubRoomDimensions {
   if (roomId === 'yayasan-pendiri') {
-    const halfWidth = 7.0
-    const length = 18.0
-    const height = 7.2
+    const halfWidth = 12.0
+    const length = 28.0
+    const height = 8.0
     const zFront = length / 2
     const zBack = -length / 2
     return {
@@ -169,9 +169,9 @@ export function computeSubRoomDimensions(
   }
 
   if (roomId === 'penegerian-soekarno') {
-    const halfWidth = 7.5
-    const length = 18.0
-    const height = 5.8
+    const halfWidth = 11.0
+    const length = 28.0
+    const height = 6.8
     const zFront = length / 2
     const zBack = -length / 2
     return {
@@ -192,7 +192,7 @@ export function computeSubRoomDimensions(
 
   if (roomId === 'rektorat-pimpinan') {
     const halfWidth = 8.0
-    const length = 17.0
+    const length = 24.0
     const height = 5.8
     const zFront = length / 2
     const zBack = -length / 2
@@ -213,9 +213,9 @@ export function computeSubRoomDimensions(
   }
 
   if (roomId === 'pembangunan-kampus') {
-    const halfWidth = 8.5
-    const length = 19.0
-    const height = 5.8
+    const halfWidth = 11.5
+    const length = 28.0
+    const height = 6.6
     const zFront = length / 2
     const zBack = -length / 2
     return {
@@ -235,9 +235,9 @@ export function computeSubRoomDimensions(
   }
 
   if (roomId === 'muladi-dome') {
-    const halfWidth = 7.5
-    const length = 18.0
-    const height = 5.8
+    const halfWidth = 11.0
+    const length = 27.0
+    const height = 6.6
     const zFront = length / 2
     const zBack = -length / 2
     return {
