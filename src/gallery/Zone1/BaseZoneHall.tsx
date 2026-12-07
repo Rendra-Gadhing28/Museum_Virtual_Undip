@@ -65,11 +65,11 @@ export function BaseZoneHall({
   const mats = useMemo(() => {
     return {
       floor: assetCache.getPBRMaterial('shared-floor-light', 'marble-light', {
-        color: '#f5f0e6',
+        color: '#efeae0',
         repeat: [12, 12],
-        roughness: 0.18,
-        metalness: 0.08,
-        normalScale: 0.35,
+        roughness: 0.24,
+        metalness: 0.05,
+        normalScale: 0.3,
       }),
       taupeWall: assetCache.getPBRMaterial('shared-wood-wainscot-dark', 'wood-dark', {
         color: '#ffffff', // Wood027 dark wood untuk dinding bawah
@@ -99,8 +99,8 @@ export function BaseZoneHall({
         roughness: 0.45,
         metalness: 0.05,
       }),
-      navy: assetCache.getPBRMaterial('bzh-navy-velvet', 'fabric-velvet', {
-        color: '#2563eb',
+      navy: assetCache.getPBRMaterial('bzh-cobalt-velvet', 'fabric-velvet', {
+        color: '#0047AB',
         repeat: [2, 2],
         roughness: 0.82,
         metalness: 0.05,
@@ -117,7 +117,8 @@ export function BaseZoneHall({
         metalness: 0.88,
       }),
       greenFoliage: assetCache.getMaterial('bzh-green', () => new THREE.MeshStandardMaterial({ color: C.green, roughness: 0.9 })),
-      clerestory: assetCache.getMaterial('bzh-clerestory', () => new THREE.MeshStandardMaterial({ color: '#eaf3ff', emissive: C.clerestoryGlow, emissiveIntensity: 1.0 })),
+      clerestory: assetCache.getMaterial('bzh-clerestory-cool-v2', () => new THREE.MeshStandardMaterial({ color: '#d8e6f8', emissive: C.clerestoryGlow, emissiveIntensity: 0.95 })),
+      clerestorySun: assetCache.getMaterial('bzh-clerestory-sun-v2', () => new THREE.MeshStandardMaterial({ color: '#f7efd9', emissive: '#fae2ad', emissiveIntensity: 1.8 })),
       pictureFace: assetCache.getMaterial('bzh-pic-face', () => new THREE.MeshStandardMaterial({ color: '#5e5343', roughness: 0.8 })),
       // Material Medallion Tengah Bertekstur PBR Asli
       medallionGold: assetCache.getPBRMaterial('medallion-gold-brass', 'metal-gold', {
@@ -134,8 +135,8 @@ export function BaseZoneHall({
         metalness: 0.1,
         normalScale: 0.45,
       }),
-      medallionNavy: assetCache.getPBRMaterial('medallion-navy-velvet-core', 'fabric-velvet', {
-        color: '#2563eb', // Royal navy Undip
+      medallionNavy: assetCache.getPBRMaterial('medallion-cobalt-velvet-core', 'fabric-velvet', {
+        color: '#0047AB', // Biru kobalt Undip
         repeat: [2, 2],
         roughness: 0.82,
         metalness: 0.05,
@@ -281,9 +282,14 @@ export function BaseZoneHall({
           {[-20.0, -13.0, -4.0, 7.0].map((pz, pi) => (
             <mesh key={`pilaster-${s}-${pi}`} position={[s * (halfW - 0.07), height / 2, pz]} material={mats.stone} geometry={sharedGeoms.pilaster} />
           ))}
-          {/* Clerestory Windows Emisif di Atas Dinding */}
+          {/* Clerestory Windows Emisif di Atas Dinding (Sisi kanan +X memancarkan kilau matahari HDR) */}
           {range(4).map((ci) => (
-            <mesh key={`clere-${s}-${ci}`} position={[s * (halfW - 0.04), height - 1.4, -16 + ci * 8]} material={mats.clerestory} geometry={sharedGeoms.clerestory} />
+            <mesh
+              key={`clere-${s}-${ci}`}
+              position={[s * (halfW - 0.04), height - 1.4, -16 + ci * 8]}
+              material={s === 1 ? mats.clerestorySun : mats.clerestory}
+              geometry={sharedGeoms.clerestory}
+            />
           ))}
         </group>
       ))}

@@ -5,6 +5,7 @@ import { Text } from '@react-three/drei'
 import type { Founder } from './data/exhibits'
 import { FounderCard } from './FoundersWing'
 import { PortalDoor } from './PortalDoor'
+import { RoomIntroBoard } from './RoomIntroBoard'
 import { assetCache } from './cache'
 
 interface GalleryRoom03Props {
@@ -240,10 +241,10 @@ function InteractiveRectorDirectoryKiosk({
         <mesh position={[0, 0, 0.056]} material={mats.screenGlow} geometry={geos.screenPlane} />
 
         <Text position={[0, 0.26, 0.06]} fontSize={0.046} maxWidth={1.22} textAlign="center" color={C.gold} anchorX="center" anchorY="middle">
-          DIREKTORI JEJAK KEPEMIMPINAN 13 REKTOR UNDIP
+          DIREKTORI JEJAK KEPEMIMPINAN REKTOR UNDIP
         </Text>
         <Text position={[0, 0.14, 0.06]} fontSize={0.040} maxWidth={1.22} textAlign="center" color={C.ivory} anchorX="center" anchorY="middle">
-          1957–2029 • Dari Pleburan Menuju Reputasi Dunia
+          1957–2030 • Dari Pleburan Menuju Reputasi Dunia
         </Text>
         <Text position={[0, -0.04, 0.06]} fontSize={0.038} color="#ffffff" maxWidth={1.22} textAlign="center" anchorX="center" anchorY="middle">
           "Kepemimpinan akademik berintegritas, berwawasan kelautan, dan humanis untuk kemajuan peradaban bangsa."
@@ -303,7 +304,7 @@ export function GalleryRoom03({
   const leftWingFounders = useMemo(() => {
     const ids = [
       'prof-mr-imam-bardjo',
-      'prof-soedarto',
+      'mr-soedarto-rektor',
       'gubernur-mochtar',
       'prof-mr-sunario',
       'prof-jakub-rais',
@@ -312,7 +313,7 @@ export function GalleryRoom03({
   }, [founders])
 
   const rearApseFounders = useMemo(() => {
-    const ids = ['prof-suroyo', 'prof-moeljono', 'prof-muladi']
+    const ids = ['prof-suroyo', 'prof-soedarto', 'prof-moeljono', 'prof-muladi']
     return ids.map((id) => founders.find((f) => f.id === id)).filter((f): f is Founder => Boolean(f))
   }, [founders])
 
@@ -389,19 +390,19 @@ export function GalleryRoom03({
         <mesh position={[0, 0.6, 0.04]} material={mats.walnutWainscot} geometry={geos.frontWainscot} />
         <mesh position={[0, 1.22, 0.08]} material={mats.goldTrim} geometry={geos.frontTrim} />
 
-        {/* Banner Header Monumental Apse Belakang */}
-        <group position={[0, 4.7, 0.15]}>
-          <mesh material={mats.deepNavyApse} geometry={geos.apseBanner} />
-          <mesh position={[0, 0.32, 0.04]} material={mats.goldTrim} geometry={geos.apseBannerTrim} />
-          <mesh position={[0, -0.32, 0.04]} material={mats.goldTrim} geometry={geos.apseBannerTrim} />
-          <Text position={[0, 0, 0.06]} fontSize={0.28} color={C.gold} anchorX="center" anchorY="middle">
-            GALERI REKTORAT UNIVERSITAS DIPONEGORO
-          </Text>
-        </group>
+        {/* Papan Persegi Panjang Menempel Dinding Apse Belakang */}
+        <RoomIntroBoard
+          roomId="rektorat-pimpinan"
+          position={[0, 4.66, 0.1]}
+          width={10.4}
+          height={1.46}
+          wallTheme="rotunda-midnight"
+          isMobile={isMobile}
+        />
 
-        {/* 3 Potret Utama Rektor Penataan & Transisi Monumental */}
+        {/* 4 Potret Utama Rektor Penataan & Transisi Monumental */}
         {rearApseFounders.map((rector, idx) => {
-          const rx = (idx - 1) * 3.6
+          const rx = (idx - 1.5) * 3.2
           return (
             <FounderCard
               key={rector.id}
@@ -437,7 +438,7 @@ export function GalleryRoom03({
             <FounderCard
               key={rector.id}
               founder={rector}
-              index={idx + 3}
+              index={idx + 4}
               position={[-halfW + 0.08, 2.5, itemZ]}
               rotationY={Math.PI / 2}
               isMainFounder={false}
@@ -451,13 +452,13 @@ export function GalleryRoom03({
         })}
       </group>
 
-      {/* 5. DINDING KANAN: 5 Rektor Modernisasi & Keberlanjutan (1998–2029) */}
+      {/* 5. DINDING KANAN: 5 Rektor Modernisasi & Keberlanjutan (1998–2030) */}
       <group>
         {/* Banner Dinding Kanan */}
         <group position={[halfW - 0.15, 4.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <mesh material={mats.navyWall} geometry={geos.sideBanner} />
           <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
-            ERA REPUTASI GLOBAL, PTN-BH &amp; KEBERLANJUTAN (1998–2029)
+            ERA REPUTASI GLOBAL, PTN-BH &amp; KEBERLANJUTAN (1998–2030)
           </Text>
         </group>
 
@@ -468,7 +469,7 @@ export function GalleryRoom03({
             <FounderCard
               key={rector.id}
               founder={rector}
-              index={idx + 8}
+              index={idx + 9}
               position={[halfW - 0.08, 2.5, itemZ]}
               rotationY={-Math.PI / 2}
               isMainFounder={false}
@@ -500,7 +501,7 @@ export function GalleryRoom03({
 
       {/* Kios Direktori Digital Rekam Jejak 13 Rektor */}
       <InteractiveRectorDirectoryKiosk
-        position={[0, 0, 4.4]}
+        position={[0, 0, -5.0]}
         rotationY={0}
         onHover={onHover}
       />
@@ -532,17 +533,8 @@ export function GalleryRoom03({
         variant="exit"
       />
 
-      {/* 9. Pencahayaan Teroptimasi 60 FPS (Consolidated Wall-Wash & Picture Lights) */}
-      <ambientLight color="#fff7ec" intensity={1.35} />
-      <directionalLight position={[0, roomH - 0.5, 2]} color="#fffcf2" intensity={0.65} />
-      {!isMobile && (
-        <>
-          {/* Cahaya Lembut Terarah Merata untuk Dinding Belakang (Apse) */}
-          <pointLight position={[0, 4.4, zBack + 2.5]} color="#fff0d0" intensity={8.0} distance={12} decay={1.8} />
-          {/* Cahaya Sentral Merata untuk Galeri Potret */}
-          <pointLight position={[0, 4.2, 0]} color="#fff0d0" intensity={9.0} distance={16} decay={1.8} />
-        </>
-      )}
+      {/* 9. Pencahayaan Ambient Ruangan Museum (terpisah dari lampu sorot bingkai) */}
+      <ambientLight color="#fff8ee" intensity={2.35} />
     </group>
   )
 }

@@ -69,7 +69,6 @@ export function MuseumInteractivePreloader({
   const handleEnterMuseum = () => {
     museumAudio.unlock()
     museumAudio.playUiClick()
-    museumAudio.startBgm()
     setIsDismissed(true)
     setTimeout(() => {
       if (onLoaded) onLoaded()

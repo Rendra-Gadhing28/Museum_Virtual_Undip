@@ -120,6 +120,7 @@ export function ThirdPersonControls({
   isSubRoom = false,
   focusTarget = null,
   onFocusArrived,
+  onPositionChange,
   avatarId = 'male',
 }: ThirdPersonControlsProps) {
   const { camera, gl } = useThree()
@@ -144,12 +145,18 @@ export function ThirdPersonControls({
   const floorYRef = useRef(initialFloorY)
   const focusAnimatorRef = useRef(new FrameFocusAnimator())
   const onFocusArrivedRef = useRef(onFocusArrived)
+  const onPositionChangeRef = useRef(onPositionChange)
+  const lastSavedTimeRef = useRef(0)
   const restCamPosRef = useRef(new THREE.Vector3())
   const restLookAtRef = useRef(new THREE.Vector3())
 
   useEffect(() => {
     onFocusArrivedRef.current = onFocusArrived
   }, [onFocusArrived])
+
+  useEffect(() => {
+    onPositionChangeRef.current = onPositionChange
+  }, [onPositionChange])
 
   useEffect(() => {
     if (focusTarget) {
@@ -427,7 +434,17 @@ export function ThirdPersonControls({
     const isSprinting =
       keys.current.has('ShiftLeft') ||
       keys.current.has('ShiftRight') ||
-      keys.current.has('Shift')
+      keys.current.has('Shift') ||
+      Boolean(moveInputRef.current?.sprint)
+
+    if (moveInputRef.current?.jump) {
+      moveInputRef.current.jump = false
+      if (!panelOpenRef.current && !isCameraFocusing && Math.abs(pos.current[1] - floorYRef.current) <= 0.15) {
+        vy.current = JUMP_VELOCITY
+        museumAudio.unlock()
+        museumAudio.playJump()
+      }
+    }
 
     const currentSpeed = isSprinting ? RUN_SPEED : WALK_SPEED
 
@@ -441,7 +458,7 @@ export function ThirdPersonControls({
       pos.current[0] = Math.max(bounds.minX, Math.min(bounds.maxX, pos.current[0] + moveX * currentSpeed * dt))
       pos.current[2] = Math.max(bounds.minZ, Math.min(bounds.maxZ, pos.current[2] + moveZ * currentSpeed * dt))
 
-      // Hindari menembus perabotan 3D & monumen (sliding collision response) hanya di Aula Utama Base Zone
+      // Hindari menembus perabotan 3D & monumen (sliding collision response) di Aula Utama Base Zone
       if (!isSubRoom) {
         const resolved = resolveObstacleCollisions(pos.current[0], pos.current[2], pos.current[1])
         pos.current[0] = resolved[0]
@@ -607,6 +624,21 @@ export function ThirdPersonControls({
     if (isNear !== isNearDirectoryRef.current) {
       isNearDirectoryRef.current = isNear
       onProximityChange?.(isNear)
+    }
+
+    if (!disabledRef.current && onPositionChangeRef.current) {
+      const now = performance.now()
+      if (now - lastSavedTimeRef.current >= 450) {
+        lastSavedTimeRef.current = now
+        onPositionChangeRef.current(
+          [
+            Number(pos.current[0].toFixed(2)),
+            Number(pos.current[1].toFixed(2)),
+            Number(pos.current[2].toFixed(2)),
+          ],
+          Number(charYaw.current.toFixed(3)),
+        )
+      }
     }
   })
 

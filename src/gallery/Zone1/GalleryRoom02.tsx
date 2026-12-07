@@ -3,9 +3,9 @@ import * as THREE from 'three'
 import type { ThreeEvent } from '@react-three/fiber'
 import { Text } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
-import { SalonItem } from './HistoryArchivesWing'
 import { PortalDoor } from './PortalDoor'
 import { DiponegoroStatue } from './DiponegoroStatue'
+import { RoomIntroBoard } from './RoomIntroBoard'
 import { assetCache } from './cache'
 
 interface GalleryRoom02Props {
@@ -241,7 +241,7 @@ function InteractiveAudiovisualKiosk({
           ARSIP AUDIOVISUAL PIDATO BUNG KARNO (1960)
         </Text>
         <Text position={[0, 0.12, 0.06]} fontSize={0.045} color={C.ivory} anchorX="center" anchorY="middle">
-          "Peringatan Dies Natalis III Universitas Semarang"
+          "Penganugerahan Nama Universitas Diponegoro (9 Januari 1960)"
         </Text>
         <Text position={[0, -0.04, 0.06]} fontSize={0.042} color="#ffffff" maxWidth={1.15} textAlign="center" anchorX="center" anchorY="middle">
           "Jadikanlah Universitas Diponegoro ini benteng kecerdasan dan nyala api patriotisme bangsa!"
@@ -328,9 +328,6 @@ function MonumentalRecessedPortal({
 
         {/* Balok Architrave Atas Ivory */}
         <mesh position={[0, 5.2, 0]} material={mats.ivoryArch} geometry={geoms.architrave} />
-        {/* Lis Profil Emas Architrave */}
-        <mesh position={[0, 4.85, 0.18]} material={mats.goldTrim} geometry={geoms.trimLower} />
-        <mesh position={[0, 5.5, 0.18]} material={mats.goldTrim} geometry={geoms.trimUpper} />
 
         {/* Bingkai Dalam Kayu Walnut & Lis Emas */}
         <mesh position={[-3.05, 2.7, 0.08]} material={mats.walnutArch} geometry={geoms.walnutSide} />
@@ -341,12 +338,15 @@ function MonumentalRecessedPortal({
         <mesh position={[0, 2.7, 0.02]} material={mats.navyWall} geometry={geoms.niche} />
       </group>
 
-      {/* 3. Inskripsi Monumental Emas di Atas Portal */}
-      <group position={[0, 5.2, 0.22]}>
-        <Text fontSize={0.16} maxWidth={7.2} textAlign="center" color={C.gold} anchorX="center" anchorY="middle">
-          AMANAT PRESIDEN SOEKARNO &amp; PENEGERIAN UNIVERSITAS DIPONEGORO (1960)
-        </Text>
-      </group>
+      {/* 3. Papan Persegi Panjang Menempel Dinding Belakang Portal */}
+      <RoomIntroBoard
+        roomId="penegerian-soekarno"
+        position={[0, 3.92, 0.14]}
+        width={5.5}
+        height={1.42}
+        wallTheme="prussian-regal"
+        isMobile={isMobile}
+      />
 
       {/* 4. Patung Pangeran Diponegoro langsung di atas lantai tanpa blok tambahan */}
       <group position={[0, 0, 1.2]}>
@@ -364,19 +364,6 @@ function MonumentalRecessedPortal({
         />
       </group>
 
-      {/* 5. Pencahayaan Sorot Monumental Sentral Patung Diponegoro */}
-      {!isMobile && (
-        <spotLight
-          position={[0, 5.4, 3.2]}
-          target-position={[0, 2.2, 1.2]}
-          color="#fff8ed"
-          intensity={18}
-          angle={0.65}
-          penumbra={0.55}
-          decay={1.6}
-          distance={16}
-        />
-      )}
     </group>
   )
 }
@@ -412,26 +399,6 @@ export function GalleryRoom02({
     () => histories.find((h) => h.id === 'artwork-diponegoro-center'),
     [histories],
   )
-  const leftExhibits = useMemo(
-    () =>
-      histories.filter(
-        (h) =>
-          h.id === 'decree-sk-mendikbud-1960' ||
-          h.id === 'decree-sk-1961' ||
-          h.id === 'decree-lembaran-negara' ||
-          h.id === 'history-dies-natalis-pertempuran5hari',
-      ),
-    [histories],
-  )
-  const rightExhibits = useMemo(
-    () =>
-      histories.filter(
-        (h) =>
-          h.id === 'archives-soekarno-1960' ||
-          h.id === 'early-photo-soekarno-visit',
-      ),
-    [histories],
-  )
 
   const mats = useMemo(() => {
     return {
@@ -465,9 +432,6 @@ export function GalleryRoom02({
       trackRod: assetCache.getGeometry(`r2-track-rod-${roomL}`, () => new THREE.BoxGeometry(0.06, 0.06, roomL - 4)),
       canister: assetCache.getGeometry('r2-canister-cyl', () => new THREE.CylinderGeometry(0.06, 0.07, 0.16, 16)),
       canisterLens: assetCache.getGeometry('r2-canister-lens', () => new THREE.CircleGeometry(0.055, 16)),
-      sconceHousing: assetCache.getGeometry('r2-sconce-housing', () => new THREE.BoxGeometry(0.5, 0.04, 0.14)),
-      sconceEmitter: assetCache.getGeometry('r2-sconce-emitter', () => new THREE.PlaneGeometry(0.42, 0.08)),
-      bannerHeader: assetCache.getGeometry(`r2-banner-header-${roomL}`, () => new THREE.BoxGeometry(roomL - 4, 0.55, 0.06)),
     }
   }, [roomL, roomW])
 
@@ -541,7 +505,7 @@ export function GalleryRoom02({
         width={1.4}
         height={0.92}
         onSelect={() => {
-          const doc = histories.find((h) => h.id === 'decree-sk-1961')
+          const doc = histories.find((h) => h.id === 'archives-soekarno-1960')
           if (doc) onSelectHistory(doc)
         }}
         onHover={onHover}
@@ -549,8 +513,8 @@ export function GalleryRoom02({
 
       {/* Kios Audiovisual Interaktif Pidato Soekarno */}
       <InteractiveAudiovisualKiosk
-        position={[0, 0, 2.8]}
-        rotationY={0}
+        position={[2.9, 0, 1.8]}
+        rotationY={-0.35}
         isSelected={selectedHistoryId === 'archives-soekarno-1960'}
         isHovered={hoveredId === 'kiosk-soekarno'}
         onClick={() => {
@@ -572,109 +536,7 @@ export function GalleryRoom02({
         onHover={onHover}
       />
 
-      {/* 7. DINDING KIRI: Arsip Penegerian & Surat Keputusan Pemerintah (1960–1961) */}
-      <group>
-        {/* Banner Header Dinding Kiri */}
-        <group position={[-halfW + 0.15, 4.3, 0]} rotation={[0, Math.PI / 2, 0]}>
-          <mesh geometry={ceilGeoms.bannerHeader}>
-            <meshStandardMaterial color={C.navy} />
-          </mesh>
-          <Text position={[0, 0, 0.04]} fontSize={0.25} color={C.gold} anchorX="center" anchorY="middle">
-            DOKUMEN HUKUM PENEGERIAN UNIVERSITAS DIPONEGORO (PP NO. 7 / 1961)
-          </Text>
-        </group>
-
-        {/* Koleksi Pameran Kiri */}
-        {leftExhibits.map((item, idx) => {
-          const spacing = (roomL - 5.0) / Math.max(1, leftExhibits.length - 1)
-          const itemZ = -roomL / 2 + 2.5 + idx * spacing
-          return (
-            <group key={item.id}>
-              {/* Lampu Sorot Sconce Aksen di Atas Bingkai (Glow Emissive Teroptimasi) */}
-              <group position={[-halfW + 0.35, 3.8, itemZ]} rotation={[0, Math.PI / 2, 0]}>
-                <mesh geometry={ceilGeoms.sconceHousing}>
-                  <meshStandardMaterial color={C.gold} metalness={0.7} roughness={0.3} />
-                </mesh>
-                <mesh position={[0, -0.03, 0]} geometry={ceilGeoms.sconceEmitter}>
-                  <meshStandardMaterial color="#fffbe8" emissive="#ffdd8f" emissiveIntensity={4} />
-                </mesh>
-              </group>
-
-              <SalonItem
-                config={{
-                  exhibitId: item.id,
-                  z: itemZ,
-                  y: 2.5,
-                  width: 2.1,
-                  height: 1.6,
-                  frameColor: C.gold,
-                }}
-                exhibit={item}
-                position={[-halfW + 0.08, 2.5, itemZ]}
-                rotationY={Math.PI / 2}
-                isSelected={selectedHistoryId === item.id}
-                isHovered={hoveredId === item.id}
-                isMobile={isMobile}
-                onSelect={onSelectHistory}
-                onHover={onHover}
-              />
-            </group>
-          )
-        })}
-      </group>
-
-      {/* 8. DINDING KANAN: Dokumentasi Foto Kunjungan & Pidato Presiden Soekarno */}
-      <group>
-        {/* Banner Header Dinding Kanan */}
-        <group position={[halfW - 0.15, 4.3, 0]} rotation={[0, -Math.PI / 2, 0]}>
-          <mesh geometry={ceilGeoms.bannerHeader}>
-            <meshStandardMaterial color={C.navy} />
-          </mesh>
-          <Text position={[0, 0, 0.04]} fontSize={0.25} color={C.gold} anchorX="center" anchorY="middle">
-            DOKUMENTASI KUNJUNGAN BUNG KARNO — DIES NATALIS III (9 JANUARI 1960)
-          </Text>
-        </group>
-
-        {/* Koleksi Pameran Kanan */}
-        {rightExhibits.map((item, idx) => {
-          const spacing = (roomL - 6.0) / Math.max(1, rightExhibits.length - 1)
-          const itemZ = -roomL / 2 + 3.0 + idx * spacing
-          return (
-            <group key={item.id}>
-              {/* Lampu Sorot Sconce Aksen di Atas Bingkai (Glow Emissive Teroptimasi) */}
-              <group position={[halfW - 0.35, 3.8, itemZ]} rotation={[0, -Math.PI / 2, 0]}>
-                <mesh geometry={ceilGeoms.sconceHousing}>
-                  <meshStandardMaterial color={C.gold} metalness={0.7} roughness={0.3} />
-                </mesh>
-                <mesh position={[0, -0.03, 0]} geometry={ceilGeoms.sconceEmitter}>
-                  <meshStandardMaterial color="#fffbe8" emissive="#ffdd8f" emissiveIntensity={4} />
-                </mesh>
-              </group>
-
-              <SalonItem
-                config={{
-                  exhibitId: item.id,
-                  z: itemZ,
-                  y: 2.5,
-                  width: 2.1,
-                  height: 1.6,
-                  frameColor: C.gold,
-                }}
-                exhibit={item}
-                position={[halfW - 0.08, 2.5, itemZ]}
-                rotationY={-Math.PI / 2}
-                isSelected={selectedHistoryId === item.id}
-                isHovered={hoveredId === item.id}
-                isMobile={isMobile}
-                onSelect={onSelectHistory}
-                onHover={onHover}
-              />
-            </group>
-          )
-        })}
-      </group>
-
-      {/* 9. Pintu Keluar Menuju Base Zone (Dinding Depan) */}
+      {/* 7. Pintu Keluar Menuju Base Zone (Dinding Depan) */}
       <PortalDoor
         id="exit-to-base-zone-02"
         doorNumber="KELUAR"
@@ -688,15 +550,8 @@ export function GalleryRoom02({
         variant="exit"
       />
 
-      {/* 10. Pencahayaan Galeri Terarah & Berwibawa */}
-      <ambientLight color="#fff6eb" intensity={1.15} />
-      <directionalLight position={[2, roomH - 0.5, 3]} color="#fffcf5" intensity={0.55} />
-      {!isMobile && (
-        <>
-          <pointLight position={[0, roomH - 1.2, -4.0]} color="#fff7ec" intensity={4.0} distance={14} decay={1.7} />
-          <pointLight position={[0, roomH - 1.2, 1.5]} color="#fff7ec" intensity={4.0} distance={14} decay={1.7} />
-        </>
-      )}
+      {/* 8. Pencahayaan Ambient Ruangan Museum (terpisah dari lampu sorot bingkai) */}
+      <ambientLight color="#fff7ec" intensity={2.35} />
     </group>
   )
 }

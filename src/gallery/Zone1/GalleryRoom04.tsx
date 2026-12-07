@@ -5,6 +5,7 @@ import { Text } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
 import { SalonItem } from './HistoryArchivesWing'
 import { PortalDoor } from './PortalDoor'
+import { RoomIntroBoard } from './RoomIntroBoard'
 import { assetCache } from './cache'
 
 interface GalleryRoom04Props {
@@ -244,11 +245,13 @@ export function GalleryRoom04({
   const zFront = roomL / 2
   const zBack = -roomL / 2
 
-  // Pengelompokan 6 Koleksi Sejarah Transformasi Fisik
-  const leftExhibits = useMemo(
-    () => histories.filter((h) => h.id === 'early-campus-pleburan' || h.id === 'history-groundbreaking-tembalang' || h.id === 'history-masterplan-tembalang'),
-    [histories],
-  )
+  // Pengelompokan 6 Koleksi Sejarah Transformasi Fisik (kronologis kiri ke kanan)
+  const leftExhibits = useMemo(() => {
+    const order = ['early-campus-pleburan', 'history-masterplan-tembalang', 'history-groundbreaking-tembalang']
+    return order
+      .map((id) => histories.find((h) => h.id === id))
+      .filter((h): h is HistoryExhibit => Boolean(h))
+  }, [histories])
   const rightExhibits = useMemo(
     () => histories.filter((h) => h.id === 'history-widya-puraya' || h.id === 'history-rsnd' || h.id === 'history-waduk-undip'),
     [histories],
@@ -301,46 +304,28 @@ export function GalleryRoom04({
       {/* Dinding Depan (Arah Pintu Keluar) */}
       <mesh position={[0, roomH / 2, zFront]} rotation={[0, Math.PI, 0]} material={mats.lightWall} geometry={geos.frontWall} />
 
-      {/* 3. DINDING BELAKANG: Masterplan Kawasan Kampus Tembalang (212 Hektar) */}
+      {/* 3. DINDING BELAKANG: Papan Persegi Panjang Menempel Dinding Ruang Widya Puraya */}
       <group position={[0, 0, zBack]}>
         <mesh position={[0, roomH / 2, 0]} material={mats.greigePanel} geometry={geos.frontWall} />
 
-        {/* Panel Peta Masterplan Raksasa di Dinding Belakang */}
-        <mesh position={[0, 3.2, 0.08]} material={mats.blueprintRibbon} geometry={geos.masterplanPanel} />
-        <mesh position={[0, 4.62, 0.11]} material={mats.goldTrim} geometry={geos.masterplanTrim} />
-        <mesh position={[0, 1.78, 0.11]} material={mats.goldTrim} geometry={geos.masterplanTrim} />
-
-        {/* Header Teks Masterplan & Maket Ikonik */}
-        <group position={[0, 4.15, 0.14]}>
-          <Text fontSize={0.28} color={C.deepNavy} anchorX="center" anchorY="middle">
-            MAKET IKONIK &amp; MASTERPLAN KAMPUS UNIVERSITAS DIPONEGORO
-          </Text>
-          <Text position={[0, -0.32, 0]} fontSize={0.16} color="#45382b" anchorX="center" anchorY="middle">
-            Transformasi Ruang Hidup Akademik dari Kampus Pleburan Menuju Kawasan Terpadu Tembalang (212 Ha)
-          </Text>
-        </group>
-
-        {/* Diagram Garis Waktu Transformasi Fisik */}
-        <group position={[0, 2.5, 0.14]}>
-          <Text fontSize={0.13} color="#2b2015" maxWidth={roomW - 4.2} textAlign="center" anchorX="center" anchorY="middle">
-            1957: Panti Budaya &amp; Pleburan • 1985: Six Universities Development Program (SUDRP) • 1987: Peletakan Batu Pertama Tembalang{'\n'}
-            1993: Peresmian Widya Puraya • 2014: RSND &amp; Fakultas Kedokteran • 2016: Waduk Konservasi &amp; Eco-Campus Mandiri
-          </Text>
-        </group>
+        <RoomIntroBoard
+          roomId="pembangunan-kampus"
+          position={[0, 3.35, 0.08]}
+          width={9.4}
+          height={2.5}
+          wallTheme="architectural-slate"
+          isMobile={isMobile}
+        />
       </group>
 
       {/* 4. Pita Panel Arsitektur Horizontal (Panoramic Blueprint Ribbon) di Dinding Kiri & Kanan */}
       {/* Sisi Kiri: Pita Cetak Biru Pleburan & Peletakan Batu Pertama */}
       <mesh position={[-halfW + 0.08, 2.5, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.blueprintRibbon} geometry={geos.blueprintRibbon} />
-      <mesh position={[-halfW + 0.11, 3.62, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
-      <mesh position={[-halfW + 0.11, 1.38, 0]} rotation={[0, Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
 
       {/* Sisi Kanan: Pita Cetak Biru Widya Puraya, RSND, & Waduk */}
       <mesh position={[halfW - 0.08, 2.5, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.blueprintRibbon} geometry={geos.blueprintRibbon} />
-      <mesh position={[halfW - 0.11, 3.62, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
-      <mesh position={[halfW - 0.11, 1.38, 0]} rotation={[0, -Math.PI / 2, 0]} material={mats.goldTrim} geometry={geos.blueprintTrim} />
 
-      {/* 5. Koleksi Pameran Dinding Kiri (Pleburan s.d. Masterplan) */}
+      {/* 5. Koleksi Pameran Dinding Kiri (Pleburan s.d. Peletakan Batu Pertama) */}
       <group>
         <group position={[-halfW + 0.15, 4.4, 0]} rotation={[0, Math.PI / 2, 0]}>
           <mesh material={mats.navyRibbon} geometry={geos.navyRibbon} />
@@ -350,7 +335,7 @@ export function GalleryRoom04({
         </group>
 
         {leftExhibits.map((item, idx) => {
-          const itemZ = -4.2 + idx * 4.2
+          const itemZ = 4.2 - idx * 4.2
           return (
             <group key={item.id}>
               <SalonItem
@@ -380,8 +365,8 @@ export function GalleryRoom04({
       <group>
         <group position={[halfW - 0.15, 4.4, 0]} rotation={[0, -Math.PI / 2, 0]}>
           <mesh material={mats.navyRibbon} geometry={geos.navyRibbon} />
-          <Text position={[0, 0, 0.04]} fontSize={0.24} color={C.gold} anchorX="center" anchorY="middle">
-            TRANSFORMASI FISIK MODERN &amp; FASILITAS TERPADU TEMBALANG
+          <Text position={[0, 0, 0.04]} fontSize={0.22} color={C.gold} anchorX="center" anchorY="middle">
+            TRANSFORMASI FISIK MODERN &amp; FASILITAS TERPADU TEMBALANG (1993–SEKARANG)
           </Text>
         </group>
 
@@ -449,15 +434,8 @@ export function GalleryRoom04({
         variant="exit"
       />
 
-      {/* 10. Pencahayaan Terang, Netral, & Teroptimasi 60 FPS */}
-      <ambientLight color="#ffffff" intensity={1.35} />
-      <directionalLight position={[2, roomH - 0.5, 2]} color="#fffaf0" intensity={0.65} />
-      {!isMobile && (
-        <>
-          <pointLight position={[0, roomH - 1.2, -3.2]} color="#fffcf5" intensity={7.0} distance={16} decay={1.8} />
-          <pointLight position={[0, roomH - 1.2, 3.2]} color="#fffcf5" intensity={7.0} distance={16} decay={1.8} />
-        </>
-      )}
+      {/* 10. Pencahayaan Ambient Ruangan Museum (terpisah dari lampu sorot bingkai) */}
+      <ambientLight color="#fffaf4" intensity={2.2} />
     </group>
   )
 }

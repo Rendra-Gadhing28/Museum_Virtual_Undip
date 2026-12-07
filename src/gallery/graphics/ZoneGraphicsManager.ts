@@ -115,16 +115,18 @@ class ZoneGraphicsManagerClass {
 
     const isLow = this.qualityMode === 'low'
 
-    // 1. Konfigurasi Renderer Utama (Ringan & Tanpa Re-kompilasi Shader / PMREM / ShadowMap)
+    // 1. Konfigurasi Renderer Utama (Khusus Zona 1: high-fidelity HDR ACES Filmic + pixel ratio tajam)
     gl.outputColorSpace = THREE.SRGBColorSpace
-    gl.toneMapping = cfg.toneMapping
-    gl.toneMappingExposure = 1.0
-    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLow ? 1.0 : 1.25))
+    gl.toneMapping = zoneId === 'zone1' ? THREE.ACESFilmicToneMapping : cfg.toneMapping
+    gl.toneMappingExposure = zoneId === 'zone1' && !isLow ? 0.95 : 1.0
+    gl.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, isLow ? 1.0 : zoneId === 'zone1' ? 2.0 : 1.25),
+    )
 
-    // 2. Aktifkan PCFSoftShadowMap saat High, matikan sepenuhnya saat Low
+    // 2. Aktifkan PCFShadowMap saat High, matikan sepenuhnya saat Low
     gl.shadowMap.enabled = !isLow
     if (!isLow) {
-      gl.shadowMap.type = THREE.PCFSoftShadowMap
+      gl.shadowMap.type = zoneId === 'zone1' ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap
     }
     if (isLow && scene.environment) {
       scene.environment = null

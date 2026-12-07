@@ -12,6 +12,11 @@ const LOW_PBR_FALLBACK_COLORS: Record<PBRTextureType, string> = {
   'plaster-white': '#e9e1d3',
   'granite-dark': '#444444',
   'fabric-velvet': '#1d3557',
+  'zona2-tiles': '#D9CBB5',
+  'zona2-wood': '#49372C',
+  'zona2-fabric': '#673C38',
+  'zona2-wicker': '#8B765D',
+  'zona3-fabric-dark': '#2b2e36',
 }
 
 /**
@@ -31,6 +36,11 @@ export type PBRTextureType =
   | 'plaster-white'
   | 'granite-dark'
   | 'fabric-velvet'
+  | 'zona2-tiles'
+  | 'zona2-wood'
+  | 'zona2-fabric'
+  | 'zona2-wicker'
+  | 'zona3-fabric-dark'
 
 export interface PBRMaterialOptions {
   color?: string | number

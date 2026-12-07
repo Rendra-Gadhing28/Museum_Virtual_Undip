@@ -26,51 +26,60 @@ export function GalleryLighting({
   return (
     <group>
       {/* Target Arah Sinar Matahari (Mengarah ke area tengah aula & patung monumental) */}
-      <object3D ref={sunTargetRef} position={[0, 1.2, -6.0]} />
+      <object3D ref={sunTargetRef} position={[-2.0, 0.8, -5.0]} />
 
-      {/* 1. CAHAYA MATAHARI UTAMA (Directional Light R3F) */}
+      {/* 1. CAHAYA MATAHARI UTAMA (Halus & tidak menyilaukan mata) */}
       <directionalLight
-        position={[14, 20, 10]}
+        position={[18, 22, 6]}
         target={sunTargetRef.current || undefined}
-        color="#fff4e0"
-        intensity={isLowQuality ? 1.8 : 2.1}
+        color="#fff2dc"
+        intensity={isLowQuality ? 1.5 : 1.75}
         castShadow={castShadows && !isLowQuality}
         shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-near={1.0}
-        shadow-camera-far={48.0}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
-        shadow-bias={-0.00015}
-        shadow-normalBias={0.025}
+        shadow-camera-far={54.0}
+        shadow-camera-left={-24}
+        shadow-camera-right={24}
+        shadow-camera-top={24}
+        shadow-camera-bottom={-24}
+        shadow-bias={-0.00012}
+        shadow-normalBias={0.022}
       />
+
+      {/* 1B. KILAU SPEKULAR MATAHARI SUDUT RENDAH (Halus di marmer & pilaster) */}
+      {!isLowQuality && (
+        <directionalLight
+          position={[16, 9, -2]}
+          color="#ffe7bd"
+          intensity={0.45}
+        />
+      )}
 
       {/* 2. CAHAYA PANTULAN LANGIT (Cool Sky Dome Fill) */}
       <directionalLight
-        position={[-12, 14, -8]}
-        color="#c8dcfa"
-        intensity={0.42}
+        position={[-14, 15, -8]}
+        color="#c6dcfb"
+        intensity={0.4}
       />
 
       {/* 3. AMBIENT & HEMISPHERE (Dinaikkan pada mode Low untuk kompensasi tanpa HDRI) */}
-      <ambientLight color="#fff6eb" intensity={isLowQuality ? 0.85 : 0.5} />
-      <hemisphereLight args={['#f4f8ff', museumPalette.floor, isLowQuality ? 0.85 : 0.55]} />
+      <ambientLight color="#fff6eb" intensity={isLowQuality ? 0.78 : 0.42} />
+      <hemisphereLight args={['#f4f8ff', museumPalette.floor, isLowQuality ? 0.75 : 0.45]} />
 
-      {/* 4. POIN AKSEN PLAFON (Pendaran lampu hangat di bawah langit-langit atrium) */}
+      {/* 4. POIN AKSEN PLAFON (Pendaran lampu hangat lembut di bawah langit-langit atrium) */}
       {!isMobile && !isLowQuality && (
         <>
           <pointLight
             position={[0, HALL.height - 1.2, 4.0]}
             color="#fff2db"
-            intensity={10.0}
+            intensity={4.8}
             distance={26}
             decay={1.8}
           />
           <pointLight
             position={[0, HALL.height - 1.2, -12.0]}
             color="#fff2db"
-            intensity={10.0}
+            intensity={4.8}
             distance={26}
             decay={1.8}
           />

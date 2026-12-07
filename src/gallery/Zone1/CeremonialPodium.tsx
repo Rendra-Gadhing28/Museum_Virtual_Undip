@@ -294,10 +294,10 @@ export function CeremonialPodium({
         },
       ),
       navyWallPanel: assetCache.getPBRMaterial(
-        'pod-navy-velvet-wall-v2',
+        'pod-cobalt-velvet-wall-v1',
         'fabric-velvet',
         {
-          color: '#3b82f6', // Biru royal navy nyata & luminous, tidak hitam pekat!
+          color: '#0047AB', // Biru kobalt
           repeat: [12, 6],
           roughness: 0.85,
           metalness: 0.04,
@@ -305,10 +305,10 @@ export function CeremonialPodium({
         },
       ),
       navyPanel: assetCache.getPBRMaterial(
-        'pod-navy-velvet-panel-v2',
+        'pod-cobalt-velvet-panel-v1',
         'fabric-velvet',
         {
-          color: '#4b88e6',
+          color: '#0047AB',
           repeat: [6, 4],
           roughness: 0.85,
           metalness: 0.04,
@@ -718,7 +718,7 @@ export function CeremonialPodium({
           </mesh>
           {/* Static Curved Fabric Mesh */}
           <StaticCurvedFlag
-            position={[0.54, 2.7, 0]}
+            position={[0.54, 3.22, 0]}
             width={1.08}
             height={0.72}
             texture={indoFlagTexture}
@@ -738,7 +738,7 @@ export function CeremonialPodium({
           </mesh>
           {/* Static Curved Fabric Mesh */}
           <StaticCurvedFlag
-            position={[0.54, 2.7, 0]}
+            position={[0.54, 3.22, 0]}
             width={1.08}
             height={0.72}
             texture={undipFlagTexture}

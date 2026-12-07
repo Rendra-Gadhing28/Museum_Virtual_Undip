@@ -1,16 +1,18 @@
-import ekoImg from '../../../assets/eko.webp'
 import imamImg from '../../../assets/imam.webp'
-import jacubImg from '../../../assets/jacub.webp'
-import johanImg from '../../../assets/johan.webp'
-import mochtarImg from '../../../assets/mochtar.webp'
-import moeljonoImg from '../../../assets/moeljono.webp'
-import muladiImg from '../../../assets/muladi.webp'
 import sudartoImg from '../../../assets/sudarto.webp'
-import sudhartoImg from '../../../assets/sudharto.webp'
-import suharmonoImg from '../../../assets/suharmono.webp'
-import sunarioImg from '../../../assets/sunario.webp'
-import suroyoImg from '../../../assets/suroyo.webp'
-import susiloImg from '../../../assets/susilo.webp'
+import rektor1Img from '../../../assets/rektorat/1.jpg'
+import rektor2Img from '../../../assets/rektorat/2.jpg'
+import rektor3Img from '../../../assets/rektorat/3.jpg'
+import rektor4Img from '../../../assets/rektorat/4.jpg'
+import rektor5Img from '../../../assets/rektorat/5.jpg'
+import rektor6Img from '../../../assets/rektorat/6.jpg'
+import rektor7Img from '../../../assets/rektorat/7.jpg'
+import rektor8Img from '../../../assets/rektorat/8.jpg'
+import rektor9Img from '../../../assets/rektorat/9.jpg'
+import rektor10Img from '../../../assets/rektorat/10.jpg'
+import rektor11Img from '../../../assets/rektorat/11.jpg'
+import rektor12Img from '../../../assets/rektorat/12.jpg'
+import rektor13Img from '../../../assets/rektorat/13.jpg'
 
 export interface Founder {
   id: string
@@ -132,107 +134,120 @@ export const UNDIP_FOUNDERS_8: Founder[] = [
 export const UNDIP_FOUNDERS_5: Founder[] = UNDIP_FOUNDERS_8
 
 export const UNDIP_LEADERSHIP_13: Founder[] = [
-  // 1. Imam Bardjo (1957–1958)
+  // 1. Imam Bardjo (1957–1961)
   {
     id: 'prof-mr-imam-bardjo',
     name: 'Mr. Imam Bardjo, S.H.',
-    title: 'Presiden Pertama Universitas Semarang 1957–1958',
-    years: '1957–1958',
-    tenure: '1957–1958',
+    title: 'Presiden Universitas Diponegoro 1957–1961',
+    years: '1957–1961',
+    tenure: '1957–1961',
     role: 'Presiden Universitas pertama yang membuka perkuliahan resmi perdana pada 9 Januari 1957 dan salah satu dari empat jaksa perintis pendiri universitas.',
     description: 'Berdasarkan dokumen resmi Narasi Sejarah Pendirian Undip, pada 9 Januari 1957 Universitas Semarang resmi dibuka dengan Presiden Universitas yang pertama adalah Mr. Imam Bardjo. Bersama empat tokoh perintis jaksa di Kejaksaan Negeri Semarang, beliau memperjuangkan terwujudnya perguruan tinggi kebanggaan masyarakat Semarang dan Jawa Tengah.',
-    imagePath: imamImg,
+    imagePath: rektor1Img,
     category: 'rektorat',
   },
 
-  // 2. Prof. Soedarto (2 Masa Jabatan: 1958–1960 & 1977–1986)
+  // 2. Mr. Soedarto (Plt Rektor: 1958–1960)
   {
-    id: 'prof-soedarto',
-    name: 'Prof. Soedarto, S.H.',
-    title: 'Ketua Yayasan & Rektor Universitas Diponegoro 1958–1960 & 1977–1986',
-    years: '1958–1960 & 1977–1986',
-    tenure: '1958–1960 (Mr. Soedarto, S.H.) & 1977–1986 (Prof. Soedarto, S.H.)',
-    role: 'Ketua pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956) sekaligus pimpinan universitas pada dua masa bakti, yaitu periode 1958–1960 dan periode 1977–1986.',
-    description: 'Berdasarkan Turunan Akta Notaris No. 59 tanggal 21 Desember 1956, beliau ditunjuk sebagai Ketua pertama Pengurus Yayasan Universitas Semarang. Beliau mengemban dua masa jabatan kepemimpinan universitas: pada masa jabatan pertama tahun 1958–1960 beliau masih menyandang gelar Mr. (Meester in de Rechten), sedangkan pada masa jabatan kedua tahun 1977–1986 (dua periode berturut-turut: 1977–1982 dan 1982–1986) beliau telah menyandang gelar profesor sebagai Prof. Soedarto dan merintis rencana strategis perluasan kampus menuju kawasan Tembalang.',
-    imagePath: sudartoImg,
+    id: 'mr-soedarto-rektor',
+    name: 'Mr. Soedarto, S.H.',
+    title: 'Plt Rektor Universitas Diponegoro 1958–1960',
+    years: '1958–1960',
+    tenure: '1958–1960',
+    role: 'Ketua pertama Pengurus Yayasan Universitas Semarang (Akta Notaris No. 59 Tahun 1956) sekaligus pelaksana tugas pimpinan universitas pada periode 1958–1960.',
+    description: 'Berdasarkan Turunan Akta Notaris No. 59 tanggal 21 Desember 1956, beliau ditunjuk sebagai Ketua pertama Pengurus Yayasan Universitas Semarang. Pada periode 1958–1960, beliau menjabat sebagai Pelaksana Tugas (Plt) pimpinan universitas saat masih menyandang gelar Mr. (Meester in de Rechten) dan mengawal fondasi awal penyelenggaraan Universitas Semarang.',
+    imagePath: rektor6Img,
     category: 'rektorat',
   },
 
-  // 3. Mochtar (1960–1962)
+  // 3. Mochtar (15 Mei – 30 Agustus 1963)
   {
     id: 'gubernur-mochtar',
     name: 'Mochtar',
-    title: 'Ketua Presidium / Rektor Universitas Diponegoro 1960–1962',
-    years: '1960–1962',
-    tenure: '1960–1962',
-    role: 'Ketua Presidium / Dewan Pelindung Universitas Diponegoro pada masa transisi penegerian 1960–1962.',
-    description: 'Memimpin Universitas Diponegoro pada masa awal penegerian berdasarkan SK Mendikbud No. 101247/UU dan PP No. 7 Tahun 1961.',
-    imagePath: mochtarImg,
+    title: 'Rektor Universitas Diponegoro 15 Mei – 30 Agustus 1963',
+    years: '15 Mei – 30 Agustus 1963',
+    tenure: '15 Mei – 30 Agustus 1963',
+    role: 'Ketua Presidium dan Dewan Pelindung Universitas Diponegoro pada masa transisi penegerian tahun 1963.',
+    description: 'Memimpin Universitas Diponegoro pada masa awal penegerian periode 15 Mei – 30 Agustus 1963 berdasarkan SK Menteri Pendidikan, Pengajaran, dan Kebudayaan No. 101247/UU dan PP No. 7 Tahun 1961.',
+    imagePath: rektor2Img,
     category: 'rektorat',
   },
 
-  // 4. Sunario (1962–1965)
+  // 4. Sunario (1–13 September 1963)
   {
     id: 'prof-mr-sunario',
     name: 'Prof. Mr. Sunario Sastrowardoyo',
-    title: 'Rektor Universitas Diponegoro 1962–1965',
-    years: '1962–1965',
-    tenure: '1962–1965',
-    role: 'Rektor Universitas Diponegoro periode 1962–1965 yang memperkuat tata kelola akademik pasca-penegerian.',
-    description: 'Tokoh nasional dan akademisi yang memimpin penguatan struktur fakultas serta tradisi ilmiah Universitas Diponegoro pada periode 1962–1965.',
-    imagePath: sunarioImg,
+    title: 'Rektor Universitas Diponegoro 1–13 September 1963',
+    years: '1–13 September 1963',
+    tenure: '1–13 September 1963',
+    role: 'Rektor Universitas Diponegoro periode 1–13 September 1963 yang memperkuat tata kelola akademik pascapenegerian.',
+    description: 'Tokoh nasional dan akademisi yang memimpin penguatan struktur fakultas serta tradisi ilmiah Universitas Diponegoro pada tahun 1963.',
+    imagePath: rektor3Img,
     category: 'rektorat',
   },
 
-  // 5. JC Rais (1965–1966)
+  // 5. JC Rais (14 April – 21 September 1966)
   {
     id: 'prof-jakub-rais',
     name: 'Prof. Dr. Ir. Jakub Rais (JC Rais)',
-    title: 'Caretaker Rektor Universitas Diponegoro 1965–1966',
-    years: '1965–1966',
-    tenure: '1965–1966',
-    role: 'Caretaker Rektor Universitas Diponegoro pada masa transisi kelembagaan tahun 1965–1966.',
-    description: 'Menjaga kesinambungan roda akademik dan administrasi Universitas Diponegoro sebagai Caretaker Rektor pada periode 1965–1966.',
-    imagePath: jacubImg,
+    title: 'Rektor Universitas Diponegoro 14 April – 21 September 1966',
+    years: '14 April – 21 September 1966',
+    tenure: '14 April – 21 September 1966',
+    role: 'Caretaker Rektor Universitas Diponegoro pada masa transisi kelembagaan tahun 1966.',
+    description: 'Menjaga kesinambungan roda akademik dan administrasi Universitas Diponegoro pada periode 14 April – 21 September 1966.',
+    imagePath: rektor4Img,
     category: 'rektorat',
   },
 
-  // 6. Suroyo (1966–1977)
+  // 6. Suroyo (1966–1976)
   {
     id: 'prof-suroyo',
     name: 'Prof. Dr. dr. A. Suroyo',
-    title: 'Rektor Universitas Diponegoro 1966–1977',
-    years: '1966–1977',
-    tenure: '1966–1977',
-    role: 'Rektor Universitas Diponegoro periode 1966–1977 yang memantapkan pengembangan fakultas dan kampus Pleburan.',
-    description: 'Memimpin Universitas Diponegoro selama lebih dari satu dekade (1966–1977), memperluas kapasitas fakultas, penelitian, dan infrastruktur kampus Pleburan.',
-    imagePath: suroyoImg,
+    title: 'Rektor Universitas Diponegoro 1966–1976',
+    years: '1966–1976',
+    tenure: '1966–1976',
+    role: 'Rektor Universitas Diponegoro periode 1966–1976 yang memantapkan pengembangan fakultas dan kampus Pleburan.',
+    description: 'Memimpin Universitas Diponegoro selama sepuluh tahun (1966–1976), memperluas kapasitas fakultas, penelitian, dan infrastruktur kampus Pleburan.',
+    imagePath: rektor5Img,
     category: 'rektorat',
   },
 
-  // 7. Prof. Dr. dr. R. Moeljono S. Trastotenojo (1986–1994)
+  // 7. Prof. Soedarto (1977–1986)
+  {
+    id: 'prof-soedarto',
+    name: 'Prof. Soedarto, S.H.',
+    title: 'Rektor Universitas Diponegoro 1977–1986',
+    years: '1977–1986',
+    tenure: '1977–1986',
+    role: 'Rektor Universitas Diponegoro periode 1977–1986 yang merintis rencana strategis perluasan kampus menuju kawasan Tembalang.',
+    description: 'Menjabat sebagai Rektor definitif Universitas Diponegoro pada periode 1977–1986 (dua masa bakti berturut-turut: 1977–1982 dan 1982–1986) setelah menyandang gelar profesor sebagai Prof. Soedarto, S.H., serta merintis rencana strategis perluasan kampus Universitas Diponegoro menuju kawasan Tembalang.',
+    imagePath: rektor6Img,
+    category: 'rektorat',
+  },
+
+  // 7. Prof. Dr. dr. R. Moeljono S. Trastotenojo (1986–1993)
   {
     id: 'prof-moeljono',
     name: 'Prof. Dr. dr. R. Moeljono S. Trastotenojo',
-    title: 'Rektor Universitas Diponegoro 1986–1994',
-    years: '1986–1994',
-    tenure: '1986–1994',
-    role: 'Rektor pelopor pembangunan Kampus Terpadu Tembalang (1986–1994).',
+    title: 'Rektor Universitas Diponegoro 1986–1993',
+    years: '1986–1993',
+    tenure: '1986–1993',
+    role: 'Rektor pelopor pembangunan Kampus Terpadu Tembalang (1986–1993).',
     description: 'Memimpin peletakan batu pertama dan pembangunan besar-besaran Kampus Terpadu Tembalang serta peresmian Gedung Widya Puraya.',
-    imagePath: moeljonoImg,
+    imagePath: rektor7Img,
     category: 'rektorat',
   },
 
-  // 8. Prof. Dr. Muladi, S.H. (1994–1998)
+  // 8. Prof. Dr. Muladi, S.H. (1994–1997)
   {
     id: 'prof-muladi',
     name: 'Prof. Dr. Muladi, S.H.',
-    title: 'Rektor Universitas Diponegoro 1994–1998',
-    years: '1994–1998',
-    tenure: '1994–1998',
-    role: 'Rektor Universitas Diponegoro (1994–1998) & Guru Besar Ilmu Hukum yang membawa reputasi nasional dan internasional.',
-    description: 'Memimpin akselerasi akademik dan tata kelola modern Universitas Diponegoro periode 1994–1998 sebelum mengemban amanah sebagai Menteri Kehakiman RI.',
-    imagePath: muladiImg,
+    title: 'Rektor Universitas Diponegoro 1994–1997',
+    years: '1994–1997',
+    tenure: '1994–1997',
+    role: 'Rektor Universitas Diponegoro (1994–1997) & Guru Besar Ilmu Hukum yang membawa reputasi nasional dan internasional.',
+    description: 'Memimpin akselerasi akademik dan tata kelola modern Universitas Diponegoro periode 1994–1997 sebelum mengemban amanah sebagai Menteri Kehakiman RI.',
+    imagePath: rektor8Img,
     category: 'rektorat',
   },
 
@@ -245,7 +260,7 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
     tenure: '1998–2006',
     role: 'Rektor Universitas Diponegoro periode 1998–2006 yang menguatkan visi arsitektur berkelanjutan dan budaya akademik.',
     description: 'Memimpin pengembangan kawasan kampus Tembalang berbasis wawasan lingkungan serta penguatan otonomi keilmuan pada 1998–2006.',
-    imagePath: ekoImg,
+    imagePath: rektor9Img,
     category: 'rektorat',
   },
 
@@ -258,7 +273,7 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
     tenure: '2006–2010',
     role: 'Rektor Universitas Diponegoro periode 2006–2010 yang memperkuat riset kesehatan dan layanan pendidikan tinggi.',
     description: 'Mendorong transformasi Undip menuju universitas riset dan pengembangan fasilitas kesehatan akademik periode 2006–2010.',
-    imagePath: susiloImg,
+    imagePath: rektor10Img,
     category: 'rektorat',
   },
 
@@ -271,7 +286,7 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
     tenure: '2010–2015',
     role: 'Rektor Universitas Diponegoro periode 2010–2015 yang mengantarkan Undip menuju status PTN-BH dan kampus hijau berkelanjutan.',
     description: 'Memimpin pencapaian peringkat kampus berkelanjutan dunia serta persiapan transisi menuju Perguruan Tinggi Negeri Badan Hukum (PTN-BH) periode 2010–2015.',
-    imagePath: sudhartoImg,
+    imagePath: rektor11Img,
     category: 'rektorat',
   },
 
@@ -284,20 +299,20 @@ export const UNDIP_LEADERSHIP_13: Founder[] = [
     tenure: '2015–2024',
     role: 'Rektor Universitas Diponegoro periode 2015–2024 yang memimpin era PTN-BH dan lompatan peringkat dunia.',
     description: 'Memimpin konsolidasi PTN-BH, pembangunan fasilitas ikonik modern termasuk Gedung Muladi Dome, dan akselerasi peringkat Undip di tingkat global pada 2015–2024.',
-    imagePath: johanImg,
+    imagePath: rektor12Img,
     category: 'rektorat',
   },
 
-  // 13. Prof. Dr. Suharnomo (2024–2029)
+  // 13. Prof. Dr. Suharnomo (2025–2030)
   {
     id: 'prof-suharnomo',
     name: 'Prof. Dr. Suharnomo, S.E., M.Si.',
-    title: 'Rektor Universitas Diponegoro 2024–2029',
-    years: '2024–2029',
-    tenure: '2024–2029',
-    role: 'Rektor Universitas Diponegoro periode 2024–2029 dengan visi "Undip Bermartabat, Undip Bermanfaat".',
-    description: 'Memimpin penguatan hilirisasi riset, dampak nyata bagi masyarakat, dan reputasi internasional menuju World Class University sejak 2024.',
-    imagePath: suharmonoImg,
+    title: 'Rektor Universitas Diponegoro 2025–2030',
+    years: '2025–2030',
+    tenure: '2025–2030',
+    role: 'Rektor Universitas Diponegoro periode 2025–2030 dengan visi "Undip Bermartabat, Undip Bermanfaat".',
+    description: 'Memimpin penguatan hilirisasi riset, dampak nyata bagi masyarakat, dan reputasi internasional menuju World Class University pada periode 2025–2030.',
+    imagePath: rektor13Img,
     category: 'rektorat',
   },
 ]
@@ -324,58 +339,46 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     size: 'large',
   },
 
-  // 2. SEJARAH LAHIRNYA UNIVERSITAS DIPONEGORO (Narasi Resmi Arsip Undip)
+  // 2. BERDIRINYA UNIVERSITAS DIPONEGORO (Narasi Resmi Arsip Undip)
   {
     id: 'history-sejarah-lahirnya-undip',
-    title: 'SEJARAH LAHIRNYA UNIVERSITAS DIPONEGORO',
+    title: 'Berdirinya Universitas Diponegoro',
     category: 'history',
-    period: 'Dekade 1950-an – 1960',
-    shortLabel: 'Sejarah Lahirnya Undip',
-    description: 'Naskah narasi autentik sejarah lahirnya Universitas Diponegoro dari arsip resmi data dukung diorama Undip.',
-    fullContent: 'SEJARAH LAHIRNYA UNIVERSITAS DIPONEGORO\n\nNARASI\n\nPada dekade 1950-an, masyarakat Semarang dan Jawa Tengah memiliki cita-cita besar untuk menghadirkan perguruan tinggi sebagai wadah pendidikan dan pembangunan generasi bangsa.\n\nPada akhir tahun 1956, pertemuan sejumlah pimpinan mahasiswa dengan Mr. Dan Sulaiman menjadi titik awal lahirnya gagasan untuk mendirikan universitas baru di Kota Semarang. Gagasan tersebut kemudian diperjuangkan oleh empat tokoh perintis, yaitu Mr. Imam Bardjo, Mr. Sudarto, Mr. Dan Sulaiman, dan Mr. Susanto Kartoatmodjo, yang saat itu merupakan jaksa di Kejaksaan Negeri Semarang. Berbekal semangat kebersamaan dan tekad yang kuat, mereka berupaya mewujudkan sebuah perguruan tinggi yang menjadi kebanggaan masyarakat Semarang dan Jawa Tengah, yang saat ini dikenal sebagai Universitas Diponegoro.\n\nMelalui perjuangan panjang, Yayasan Universitas Semarang didirikan berdasarkan Akta Notaris R.M. Soeprapto No. 59 tanggal 4 Desember 1956 atau yang saat ini berdasarkan Turunan akta notaris No. 59 tanggal 21 Desember 1956 sebagai langkah awal didirikannya universitas di Semarang dengan nama Universitas Semarang.\n\nPada 9 Januari 1957, Universitas Semarang resmi dibuka dengan Presiden Universitas yang pertama adalah Mr. Imam Bardjo, memulai kegiatan pendidikannya sebagai wujud nyata cita-cita masyarakat untuk membangun masa depan melalui ilmu pengetahuan. Perkembangannya tidak terlepas dari dukungan dan semangat gotong royong berbagai pihak, mulai dari tokoh masyarakat, pemerintah daerah, akademisi, mahasiswa, hingga masyarakat luas yang turut menyumbangkan pemikiran, tenaga, dana, fasilitas, dan dukungan moral.\n\nTanggal 9 Januari 1960 menjadi babak baru dalam perjalanan sejarah tersebut. Presiden RI Ir. Soekarno mengganti nama Universitas Semarang menjadi Universitas Diponegoro. Perubahan nama Universitas Semarang menjadi Universitas Diponegoro merupakan bentuk penghargaan atas kontribusinya dalam mengembangkan pendidikan tinggi di wilayah Jawa Tengah. Penetapan tersebut diperkuat melalui Peraturan Pemerintah Nomor 7 Tahun 1961 dan Surat Keputusan Menteri Pendidikan, Pengajaran dan Kebudayaan Nomor 101247/UU tanggal 3 Desember 1960, yang berlaku sejak 15 Oktober 1957 yang kemudian ditetapkan sebagai tanggal Dies Natalis Universitas Diponegoro (UNDIP). Penetapan tanggal ini memiliki nilai historis karena bertepatan dengan peristiwa Pertempuran Lima Hari di Semarang.',
+    period: '',
+    shortLabel: 'Berdirinya Universitas Diponegoro',
+    description: 'Catatan sejarah perintisan perguruan tinggi di Jawa Tengah hingga pengukuhan status negeri pada tahun 1961.',
+    fullContent: 'Sejak tahun 1950-an, masyarakat Jawa Tengah bercita-cita menghadirkan lembaga pendidikan tinggi sebagai wadah pembinaan generasi bangsa.\n\nPada akhir 1956, pertemuan para pemimpin mahasiswa dengan Mr. Dan Sulaiman memantik gagasan mendirikan universitas baru di Kota Semarang. Cita-cita luhur tersebut diperjuangkan empat jaksa perintis dari daerah itu, yakni Imam Bardjo, Sudarto, Dan Sulaiman, serta Susanto Kartoatmodjo.\n\nMelalui Akta Notaris R.M. Soeprapto Nomor 59 bertanggal 21 Desember 1956, berdirilah Yayasan Universitas Semarang sebagai landasan hukum awal.\n\nPerkuliahan perdana dibuka secara resmi pada 9 Januari 1957 di bawah kepemimpinan Presiden pertama, Mr. Imam Bardjo. Perkembangan kampus tidak terlepas dari gotong royong tokoh daerah, akademisi, mahasiswa, maupun warga yang menyumbangkan pemikiran, tenaga, serta dana.\n\nBabak baru dimulai pada 9 Januari 1960 ketika Kepala Negara Ir. Soekarno menganugerahkan nama Universitas Diponegoro atas jasa lembaga ini bagi kemajuan pendidikan di Jawa Tengah. Status negeri dikukuhkan melalui Surat Keputusan Menteri Pendidikan, Pengajaran, dan Kebudayaan Nomor 101247/UU tanggal 3 Desember 1960. Landasan hukum tertinggi selanjutnya ditetapkan lewat Peraturan Pemerintah Nomor 7 Tahun 1961. Tanggal 15 Oktober ditetapkan sebagai Dies Natalis karena bertepatan dengan peristiwa bersejarah Pertempuran Lima Hari di Semarang.',
     highlights: [
-      'Dekade 1950-an: Aspirasi besar masyarakat Semarang dan Jawa Tengah memiliki perguruan tinggi',
-      'Akhir 1956: Pertemuan pimpinan mahasiswa dengan Mr. Dan Sulaiman melahirkan gagasan universitas',
-      'Empat Tokoh Jaksa Perintis Kejaksaan Negeri Semarang: Mr. Imam Bardjo, Mr. Sudarto, Mr. Dan Sulaiman, Mr. Susanto Kartoatmodjo',
-      'Pendirian Yayasan Universitas Semarang melalui Akta Notaris No. 59',
-      '9 Januari 1957: Pembukaan resmi Universitas Semarang dengan Presiden pertama Mr. Imam Bardjo',
-      '9 Januari 1960: Presiden Ir. Soekarno mengganti nama menjadi Universitas Diponegoro',
-      'Pengukuhan PP No. 7 Tahun 1961 & SK Mendikbud No. 101247/UU berlaku sejak 15 Oktober sebagai Dies Natalis bertepatan Pertempuran Lima Hari di Semarang',
+      '1950-an: Aspirasi masyarakat Jawa Tengah menghadirkan perguruan tinggi',
+      'Akhir 1956: Pertemuan mahasiswa bersama Dan Sulaiman memantik pendirian universitas di Semarang',
+      '21 Desember 1956: Pembentukan Yayasan Universitas Semarang lewat Akta Notaris Nomor 59',
+      '9 Januari 1957: Kuliah perdana dibuka di bawah kepemimpinan Presiden Mr. Imam Bardjo',
+      '9 Januari 1960: Ir. Soekarno menganugerahkan nama Universitas Diponegoro',
+      '3 Desember 1960: Penegerian disahkan melalui SK Menteri Pendidikan, Pengajaran, dan Kebudayaan',
+      '23 Maret 1961: Pengukuhan resmi lewat Peraturan Pemerintah Nomor 7 Tahun 1961',
     ],
     orientation: 'portrait',
     size: 'large',
   },
 
-  // 3. NOTARIS DAN PEJABAT PEMBUAT AKTA TANAH (Akta No. 59 Tahun 1956 - 9 Halaman PDF Lengkap)
+  // 3. AKTA NOMOR 59 YAYASAN UNIVERSITAS SEMARANG (Sampul & Pasal The Founders)
   {
     id: 'archives-notary-1956',
-    title: 'Notaris dan Pejabat Pembuat Akta Tanah (Turunan Akta No. 59 Tahun 1956)',
+    title: 'Akta Nomor 59 Yayasan Universitas Semarang',
     category: 'archive',
     period: '21 Desember 1956',
-    shortLabel: 'Notaris & Akta Tanah No. 59',
-    description: 'Dokumen autentik lengkap 9 halaman turunan resmi Akta Notaris R.M. Soeprapto Nomor 59 tanggal 21 Desember 1956 dari Kantor Notaris & PPAT Sri Ratnaningsih Hardjomuljo, S.H.',
+    shortLabel: 'Akta Nomor 59 Yayasan Universitas Semarang',
+    description: 'Dokumen pendirian badan hukum Yayasan Universitas Semarang yang menjadi pijakan awal kelahiran perguruan tinggi di Kota Semarang.',
     galleryImages: [
       '/assets/archives/akta_notaris_page_1.jpg',
-      '/assets/archives/akta_notaris_page_2.jpg',
-      '/assets/archives/akta_notaris_page_3.jpg',
-      '/assets/archives/akta_notaris_page_4.jpg',
       '/assets/archives/akta_notaris_page_5.jpg',
-      '/assets/archives/akta_notaris_page_6.jpg',
-      '/assets/archives/akta_notaris_page_7.jpg',
-      '/assets/archives/akta_notaris_page_8.jpg',
-      '/assets/archives/akta_notaris_page_9.jpg',
     ],
     imagePath: '/assets/archives/akta_notaris_page_1.jpg',
-    fullContent: 'KANTOR NOTARIS DAN PEJABAT PEMBUAT AKTA TANAH\nSRI RATNANINGSIH HARDJOMULJO, S.H.\nRUKO DARGO INDAH PLAZA BLOK B - 4, TELP. 024-3585959, SEMARANG\nTURUNAN AKTA NOTARIS NOMOR 59 TANGGAL 21 DESEMBER 1956: JAJASAN\n\nPembukaan Akta:\nPada hari ini, Djumat tanggal duapuluh satu December seribu sembilanratus limapuluh enam (21-12-1956).\nMenghadap dimuka saja, Raden Mas SOEPRAPTO, menurut fasal 8 Undang-Undang nomer 33 tahun seribu sembilan ratus limapuluh empat wakil Notaris diSemarang, dihadliri oleh saksi-saksi jang saja, notaris, kenal dan akan disebut dibawah:\n1. Tuan Meester SOEDARTO,\n2. Tuan Meester DAN SOELEIMAN,\n3. Tuan Meester SOESANTO KARTOATMODJO,\nketiga-tiganja Djaksa, bertempat tinggal diSemarang, didalam hal ini menurut keterangan mereka, ketiga-tiganja bertindak:\na. Untuk diri sendiri,\nb. Sebagai kuasa lisan dari- dan demikian itu untuk dan atas nama- serta bilamana perlu mendjamin kepentingannja Tuan-Tuan:\n   1. Meester IMAM BARDJO, pengawas Kedjaksaan Djawa Tengah,\n   2. Meester GOENAWAN, hakim,\n   3. Meester TAN TJING HAK, pengatjara,\n   4. Meester KOO SWAN IK, pengatjara,\n   5. ACHMAD TJOKROKUSUMO, Djaksa,\nkesemuanja bertempat tinggal diSemarang.\n\nPara penghadap jang saja, notaris, telah kenal, untuk diri sendiri dan didalam kedudukannja sebagaimana tersebut diatas, menerangkan dengan ini mendirikan suatu jajasan dengan peraturan dan perdjandjian sebagai berikut:\n\nFasal 1:\nDengan modal jang kini berdjumlah seratus rupiah (Rp. 100,-) jang telah dapat dikumpulkan guna mendirikan suatu jajasan, maka dengan ini didirikan jajasan dengan nama "JAJASAN UNIVERSITAS SEMARANG".\nJajasan ini berkedudukan diSemarang dan didirikan untuk waktu jang tidak tertentu lamanja, serta telah dimulai pada tanggal empat December seribu sembilan ratus lima puluh enam (4-12-1956).\n\nFasal 2:\nMaksud dan tudjuan jajasan ini ialah berusaha menjelenggarakan pendidikan dan pengadjaran tinggi jang bermutu serta bermanfaat bagi masjarakat, terlepas dari aliran politik manapun djuga dengan tidak mengadakan perbedaan antara golongan-golongan penduduk, atas dasar kenasionalan jang luas, dengan djalan mengadakan universitas dan lain-lain usaha jang bersangkutan dengan tudjuan itu.\n\nFasal 3:\nUntuk mentjapai maksud dan tudjuannja, jajasan ini akan berusaha:\na. Membuka universitas diSemarang dengan mula-mula mengadakan fakultas Hukum dengan djurusan perdata, pidana, tata negara dan ekonomi;\nb. Mendirikan gedung universitas pada waktu dan ditempat jang masih akan ditentukan kemudian;\nc. Mengambil langkah-langkah guna menjebarkan ilmu pengetahuan didalam kalangan masjarakat jang luas;\nd. Usaha-usaha lain jang dipandang perlu dan tidak bertentangan dengan Hukum.\n\nFasal 4:\nModal dari jajasan ini tidak tertentu djumlahnja dan didapat dari:\na. Sokongan para dermawan dan lain-lainnja jang tidak mengikat baik sokongan itu berupa uang atau barang-barang;\nb. Penghasilan dari usaha-usaha jajasan dan pendapatan-pendapatan lain jang sah;\nc. Bantuan dari Pemerintah (subsidie);\nd. Bilamana oleh pengurus dianggap perlu dari pindjaman (obligasi).\n\nFasal 5:\nJajasan ini diurus oleh sedikitnja lima orang dan terdiri atas seorang ketua, seorang wakil Ketua, seorang Panitera, seorang Bendahara dan beberapa orang pembantu.\nSelain pengurus, maka jajasan menurut kebutuhan dapat mempunjai djuga seorang Pelindung dan badan Penasehat jang diangkat dan diberhentikan oleh putusan rapat anggauta pengurus.\n\nFasal 6:\nUntuk pertama kali bertindak sebagai anggauta pengurus para penghadap dan mereka jang diwakili oleh para penghadap.\n\nFasal 7:\nBilamana terdapat lowongan didalam pengurus, maka lowongan itu akan diisi oleh pengurus sendiri.\nKeanggautaan dari pengurus akan berhenti dengan sendirinja bilamana anggauta jang bersangkutan itu: a. meninggal dunia, b. diberhentikan atas permintaan sendiri, c. diberhentikan menurut putusan anggauta pengurus. Anggauta pengurus tidak mendapat upah.\n\nFasal 8:\nPengurus memilih dari para anggautanja seorang ketua, seorang wakil Ketua, seorang Panitera, seorang Bendahara dan beberapa orang Pembantu, jang merupakan pengurus harian dari "JAJASAN UNIVERSITAS SEMARANG".\nUntuk pertama kali bertindak sebagai anggauta pengurus harian:\n• Ketua: Penghadap Meester SOEDARTO;\n• Wakil Ketua: Penghadap Meester SOELEIMAN;\n• Panitera: Penghadap Meester SOESANTO KARTOATMODJO;\n• Bendahara: Tuan ACHMAD TJOKROKUSUMO tersebut;\n• Pembantu: Tuan-Tuan Meester IMAM BARDJO, Meester GOENAWAN, Meester TAN TJING HAK, dan Meester KOO SWAN IK tersebut.\n\nFasal 9:\nPengurus mewakili jajasan didalam dan diluar Hukum dan dalam segala hal dan untuk segala tindakan, baik untuk melakukan segala perbuatan-milik (daden van eigendom) maupun untuk melakukan segala perbuatan-urusan (daden van beheer), sedang pengurus didalam dan diluar Hukum diwakili oleh Ketua, wakil Ketua dan Panitera, ketjuali untuk mendjual dan/atau melepas barang-barang tetap milik jajasan, dalam mana terlebih dahulu harus didapat persetudjuan dari rapat anggauta seperti tersebut dalam fasal 14 anggaran dasar ini.\nPengurus berkewadjiban mendjalankan anggaran dasar ini dengan tertib dan mengawasi usaha dari jajasan, serta mengaturnja.\nDengan anggaran rumah tangga maka pengurus mengatur pemberhentian para anggautanja dan soal-soal lain, jang tidak diatur dalam anggaran dasar dan membutuhkan peraturan.\nPengurus pula membuat anggaran rumah tangga jang dianggapnja perlu agar semua usaha dapat berdjalan lantjar.\nPengurus harian dapat mengangkat seorang pegawai atau lebih untuk mengurus pekerdjaan-pekerdjaan jang ditentukan oleh pengurus harian dengan diberi gadji.\n\nFasal 10:\nUntuk dapat mengadakan rapat atau mengambil putusan, maka dengan mengingat fasal 14 dan fasal 16 dari anggaran dasar ini diperlukan hadlirnja sedikit-sedikitnja separo dari djumlah anggauta pengurus.\nSemua putusan diambil dengan suara terbanjak, djika tidak terdapat suara terbanjak, maka putusan dipertangguhkan pada rapat berikutnja jang harus diadakan setjepat mungkin didalam rapat mana bila tidak terdapat suara terbanjak lagi, ketua akan memberi putusan dalam hal ini.\n\nFasal 11:\nSemua surat keluar ditandatangani oleh Ketua atau wakil Ketua dan Panitera, atau mereka jang mewakili Ketua, atau wakil Ketua dan Panitera atas nama pengurus, ketjuali surat-surat jang mengenai pekerdjaan sehari-hari, jang ditandatangani oleh Panitera atau wakilnja.\n\nFasal 12:\nSetelah suatu tahun penanggalan berachir, maka selekas mungkin pengurus harus mengadakan rapat dengan mengundang mereka jang pada waktu jajasan ini didirikan dan/atau kemudian memberi sokongan uang atau barang, jang oleh pengurus dianggap perlu untuk diundang.\n\nFasal 13:\nDalam rapat itu pengurus memberikan pertanggungan djawab tentang pekerdjaannja dalam tahun jang telah lalu serta pimpinannja mengenai keuangan.\n\nFasal 14:\nJajasan ini akan bubar berdasarkan putusan dari pengurus, jang diambil didalam rapat jang semata-mata diadakan untuk pembubaran tersebut, sedikitnja empatbelas hari sebelumnja, sedang dalam rapat itu harus hadlir semua anggauta pengurus, dan paling sedikit dua pertiga dari djumlah hadlirin harus menjetudjui pembubaran jajasan tersebut.\n\nFasal 15:\nPada waktu pembubaran jajasan ini maka pengurus jang ada pada waktu itu berkewadjiban menjelesaikan urusan-urusan jajasan sebagai likwidateurs, sedang sisa dari kekadjaan jajasan jang terdapat harus diserahkan dengan segera kepada suatu badan atau perhimpunan jang bertudjuan sama atau mirip dengan tudjuan jajasan ini menurut putusan rapat tersebut.\n\nFasal 16:\nUntuk mengadakan parobahan-perobahan anggaran dasar diperlukan putusan seperti dalam fasal 10 asal rapat jang diadakan semata-mata untuk itu dihadliri oleh sedikitnja dua pertiga dari djumlah anggauta pengurus.\n\nFasal 17:\nMengenai hal-hal jang tidak diatur atau tidak tjukup diaturnja dalam anggaran dasar ini, maka pengurus memberi putusan dalam tingkat tertinggi.\n\nPenutup Akta:\nDari keterangan-keterangan para penghadap dibuatlah akte ini.\nDibuat dan ditandatangani diSemarang, pada hari dan tanggal tersebut diatas, dimuka Tuan-Tuan Njoman dan Saminto, kedua-duanya pegawai kantor notaris, bertempat tinggal diSemarang, sebagai saksi.\nSetelah dibatjakan oleh saja, notaris, kepada para penghadap dan saksi-saksi, maka akte ini lantas ditandatangani oleh para penghadap, saksi-saksi dan saja, notaris.\nDibuat dengan pakai tiga renvoys, dua tambahan, tidak Pakai tjoretan.\n\nPengesahan Turunan Resmi:\nDikeluarkan sebagai turunan yang sama bunyinya oleh saya, SRI RATNANINGSIH HARDJOMULJO, Sarjana Hukum, Notaris di Kota Semarang sebagai penyimpan yang sah dari asli sahih akta ini, pada hari Selasa, tigabelas Desember dua ribu duapuluh dua (13-12-2022).\nNotaris di Semarang, ttd & cap resmi: SRI RATNANINGSIH HARDJOMULJO, SH.',
+    fullContent: 'Akta Nomor 59 merupakan dokumen legalitas pendirian Yayasan Universitas Semarang yang disahkan di hadapan Wakil Notaris Raden Mas Soeprapto pada tanggal 21 Desember 1956, dan mulai berlaku sejak 4 Desember 1956.\n\nDokumen ini memuat ketentuan dasar pembentukan yayasan sampai dengan pasal mengenai susunan pengurus pertama atau para pendiri (The Founders) yang terdiri atas Ketua, Wakil Ketua, Panitera, Bendahara, serta para pembantu pengurus.\n\nKeberadaan Akta Nomor 59 menjadi tonggak administratif yang memungkinkan dibukanya Fakultas Hukum dan penyelenggaraan perkuliahan perdana Universitas Semarang pada awal tahun 1957.',
     highlights: [
-      'Turunan Akta Notaris No. 59 bertanggal 21 Desember 1956 (berlaku sejak 4 Desember 1956)',
-      'Kantor Notaris & PPAT Sri Ratnaningsih Hardjomuljo, S.H., Ruko Dargo Indah Plaza Blok B-4, Semarang',
-      'Penghadap para jaksa pendiri: Meester Soedarto, Meester Dan Soeleiman, Meester Soesanto Kartoatmodjo',
-      'Kuasa dari: Meester Imam Bardjo, Meester Goenawan, Meester Tan Tjing Hak, Meester Koo Swan Ik, Achmad Tjokrokusumo',
-      'Modal awal pendirian yayasan sebesar seratus rupiah (Rp. 100,-)',
-      'Membuka fakultas pertama: Fakultas Hukum (Jurusan Perdata, Pidana, Tata Negara, Ekonomi)',
-      'Susunan pengurus harian pertama: Ketua Mr. Soedarto, Wakil Ketua Mr. Dan Soeleiman, Panitera Mr. Soesanto Kartoatmodjo, Bendahara Achmad Tjokrokusumo',
-      'Seluruh 17 fasal anggaran dasar dimuat utuh sesuai dokumen autentik',
+      'Akta Nomor 59 Yayasan Universitas Semarang bertanggal 21 Desember 1956',
+      'Mencakup ketentuan dasar yayasan sampai dengan pasal susunan The Founders',
+      'Menjadi dasar hukum pembukaan Universitas Semarang pada tahun 1957',
     ],
     orientation: 'portrait',
     size: 'large',
@@ -437,27 +440,25 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     size: 'small',
   },
 
-  // 6. SK Penegerian Menteri PP & K (3 Halaman PDF Lengkap)
+  // 6. SK Penegerian Menteri Pendidikan, Pengajaran, dan Kebudayaan (3 Halaman PDF Lengkap)
   {
     id: 'decree-sk-mendikbud-1960',
-    title: 'Surat Keputusan Menteri Pendidikan, Pengajaran dan Kebudayaan Republik Indonesia No. 101247/UU',
+    title: 'Surat Keputusan Menteri Pendidikan, Pengajaran, dan Kebudayaan Republik Indonesia No. 101247/UU',
     category: 'decree',
     period: '3 Desember 1960',
-    shortLabel: 'SK Menteri PP & K No. 101247/UU',
-    description: 'Dokumen autentik lengkap 3 halaman Surat Keputusan Menteri Pendidikan, Pengajaran dan Kebudayaan RI No. 101247/UU tanggal 3 Desember 1960 tentang Penegerian Universitas Diponegoro.',
+    shortLabel: 'SK Menteri Pendidikan, Pengajaran, dan Kebudayaan No. 101247/UU',
+    description: 'Surat keputusan penegerian Universitas Diponegoro yang diresmikan oleh Jenderal Supardo atas nama Menteri Pendidikan, Pengajaran, dan Kebudayaan pada 3 Desember 1960.',
     galleryImages: [
       '/assets/archives/sk_mendikbud_page_1.jpg',
       '/assets/archives/sk_mendikbud_page_2.jpg',
       '/assets/archives/sk_mendikbud_page_3.jpg',
     ],
     imagePath: '/assets/archives/sk_mendikbud_page_1.jpg',
-    fullContent: 'SURAT KEPUTUSAN MENTERI PENDIDIKAN, PENGAJARAN DAN KEBUDAYAAN REPUBLIK INDONESIA\nNO. 101247/UU\nJAKARTA, 3 DESEMBER 1960\n\nMENTERI PENDIDIKAN, PENGAJARAN DAN KEBUDAYAAN REPUBLIK INDONESIA\n\nMenimbang:\n1. bahwa dalam rangka perluasan dan perkembangan Perguruan tinggi pada umumnya perlu menambah jumlah universitas negeri yang telah ada, khususnya di Semarang;\n2. bahwa persiapan ke arah itu telah dijalankan oleh suatu Panitia Persiapan Penegerian Universitas Diponegoro;\n3. bahwa sambil menunggu diundangkannya Peraturan Pemerintah tentang pendirian Universitas tersebut perlu menetapkan keputusan sementara tentang penegerian Universitas Diponegoro di Semarang.\n\nMengingat:\n1. Pasal 31 dan pasal II Aturan Peralihan, Undang-Undang Dasar 1945;\n2. Undang-Undang Darurat No. 7 tahun 1950, tentang Perguruan Tinggi;\n3. Peraturan Pemerintah No. 37 tahun 1950 dengan segala perubahannya, tentang Universitas Negeri Gadjah Mada;\n4. Ordonansi Pengajaran Tinggi tahun 1946 (S. 1947-47), yang telah berulang-ulang diubah dan ditambah, terakhir dengan Ordonansi 1949 (S. 1949-369);\n5. Keputusan Menteri Pendidikan, Pengajaran dan Kebudayaan tanggal 16 Juni 1960, No. 49691/UU, tentang panitya persiapan penegerian Universitas Diponegoro di Semarang.\n\nMEMUTUSKAN:\nSambil menunggu diundangkannya Peraturan Pemerintah tentang pendirian Universitas Diponegoro di Semarang.\n\nMenetapkan:\nPertama:\na. Menegerikan Universitas Diponegoro di Semarang dari Yayasan Universitas Diponegoro, menjadi \"UNIVERSITAS DIPONEGORO\" yang berkedudukan di Semarang;\nb. Untuk pertama kali Universitas Diponegoro tersebut di atas terdiri atas:\n   1. Fakultas Hukum,\n   2. Fakultas Ekonomi,\n   3. Fakultas Teknik, dan\n   4. Fakultas Keguruan dan Ilmu Pendidikan.\n\nKedua:\nPenyelenggaraan dan pelaksanaan lebih lanjut dari keputusan ini, akan diatur lebih lanjut.\n\nKetiga:\nKeputusan ini mulai berlaku pada hari ditetapkan, dan berlaku surut terhitung mulai dari tanggal 15 Oktober 1960 dengan ketentuan bahwa tanggal tersebut merupakan \"HARI LAHIR\" (DIES NATALIS) Universitas Diponegoro.\n\nMENTERI PENDIDIKAN, PENGAJARAN DAN KEBUDAYAAN\na.n.b. Sekretaris Jenderal\nttd.\nMr. SOEPARPO\n\nSalinan kepada:\n1. Menteri Pertama\n2. Sekretaris Negara\n3. Kabinet Perdana Menteri\n4. Semua Departemen\n5. Thesaurir Jenderal Dept. Keuangan\n6. Djk Bogor dan Perwk. di Yogyakarta\n7. Jwt. Perbendaharaan Negara dan Kaw2 Neg.\n8. Semua Kant. Pusat Perbendaharaan Negara\n9. Kas Negara di Semarang\n10. Gub. KDH Semarang\n11. Kom. Pol. Neg Jawa Tengah\n12. DPRD Jawa Tengah\n13. Pengawas Kejaksaan Jawa Tengah\n14. Kodam VII Jawa Tengah\n15. Semua Universitas Negeri\n16. Dir. Pend. Tinggi Dep. P.P. dan K.\n17. Biro U.U. Dep. P.P. dan K.\n18. Bag. Ur. Keuangan Dep. P.P. dan K.',
+    fullContent: 'Surat Keputusan Nomor 101247/UU merupakan ketetapan resmi pemerintah mengenai penegerian Universitas Diponegoro di Semarang sebagai perguruan tinggi negeri.\n\nDokumen ini ditetapkan di Jakarta pada 3 Desember 1960 dan diresmikan oleh Jenderal Supardo selaku Sekretaris Jenderal atas nama Menteri Pendidikan, Pengajaran, dan Kebudayaan Republik Indonesia.\n\nMelalui ketetapan tersebut, Universitas Diponegoro resmi beralih status dari yayasan swasta menjadi universitas negeri dengan empat fakultas awal, serta menetapkan tanggal 15 Oktober 1960 sebagai Hari Lahir (Dies Natalis) universitas.',
     highlights: [
-      'Surat Keputusan Menteri PP dan K No. 101247/UU tanggal 3 Desember 1960 (lengkap 3 halaman)',
-      'Penegerian Universitas Diponegoro dari Yayasan Universitas Diponegoro menjadi Perguruan Tinggi Negeri',
-      'Empat fakultas perintis: Fakultas Hukum, Fakultas Ekonomi, Fakultas Teknik, dan Fakultas Keguruan dan Ilmu Pendidikan (FKIP)',
-      'Penetapan berlaku surut terhitung mulai 15 Oktober 1960 sebagai Hari Lahir (Dies Natalis) resmi',
-      'Ditandatangani a.n.b. Menteri PP dan K oleh Sekretaris Jenderal Mr. Soeparpo',
+      'Pejabat yang meresmikan: Jenderal Supardo (atas nama Menteri Pendidikan, Pengajaran, dan Kebudayaan Republik Indonesia)',
+      'Pengalihan status Universitas Diponegoro menjadi Perguruan Tinggi Negeri di Semarang',
+      'Penetapan 15 Oktober sebagai Hari Lahir (Dies Natalis) resmi Universitas Diponegoro',
     ],
     orientation: 'portrait',
     size: 'large',
@@ -469,20 +470,18 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     title: 'Peraturan Pemerintah Nomor 7 Tahun 1961 tentang Pendirian Universitas Diponegoro',
     category: 'decree',
     period: '23 Maret 1961',
-    shortLabel: 'Peraturan Pemerintah No. 7/1961',
-    description: 'Dokumen autentik lengkap 2 halaman Peraturan Pemerintah Republik Indonesia Nomor 7 Tahun 1961 tentang Pendirian Universitas Diponegoro di Semarang.',
+    shortLabel: 'Peraturan Pemerintah Nomor 7 Tahun 1961',
+    description: 'Peraturan Pemerintah yang menjadi payung hukum tertinggi pendirian Universitas Diponegoro sebagai universitas negeri di Semarang.',
     galleryImages: [
       '/assets/archives/pp7_1961_page_1.jpg',
       '/assets/archives/pp7_1961_page_2.jpg',
     ],
     imagePath: '/assets/archives/pp7_1961_page_1.jpg',
-    fullContent: 'PERATURAN PEMERINTAH NOMOR 7 TAHUN 1961\nTENTANG\nPENDIRIAN UNIVERSITAS DIPONEGORO\n\nPRESIDEN REPUBLIK INDONESIA\n\nMenimbang:\nbahwa berhubung dengan kebutuhan akan tenaga ahli yang berpendidikan tinggi dalam pembangunan nasional semesta, dipandang perlu mendirikan suatu universitas negeri di Semarang;\n\nMengingat:\nPasal 5 ayat (2) Undang-Undang Dasar 1945 dan Undang-Undang Darurat No. 7 Tahun 1950 (Lembaran Negara Tahun 1950 No. 8);\n\nMEMUTUSKAN:\nMenetapkan: PERATURAN PEMERINTAH TENTANG PENDIRIAN UNIVERSITAS DIPONEGORO.\n\nPasal 1:\n(1) Mulai tanggal 15 Oktober 1960 di Semarang didirikan suatu universitas negeri dengan nama \"Universitas Diponegoro\".\n(2) Universitas Diponegoro berkedudukan di Semarang.\n\nPasal 2:\nUniversitas Diponegoro pada awal pendiriannya terdiri atas fakultas-fakultas:\n1. Fakultas Hukum;\n2. Fakultas Ekonomi;\n3. Fakultas Teknik;\n4. Fakultas Keguruan dan Ilmu Pendidikan.\n\nPasal 3:\nHal-hal yang mengenai penyelenggaraan, susunan, tata tertib, dan pengurusan universitas serta fakultas-fakultasnya diatur oleh Menteri Pendidikan, Pengajaran dan Kebudayaan.\n\nPasal 4:\nPeraturan Pemerintah ini mulai berlaku pada hari diundangkan dan mempunyai daya surut sampai pada tanggal 15 Oktober 1960.\n\nAgar supaya setiap orang dapat mengetahuinya, memerintahkan pengundangan Peraturan Pemerintah ini dengan penempatan dalam Lembaran Negara Republik Indonesia.\n\nDitetapkan di Jakarta pada tanggal 23 Maret 1961.\nPRESIDEN REPUBLIK INDONESIA,\nttd.\nSUKARNO\n\nDiundangkan di Jakarta pada tanggal 23 Maret 1961.\nSEKRETARIS NEGARA,\nttd.\nMOHD. ICHSAN\n\nLEMBARAN NEGARA REPUBLIK INDONESIA TAHUN 1961 NOMOR 25.',
+    fullContent: 'Peraturan Pemerintah Nomor 7 Tahun 1961 merupakan landasan hukum tingkat negara yang mengukuhkan berdirinya Universitas Diponegoro secara permanen di Kota Semarang.\n\nPeraturan ini ditetapkan di Jakarta pada tanggal 23 Maret 1961 oleh Presiden Republik Indonesia Soekarno dan diundangkan dalam Lembaran Negara Tahun 1961 Nomor 25 oleh Sekretaris Negara Mohd. Ichsan.\n\nDengan berlakunya peraturan tersebut secara surut sejak 15 Oktober 1960, penyelenggaraan dan tata kelola universitas bersama empat fakultas pertamanya berada di bawah koordinasi Menteri Pendidikan, Pengajaran, dan Kebudayaan.',
     highlights: [
-      'Peraturan Pemerintah No. 7 Tahun 1961 (dokumen autentik lengkap 2 halaman arsip)',
-      'Ditetapkan oleh Presiden Republik Indonesia Ir. Soekarno pada 23 Maret 1961',
-      'Diundangkan dalam Lembaran Negara RI Tahun 1961 Nomor 25 oleh Sekretaris Negara Mohd. Ichsan',
-      'Pendirian resmi Universitas Diponegoro di Semarang dengan daya surut sejak 15 Oktober 1960',
-      'Mengukuhkan empat fakultas perintis: Hukum, Ekonomi, Teknik, dan FKIP',
+      'Payung hukum tertinggi pendirian Universitas Diponegoro di tingkat Peraturan Pemerintah',
+      'Ditetapkan oleh Presiden Republik Indonesia Soekarno pada 23 Maret 1961',
+      'Pelaksanaan penyelenggaraan universitas berada di bawah Menteri Pendidikan, Pengajaran, dan Kebudayaan',
     ],
     orientation: 'portrait',
     size: 'large',
@@ -514,34 +513,6 @@ export const HISTORY_EXHIBITS: HistoryExhibit[] = [
     highlights: [],
     orientation: 'landscape',
     size: 'large',
-  },
-
-  // 10. Nilai Historis Dies Natalis & Pertempuran Lima Hari Semarang
-  {
-    id: 'history-dies-natalis-pertempuran5hari',
-    title: 'Penetapan Dies Natalis 15 Oktober & Memori Pertempuran Lima Hari di Semarang',
-    category: 'history',
-    period: '15 Oktober 1957',
-    shortLabel: 'Dies Natalis 15 Oktober',
-    description: '',
-    fullContent: '',
-    highlights: [],
-    orientation: 'portrait',
-    size: 'medium',
-  },
-
-  // 9. Foto Kunjungan Bung Karno di Semarang
-  {
-    id: 'early-photo-soekarno-visit',
-    title: 'Dokumentasi Kunjungan Bung Karno di Dies Natalis III',
-    category: 'campus-photo',
-    period: '9 Januari 1960',
-    shortLabel: 'Kunjungan Presiden 1960',
-    description: '',
-    fullContent: '',
-    highlights: [],
-    orientation: 'landscape',
-    size: 'medium',
   },
 
   // 10. Foto Kampus Pleburan & Gedung Rektorat Lama

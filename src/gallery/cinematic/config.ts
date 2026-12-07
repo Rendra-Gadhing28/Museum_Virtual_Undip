@@ -83,10 +83,10 @@ export const CHAPTERS: ChapterConfig[] = [
     id: 'room1',
     chapterNumber: 1,
     totalTechChapters: TOTAL_TECH_CHAPTERS,
-    title: 'Ruang Prakarsa — Undip For All',
+    title: 'Ruang Prakarsa Undip For All',
     description:
-      'Prasasti 8 Tokoh Pendiri dan cita-cita pendidikan tinggi untuk seluruh bangsa.',
-    telemetryLabel: 'PINTU 01 • ERA PRAKARSA (1956)',
+      'Narasi berdirinya Undip, Akta Yayasan 1956, SK 1960, PP 1961, dan Prasasti The Founders.',
+    telemetryLabel: 'PINTU 01 • PRAKARSA & PENEGERIAN (1956–1961)',
     duration: 4.8,
     cameraPoints: [
       [0, 2.5, 9.0],
@@ -110,8 +110,8 @@ export const CHAPTERS: ChapterConfig[] = [
     totalTechChapters: TOTAL_TECH_CHAPTERS,
     title: 'Ruang Patriotisme Diponegoro',
     description:
-      'Nilai jujur, berani, adil serta tonggak penegerian Universitas Diponegoro.',
-    telemetryLabel: 'PINTU 02 • PENEGERIAN (1960)',
+      'Nilai jujur, berani, adil serta amanat Presiden Soekarno pada peresmian 1960.',
+    telemetryLabel: 'PINTU 02 • PATRIOTISME & AMANAT SOEKARNO',
     duration: 4.8,
     cameraPoints: [
       [-13.8, 2.7, 4.0],

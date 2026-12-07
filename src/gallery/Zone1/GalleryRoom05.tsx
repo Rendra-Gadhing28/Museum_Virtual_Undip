@@ -5,6 +5,8 @@ import { Text, useGLTF } from '@react-three/drei'
 import type { HistoryExhibit } from './data/exhibits'
 import { SalonItem } from './HistoryArchivesWing'
 import { PortalDoor } from './PortalDoor'
+import { GalleryPictureLamp } from './GalleryPictureLamp'
+import { RoomIntroBoard } from './RoomIntroBoard'
 import { assetCache } from './cache'
 
 useGLTF.preload('/assets/models/muladi_dome_draco.glb', '/draco/')
@@ -95,11 +97,10 @@ function PanoramicPhotoRibbon({
   const nicheExhibits = useMemo(() => {
     const ids = [
       'archives-soekarno-1960',
-      'early-photo-soekarno-visit',
       'history-rsnd',
       'history-waduk-undip',
     ]
-    const xPositions = [-5.0, -2.8, 2.8, 5.0]
+    const xPositions = [-4.2, 2.8, 5.0]
     return ids.map((id, idx) => {
       const ex = histories.find((h) => h.id === id)
       return {
@@ -119,7 +120,7 @@ function PanoramicPhotoRibbon({
         color: '#133154',
         roughness: 0.6,
       })),
-      photoFrame: assetCache.getMaterial('r5-photo-frame', () => new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.4 })),
+      photoFrame: assetCache.getMaterial('r5-photo-frame', () => new THREE.MeshStandardMaterial({ color: '#e8e2d8', roughness: 0.6 })),
       photoSepia: assetCache.getMaterial('r5-photo-sepia', () => new THREE.MeshStandardMaterial({ color: '#3d3126', roughness: 0.8 })),
       photoColor: assetCache.getMaterial('r5-photo-color', () => new THREE.MeshStandardMaterial({ color: '#2d4b68', roughness: 0.8 })),
       goldTrim: assetCache.getMaterial('r5-ribbon-gold', () => new THREE.MeshStandardMaterial({ color: C.gold, roughness: 0.35, metalness: 0.85 })),
@@ -192,6 +193,14 @@ function PanoramicPhotoRibbon({
               position={[0, 0, 0.005]}
               material={isSel || isHov ? mats.hoverGold : mats.goldTrim}
               geometry={geos.photoTrim}
+            />
+            <GalleryPictureLamp
+              frameWidth={1.25}
+              frameHeight={0.82}
+              yOffset={0.14}
+              zOffset={0.06}
+              isHighlighted={isSel || isHov}
+              isMobile={isMobile}
             />
             {isHov && (
               <group position={[0, -0.52, 0.04]}>
@@ -384,6 +393,13 @@ function IlluminatedArtifactNiches({
           <mesh material={mats.nicheInterior} geometry={geos.nicheBox} />
           {/* Bingkai Emas Sekeliling Relung */}
           <mesh position={[0, 0, 0.13]} material={mats.goldTrim} geometry={geos.nicheTrim} />
+          <GalleryPictureLamp
+            frameWidth={1.1}
+            frameHeight={2.6}
+            yOffset={0.18}
+            zOffset={0.16}
+            isMobile={isMobile}
+          />
           {/* Kaca Penutup Relung */}
           <mesh position={[0, 0, 0.12]} material={mats.displayGlass} geometry={geos.nicheGlass} />
 
@@ -421,8 +437,21 @@ function IlluminatedArtifactNiches({
       {/* 3. Layar Digital Lebar: Pencapaian Prestasi Undip Tingkat Nasional & Dunia */}
       <group position={[2.5, 2.6, 0.1]}>
         <mesh material={mats.screenSurface} geometry={geos.screenBox} />
-        <mesh position={[0, 1.42, 0.04]} material={mats.goldTrim} geometry={geos.screenTrim} />
-        <mesh position={[0, -1.42, 0.04]} material={mats.goldTrim} geometry={geos.screenTrim} />
+        {[-2.0, 2.0].map((lx) => (
+          <group key={`r5-scr-lamp-${lx}`} position={[lx, 0, 0]}>
+            <GalleryPictureLamp
+              frameWidth={2.2}
+              frameHeight={2.8}
+              yOffset={0.16}
+              zOffset={0.12}
+              isHighlighted={
+                selectedHistoryId === 'history-transformation' ||
+                hoveredId === 'history-transformation'
+              }
+              isMobile={isMobile}
+            />
+          </group>
+        ))}
 
         {/* Teks Informasi Pencapaian Prestasi Nasional & Dunia */}
         <group position={[0, 0.94, 0.08]}>
@@ -860,8 +889,10 @@ function MuladiDomeVitrineMiniature({
         <primitive object={domeModel} />
       </group>
 
-      {/* Pencahayaan Lembut Pameran Maket */}
-      <pointLight position={[0, ph + 1.2, 0]} color="#fff7e6" intensity={3.5} distance={3.8} decay={1.5} />
+      {/* Pencahayaan Maket saat Disorot / Active */}
+      {(isSelected || isHovered) && (
+        <pointLight position={[0, ph + 1.2, 0]} color="#fff7e6" intensity={3.5} distance={3.8} decay={1.5} />
+      )}
 
       {/* 4. Etalase Kaca Penuh (Full Glass Vitrine Box) */}
       <group position={[0, ph + 0.05 + gh / 2, 0]}>
@@ -981,71 +1012,25 @@ function ModernArchitecturalFinPortal({
         <mesh position={[-3.7, 0, 0]} material={mats.portalNavy} geometry={geos.portalPost} />
         <mesh position={[3.7, 0, 0]} material={mats.portalNavy} geometry={geos.portalPost} />
 
-        {/* Layar Digital Raksasa Muladi Dome di Tengah Portal */}
-        <mesh
-          position={[0, 0, 0.05]}
-          material={mats.mediaScreen}
-          geometry={geos.mediaScreen}
-          onClick={(e) => {
-            e.stopPropagation()
-            if (muladiDome) onSelectHistory(muladiDome, e)
-          }}
+        {/* Papan Persegi Panjang Menempel Dinding di Tengah Portal Belakang */}
+        <group
           onPointerOver={(e) => {
             e.stopPropagation()
             onHover?.('media-wall-muladi-dome')
           }}
           onPointerOut={() => onHover?.(null)}
-        />
-
-        {/* Header Teks Monumental Layar Media */}
-        <group position={[0, 1.25, 0.14]}>
-          <Text
-            fontSize={isMobile ? 0.15 : 0.19}
-            color={C.brightGold}
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={isMobile ? 5.8 : 6.4}
-            textAlign="center"
-          >
-            GEDUNG MULADI DOME: MAHEKARYA ARSITEKTUR KAMPUS UNDIP
-          </Text>
-          <Text
-            position={[0, isMobile ? -0.26 : -0.28, 0]}
-            fontSize={isMobile ? 0.095 : 0.12}
-            color={C.ivory}
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={isMobile ? 5.8 : 6.4}
-            textAlign="center"
-          >
-            Convention &amp; Expo Hall Megah Penunjang Prestasi &amp; Wisuda Akbar
-          </Text>
-        </group>
-
-        {/* Kutipan & Tombol Interaktif */}
-        <group position={[0, -0.4, 0.14]}>
-          <Text
-            fontSize={isMobile ? 0.095 : 0.115}
-            color="#ffffff"
-            maxWidth={isMobile ? 5.8 : 6.2}
-            textAlign="center"
-            anchorX="center"
-            anchorY="middle"
-          >
-            Dinamai untuk menghormati Prof. Dr. Muladi, S.H. (Mantan Rektor Undip &amp; Menteri Kehakiman RI).{'\n'}
-            Salah satu gedung serbaguna beratap kubah terbesar dan termodern di Asia Tenggara.
-          </Text>
-          <Text
-            position={[0, isMobile ? -0.65 : -0.72, 0]}
-            fontSize={isMobile ? 0.085 : 0.105}
-            color={C.brightGold}
-            anchorX="center"
-            anchorY="middle"
-            maxWidth={isMobile ? 5.8 : 6.2}
-            textAlign="center"
-          >
-            ✦ KLIK LAYAR UNTUK DOKUMEN CETAK BIRU MULADI DOME ✦
-          </Text>
+        >
+          <RoomIntroBoard
+            roomId="muladi-dome"
+            position={[0, 0.15, 0.08]}
+            width={6.5}
+            height={2.55}
+            wallTheme="modern-royal"
+            isMobile={isMobile}
+            onClick={(e) => {
+              if (muladiDome) onSelectHistory(muladiDome, e)
+            }}
+          />
         </group>
       </group>
     </group>
@@ -1077,7 +1062,6 @@ export function GalleryRoom05({
   const roomH = 5.8
   const halfW = roomW / 2
   const zFront = roomL / 2
-  const zBack = -roomL / 2
 
   // Ambil 3 data spesifik Ruang 05
   const muladiDome = useMemo(
@@ -1232,28 +1216,8 @@ export function GalleryRoom05({
         variant="exit"
       />
 
-      {/* 10. Tata Cahaya Galeri Terang Netral & Teroptimasi 60 FPS */}
-      <ambientLight color="#ffffff" intensity={1.35} />
-      <directionalLight position={[0, roomH - 0.5, 2]} color="#eef5ff" intensity={0.65} />
-      {!isMobile && (
-        <>
-          {/* Spotlight Fokus ke Digital Media Wall Muladi Dome */}
-          <spotLight
-            position={[0, roomH - 0.8, zBack + 4.5]}
-            target-position={[0, 2.9, zBack]}
-            color="#e8f3ff"
-            intensity={14}
-            angle={0.68}
-            penumbra={0.55}
-            decay={1.6}
-            distance={14}
-          />
-          {/* Cahaya Wash Merata Sisi Kiri (Pita Foto) */}
-          <pointLight position={[-halfW + 2.5, 3.8, 0]} color="#f2f8ff" intensity={4.5} distance={13} decay={1.6} />
-          {/* Cahaya Wash Merata Sisi Kanan (Niche Merah & Layar PTN-BH) */}
-          <pointLight position={[halfW - 2.5, 3.8, 0]} color="#fff3ea" intensity={4.5} distance={13} decay={1.6} />
-        </>
-      )}
+      {/* 10. Pencahayaan Ambient Ruangan Museum (terpisah dari lampu sorot bingkai) */}
+      <ambientLight color="#f8fafc" intensity={2.25} />
     </group>
   )
 }

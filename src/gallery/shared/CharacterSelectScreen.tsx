@@ -5,7 +5,6 @@ import { ContactShadows, useGLTF } from '@react-three/drei'
 import { SkeletonUtils } from 'three-stdlib'
 import museumPreviewImg from '../../assets/hero.png'
 import { AVATAR_DISPLAY_NAMES, AVATAR_MODEL_PATHS, type AvatarGender } from './RobloxAvatar'
-import { ttsEngine } from './ttsEngine'
 import { WebGLErrorBoundary } from './WebGLErrorBoundary'
 import { museumAudio } from '../audio'
 import { useGraphicsQuality } from '../graphics'
@@ -241,10 +240,6 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
   const { quality, setQuality } = useGraphicsQuality()
 
   useEffect(() => {
-    ttsEngine.speak(
-      'Selamat datang di Museum Virtual Universitas Diponegoro. Silakan pilih karakter pengunjung: Dipo atau Dipa, lalu tekan tombol Masuk ke Museum.',
-      { audioId: 'char-select-welcome' },
-    )
     return () => {
       document.body.style.cursor = 'auto'
     }
@@ -254,22 +249,12 @@ export function CharacterSelectScreen({ onSelect }: CharacterSelectScreenProps) 
     museumAudio.unlock()
     museumAudio.playUiClick()
     setSelectedAvatar(avatar)
-    ttsEngine.speak(
-      avatar === 'male'
-        ? 'Karakter Dipo, batik dan peci dipilih.'
-        : 'Karakter Dipa, batik kebaya dipilih.',
-      { audioId: avatar === 'male' ? 'char-select-male' : 'char-select-female' },
-    )
   }
 
   const handleConfirm = () => {
     if (isExiting) return
     museumAudio.unlock()
     museumAudio.playUiClick()
-    museumAudio.startBgm()
-    ttsEngine.speak('Memasuki pratinjau loading Museum Virtual Undip.', {
-      audioId: 'char-select-enter',
-    })
     setIsExiting(true)
     setTimeout(() => {
       onSelect(selectedAvatar)

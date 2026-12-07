@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js'
+import { EXRLoader } from 'three/addons/loaders/EXRLoader.js'
 import { useGraphicsQuality } from '../graphics'
 
 let cachedExrTexture: THREE.DataTexture | null = null
@@ -40,7 +40,10 @@ export function MuseumHDRIEnvironment({
       scene.environmentIntensity = intensity
       scene.environmentRotation.set(0, rotationY, 0)
       setLoaded(true)
-      return
+      return () => {
+        scene.environment = null
+        scene.environmentIntensity = 1
+      }
     }
 
     const loader = new EXRLoader()
@@ -63,6 +66,8 @@ export function MuseumHDRIEnvironment({
 
     return () => {
       isMounted = false
+      scene.environment = null
+      scene.environmentIntensity = 1
     }
   }, [intensity, isLowQuality, rotationY, scene])
 

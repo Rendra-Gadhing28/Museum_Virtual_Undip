@@ -11,7 +11,9 @@ import { GraphicsQualityProvider, useGraphicsQuality } from './graphics'
 import {
   SESSION_IDLE_TIMEOUT_MS,
   clearPreloaderSession,
+  getPersistedMuseumState,
   hasValidPreloaderSession,
+  savePersistedMuseumState,
   touchPreloaderSession,
 } from './shared/sessionTimeout'
 import './Zone1/gallery.css'
@@ -22,9 +24,9 @@ const Zone2 = lazy(() => import('./Zone2/Zone2').then((m) => ({ default: m.Zone2
 const Zone3 = lazy(() => import('./Zone3/Zone3').then((m) => ({ default: m.Zone3 })))
 
 export const ZONES_DATA: ZoneDisplayInfo[] = [
-  { id: 'zone1', title: 'Zona 1', subtitle: 'Sejarah & Rektorat', icon: '🏛️' },
-  { id: 'zone2', title: 'Zona 2', subtitle: 'Riset & Transformasi', icon: '🔬' },
-  { id: 'zone3', title: 'Zona 3', subtitle: 'Inovasi & Masa Depan', icon: '✨' },
+  { id: 'zone1', title: 'Zona 1', subtitle: 'Sejarah & Rektorat', icon: '' },
+  { id: 'zone2', title: 'Zona 2', subtitle: 'Riset & Transformasi', icon: '' },
+  { id: 'zone3', title: 'Zona 3', subtitle: 'Inovasi & Masa Depan', icon: '' },
 ]
 
 /**
@@ -48,7 +50,44 @@ function MasterMuseumContent() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 768 : true,
   )
+  const [isFullscreen, setIsFullscreen] = useState(false)
   const lastTouchWriteRef = useRef(0)
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      const doc = document as Document & { webkitFullscreenElement?: Element | null }
+      setIsFullscreen(Boolean(doc.fullscreenElement || doc.webkitFullscreenElement))
+    }
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    document.addEventListener('webkitfullscreenchange', syncFullscreen)
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen)
+      document.removeEventListener('webkitfullscreenchange', syncFullscreen)
+    }
+  }, [])
+
+  const toggleFullscreen = useCallback(async () => {
+    museumAudio.unlock()
+    museumAudio.playUiClick()
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element | null
+      webkitExitFullscreen?: () => Promise<void> | void
+    }
+    const el = document.documentElement as HTMLElement & {
+      webkitRequestFullscreen?: () => Promise<void> | void
+    }
+    try {
+      if (doc.fullscreenElement || doc.webkitFullscreenElement) {
+        if (doc.exitFullscreen) await doc.exitFullscreen()
+        else if (doc.webkitExitFullscreen) await doc.webkitExitFullscreen()
+      } else {
+        if (el.requestFullscreen) await el.requestFullscreen()
+        else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen()
+      }
+    } catch {
+      // Ignore fullscreen permission errors on restricted browsers
+    }
+  }, [])
 
   const handleZone1CanvasReady = useCallback(() => {
     setIsZone1CanvasReady(true)
@@ -119,6 +158,8 @@ function MasterMuseumContent() {
     }
   }, [selectedAvatar])
 
+  const initialSavedZone = useState(() => getPersistedMuseumState()?.zone ?? 'zone1')[0]
+
   const {
     currentZone,
     targetZone,
@@ -126,12 +167,28 @@ function MasterMuseumContent() {
     isTransitioning,
     transitionToZone,
   } = useZoneTransition({
-    initialZone: 'zone1',
+    initialZone: initialSavedZone,
     zones: ZONES_DATA,
     coverDurationMs: 380,
     switchBufferMs: 320,
     revealDurationMs: 450,
   })
+
+  const handleSwitchZone = useCallback(
+    (nextZone: 'zone1' | 'zone2' | 'zone3') => {
+      if (nextZone !== currentZone) {
+        savePersistedMuseumState({
+          zone: nextZone,
+          zone1RoomId: null,
+          zone2RoomId: null,
+          position: undefined,
+          yaw: undefined,
+        })
+      }
+      transitionToZone(nextZone)
+    },
+    [currentZone, transitionToZone],
+  )
 
   if (selectedAvatar === null) {
     return (
@@ -160,23 +217,38 @@ function MasterMuseumContent() {
       {hasEnteredMuseum && !isIntroActive && (
         <aside className="gr-zone-sidebar-wrap" aria-label="Navigasi Zona Museum">
           {!isSidebarOpen ? (
-            <button
-              type="button"
-              className="gr-zone-toggle-btn"
-              onClick={() => {
-                museumAudio.unlock()
-                museumAudio.playUiClick()
-                setIsSidebarOpen(true)
-              }}
-              aria-expanded={false}
-              aria-label="Buka menu zona museum"
-            >
-              <span className="gr-zone-toggle-icon">
-                {ZONES_DATA.find((z) => z.id === currentZone)?.icon ?? '🏛️'}
-              </span>
-              <span className="gr-zone-toggle-label">Zona</span>
-              <span className="gr-zone-toggle-chevron" aria-hidden="true">▾</span>
-            </button>
+            <div className="gr-zone-collapsed-row">
+              <button
+                type="button"
+                className="gr-zone-toggle-btn"
+                onClick={() => {
+                  museumAudio.unlock()
+                  museumAudio.playUiClick()
+                  setIsSidebarOpen(true)
+                }}
+                aria-expanded={false}
+                aria-label="Buka menu zona museum"
+              >
+                <span className="gr-zone-toggle-icon">
+                  {ZONES_DATA.find((z) => z.id === currentZone)?.icon ?? '-'}
+                </span>
+                <span className="gr-zone-toggle-label">Zona</span>
+                <span className="gr-zone-toggle-chevron" aria-hidden="true">▾</span>
+              </button>
+              <button
+                type="button"
+                className={`gr-fullscreen-pill${isFullscreen ? ' is-active' : ''}`}
+                onClick={toggleFullscreen}
+                aria-pressed={isFullscreen}
+                aria-label={isFullscreen ? 'Keluar dari layar penuh' : 'Masuk ke layar penuh'}
+                title={isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}
+              >
+                <span aria-hidden="true">{isFullscreen ? '🗗' : '⛶'}</span>
+                <span className="gr-fullscreen-pill-label">
+                  {isFullscreen ? 'Keluar' : 'Layar Penuh'}
+                </span>
+              </button>
+            </div>
           ) : (
             <div className="gr-zone-sidebar-panel">
               <div className="gr-zone-sidebar-header">
@@ -207,7 +279,7 @@ function MasterMuseumContent() {
                       onClick={() => {
                         museumAudio.unlock()
                         museumAudio.playUiClick()
-                        transitionToZone(z.id)
+                        handleSwitchZone(z.id as 'zone1' | 'zone2' | 'zone3')
                         if (window.innerWidth < 768) {
                           setIsSidebarOpen(false)
                         }
@@ -252,6 +324,17 @@ function MasterMuseumContent() {
                   </button>
                 </div>
               </div>
+              <div className="gr-zone-gfx-section">
+                <button
+                  type="button"
+                  className={`gr-zone-fullscreen-btn ${isFullscreen ? 'is-active' : ''}`}
+                  onClick={toggleFullscreen}
+                  aria-pressed={isFullscreen}
+                >
+                  <span aria-hidden="true">{isFullscreen ? '🗗' : '⛶'}</span>
+                  <span>{isFullscreen ? 'Keluar Layar Penuh' : 'Layar Penuh'}</span>
+                </button>
+              </div>
             </div>
           )}
         </aside>
@@ -269,7 +352,7 @@ function MasterMuseumContent() {
           >
             {currentZone === 'zone1' && (
               <Zone1
-                onSwitchZone={transitionToZone}
+                onSwitchZone={handleSwitchZone}
                 onIntroStateChange={setIsIntroActive}
                 selectedAvatar={selectedAvatar}
                 skipPreloader={hasEnteredMuseum}
@@ -278,9 +361,19 @@ function MasterMuseumContent() {
                 onPreloaderComplete={handlePreloaderLoaded}
               />
             )}
-            {currentZone === 'zone2' && <Zone2 onSwitchZone={transitionToZone} />}
+            {currentZone === 'zone2' && (
+              <Zone2
+                onSwitchZone={handleSwitchZone}
+                selectedAvatar={selectedAvatar}
+                onCanvasReady={handleZone1CanvasReady}
+              />
+            )}
             {currentZone === 'zone3' && (
-              <Zone3 onSwitchZone={transitionToZone} selectedAvatar={selectedAvatar} />
+              <Zone3
+                onSwitchZone={handleSwitchZone}
+                selectedAvatar={selectedAvatar}
+                onCanvasReady={handleZone1CanvasReady}
+              />
             )}
           </Suspense>
         </WebGLErrorBoundary>
